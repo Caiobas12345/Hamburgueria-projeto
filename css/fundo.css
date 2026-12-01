@@ -10,10 +10,27 @@
 }
 
 body,
-.secao.suave,
 .titulo-pag.claro {
   background-image: var(--padrao-img, none);
   background-size: calc(var(--padrao-tam, 520px) * var(--padrao-esc, 1)) auto
+}
+
+/* faixas bege mais escuras ficam lisas, sem ícones */
+.secao.suave {
+  background-image: none
+}
+
+/* telas do cliente: o conteúdo fica num bege liso (os ícones aparecem só no
+   título da página e em volta da vitrine de produtos no fim) */
+body[data-rota="conta"] main,
+body[data-rota="pedido"] main,
+body[data-rota="carrinho"] main,
+body[data-rota="checkout"] main {
+  background-color: var(--creme2)
+}
+
+.vitrine-cliente {
+  border-top: 1px solid var(--linha)
 }
 
 @media (max-width: 700px) {
@@ -135,4 +152,82 @@ body,
 .faixa-linha output {
   text-transform: none;
   letter-spacing: 0
+}
+
+/* =====================================================================
+   CARTÃO DO PRODUTO: moldura branca com cantos arredondados,
+   para o produto se destacar do fundo de ícones
+===================================================================== */
+.pc {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 10px 16px;
+  border-radius: 20px;
+  background: var(--branco);
+  box-shadow: 0 1px 2px rgba(14, 13, 11, .06), 0 10px 28px -12px rgba(14, 13, 11, .22)
+}
+
+.pc .pc-img {
+  border-radius: 14px
+}
+
+.pc-info {
+  padding-left: 6px;
+  padding-right: 58px
+}
+
+.pc-fav {
+  top: 22px;
+  right: 22px
+}
+
+.pc .selos {
+  top: 22px;
+  left: 22px
+}
+
+.pc-add {
+  right: 14px;
+  bottom: 14px
+}
+
+@media (hover: hover) {
+  .pc:hover {
+    box-shadow: 0 1px 2px rgba(14, 13, 11, .06), 0 22px 40px -18px rgba(14, 13, 11, .38)
+  }
+
+  .pc:hover .pc-img {
+    box-shadow: none
+  }
+}
+
+@media (max-width: 900px) {
+  .pc {
+    padding: 6px 6px 12px;
+    border-radius: 16px
+  }
+
+  .pc .pc-img {
+    border-radius: 11px
+  }
+
+  .pc-info {
+    padding-left: 4px;
+    padding-right: 44px
+  }
+
+  .pc-fav {
+    top: 14px;
+    right: 14px
+  }
+
+  .pc .selos {
+    top: 14px;
+    left: 14px
+  }
+
+  .pc-add {
+    right: 10px;
+    bottom: 10px
+  }
 }
