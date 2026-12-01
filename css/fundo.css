@@ -15,9 +15,19 @@ body,
   background-size: calc(var(--padrao-tam, 520px) * var(--padrao-esc, 1)) auto
 }
 
-/* faixas bege mais escuras ficam lisas, sem ícones */
+/* faixas que eram bege escuro viram um painel branco com cantos arredondados,
+   afastado das bordas, com o fundo de ícones aparecendo em volta */
 .secao.suave {
-  background-image: none
+  margin: clamp(14px, 2.6vw, 40px);
+  border-radius: clamp(22px, 3vw, 44px);
+  background-color: var(--branco);
+  background-image: none;
+  box-shadow: 0 1px 2px rgba(14, 13, 11, .05), 0 24px 60px -30px rgba(14, 13, 11, .25)
+}
+
+/* sobre o painel branco, o cartão do produto ganha um contorno para não sumir */
+.secao.suave .pc {
+  box-shadow: 0 0 0 1px var(--linha), 0 10px 24px -16px rgba(14, 13, 11, .25)
 }
 
 /* telas do cliente: o conteúdo fica num bege liso (os ícones aparecem só no
@@ -230,4 +240,78 @@ body[data-rota="checkout"] main {
     right: 10px;
     bottom: 10px
   }
+}
+
+/* =====================================================================
+   CARTÕES BRANCOS DE VERDADE (antes eram um branco puxado para o bege)
+===================================================================== */
+:root {
+  --branco: #FFFFFF
+}
+
+/* =====================================================================
+   CARDÁPIO NO FIM DAS TELAS DO CLIENTE
+===================================================================== */
+.vitrine-cliente {
+  padding-bottom: clamp(40px, 6vw, 88px)
+}
+
+.vc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: -8px 0 8px
+}
+
+.vc-cat {
+  padding-top: clamp(28px, 4vw, 56px);
+  scroll-margin-top: calc(var(--topo-vis) + 12px)
+}
+
+.vc-cat h2 {
+  font-size: clamp(1.7rem, 3vw, 2.4rem)
+}
+
+/* =====================================================================
+   MEUS PEDIDOS: botão minimizar / mostrar
+===================================================================== */
+.lp-barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px
+}
+
+.lp-barra span {
+  font: 700 .74rem var(--texto);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--cinza)
+}
+
+.lp-recolher {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--tinta);
+  border-radius: 999px;
+  background: var(--branco);
+  color: var(--tinta);
+  font: 700 .72rem var(--texto);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  transition: background .2s, color .2s
+}
+
+.lp-recolher svg {
+  width: 16px;
+  height: 16px
+}
+
+.lp-recolher:hover {
+  background: var(--tinta);
+  color: var(--branco)
 }

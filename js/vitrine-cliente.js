@@ -1,15 +1,15 @@
 /* =====================================================================
    PÃO NA CHAPA · Vitrine nas telas do cliente
    Em Minha conta (todas as abas), no acompanhamento do pedido e no
-   carrinho aparece, no fim da página, uma seção com produtos da loja
-   (os mais pedidos; se ainda não houver vendas, os destaques).
+   carrinho aparece, no fim da página, o cardápio completo (todas as
+   categorias, como na página Cardápio).
+   Também põe o botão de minimizar/mostrar na lista "Meus pedidos".
    Fica fora do <main>, então as atualizações automáticas dessas telas
    não apagam a seção.
 ===================================================================== */
 (function () {
   const PNC = (window.PNC = window.PNC || {});
   const ROTAS = { conta: 1, pedido: 1, carrinho: 1 };
-  const MAX = 4;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const SETA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 
@@ -28,26 +28,62 @@
     return s;
   }
 
-  function escolher() {
+  function secoes() {
     const E = PNC.estado || {};
-    const noCarrinho = new Set((PNC.carrinho ? PNC.carrinho.itens() : []).map(i => Number(i.produto_id || i.id)));
-    const base = (E.maisPedidos || []).length
-      ? E.maisPedidos.map(id => PNC.produto && PNC.produto(id)).filter(Boolean)
-      : (E.produtos || []).filter(p => p.destaque);
-    const extra = (E.produtos || []).filter(p => !base.includes(p));
-    return base.concat(extra).filter(p => p && p.disponivel && !noCarrinho.has(Number(p.id))).slice(0, MAX);
+    return (E.categorias || []).map(c => ({ c, lista: PNC.produtosDaCategoria ? PNC.produtosDaCategoria(c.slug) : [] })).filter(x => x.lista.length);
   }
 
   function montar(nome) {
     const s = caixa();
     if (!s) return;
     if (!ROTAS[nome] || !PNC.cartaoProduto) { s.hidden = true; s.innerHTML = ''; return; }
-    const lista = escolher();
+    const lista = secoes();
     if (!lista.length) { s.hidden = true; s.innerHTML = ''; return; }
-    const titulo = nome === 'carrinho' ? 'Aproveite e peça também' : 'Mais pedidos';
-    s.innerHTML = `<div class="caixa"><div class="sec-cab"><div><p class="sobre">Do nosso cardápio</p><h2 id="t-vitrine">${esc(titulo)}</h2></div><a class="link-seta" href="#cardapio">Cardápio completo ${SETA}</a></div>
-      <div class="grade">${lista.map(PNC.cartaoProduto).join('')}</div></div>`;
+    const titulo = nome === 'carrinho' ? 'Aproveite e peça também' : 'Nosso cardápio';
+    s.innerHTML = `<div class="caixa"><div class="sec-cab"><div><p class="sobre">Peça online</p><h2 id="t-vitrine">${esc(titulo)}</h2></div><a class="link-seta" href="#cardapio">Abrir cardápio ${SETA}</a></div>
+      <nav class="vc-chips" aria-label="Categorias">${lista.map(x => `<a class="chip" href="#vc-${esc(x.c.slug)}">${esc(x.c.nome)}</a>`).join('')}</nav></div>
+      ${lista.map(x => `<div class="vc-cat" id="vc-${esc(x.c.slug)}"><div class="caixa"><div class="sec-cab"><div><h2>${esc(x.c.nome)}</h2></div><a class="link-seta" href="#categoria/${esc(x.c.slug)}">Ver categoria ${SETA}</a></div>
+        <div class="grade">${x.lista.map(PNC.cartaoProduto).join('')}</div></div></div>`).join('')}`;
     s.hidden = false;
+  }
+
+  /* atalhos das categorias: rola até a categoria sem trocar de página (o site usa o # para as páginas) */
+  document.addEventListener('click', e => {
+    const a = e.target.closest('.vc-chips a');
+    if (!a) return;
+    e.preventDefault();
+    const alvo = document.getElementById(a.getAttribute('href').slice(1));
+    if (alvo) alvo.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  });
+
+  /* ---------- Meus pedidos: minimizar / mostrar ---------- */
+  const CHAVE_MIN = 'pnc_pedidos_min';
+  function recolher() {
+    const lista = document.querySelector('#app .lista-pedidos');
+    if (!lista || lista.dataset.recolher) return;
+    lista.dataset.recolher = '1';
+    if (!lista.id) lista.id = 'listaPedidos';
+    const n = lista.querySelectorAll('.lp-item').length;
+    let min = false;
+    try { min = localStorage.getItem(CHAVE_MIN) === '1'; } catch (e) { /* ignora */ }
+    const barra = document.createElement('div');
+    barra.className = 'lp-barra';
+    barra.innerHTML = `<span>${n} ${n === 1 ? 'pedido' : 'pedidos'}</span><button type="button" class="lp-recolher" aria-controls="${lista.id}"></button>`;
+    lista.before(barra);
+    const btn = barra.querySelector('button');
+    const aplicar = () => {
+      lista.hidden = min;
+      btn.setAttribute('aria-expanded', String(!min));
+      btn.innerHTML = min
+        ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg> Mostrar pedidos'
+        : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg> Minimizar pedidos';
+    };
+    btn.addEventListener('click', () => {
+      min = !min;
+      try { localStorage.setItem(CHAVE_MIN, min ? '1' : '0'); } catch (e) { /* ignora */ }
+      aplicar();
+    });
+    aplicar();
   }
 
   document.addEventListener('pnc:pagina', e => montar((e.detail && e.detail.nome) || ''));
@@ -61,10 +97,9 @@
     if (pendente || (r === rotaVista && s && !s.hidden) || (!ROTAS[r] && (!s || s.hidden))) return;
     pendente = requestAnimationFrame(() => { pendente = 0; rotaVista = r; montar(r); });
   }).observe(app, { childList: true });
-  // no carrinho, a lista muda quando o cliente adiciona algo (o item some da vitrine)
-  addEventListener('storage', () => montar(document.body.dataset.rota || ''));
-  document.addEventListener('click', e => {
-    if (e.target.closest('#vitrineCliente [data-add-rapido]')) setTimeout(() => { if (document.body.dataset.rota === 'carrinho') montar('carrinho'); }, 400);
-  });
+  // a lista de pedidos chega depois (busca no banco) e é refeita quando um pedido muda
+  if (app && 'MutationObserver' in window) new MutationObserver(() => {
+    if (document.body.dataset.rota === 'conta') recolher();
+  }).observe(app, { childList: true, subtree: true });
   PNC.vitrineCliente = montar;
 })();
