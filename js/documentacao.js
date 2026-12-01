@@ -9,7 +9,7 @@
   const PNC = (window.PNC = window.PNC || {});
   const esc = PNC.esc || (s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
 
-  const VERSAO = '1.0';
+  const VERSAO = '1.1';
   const ATUALIZADO = '01/12/2026';
 
   /* ---------- ajudantes de escrita ---------- */
@@ -133,6 +133,7 @@
         [code('js/animacoes.js'), 'Animações de entrada, parallax e efeitos do carrinho (só visual).'],
         [code('js/vitrine-cliente.js'), 'Cardápio no fim das telas do cliente, minimizar pedidos e botão de voltar ao topo.'],
         [code('js/opcoes.js'), 'Menu de opções, páginas de políticas e o link para esta documentação.'],
+        [code('js/acessibilidade.js') + ' · ' + code('css/acessibilidade.css'), 'Botão e painel de acessibilidade, "pular para o conteúdo", avisos para leitor de tela e ouvir em voz alta.'],
         [code('js/documentacao.js'), 'Esta documentação (só admins baixam).'],
         [code('sw.js'), 'Service Worker: recebe as notificações push e abre o site no toque.'],
         [code('manifest.webmanifest'), 'Permite instalar o site como app no celular.'],
@@ -278,7 +279,7 @@ pedidos ── cupons (cupom usado)          configuracoes · bairros · campanh
         ['Cartões', 'Branco, cantos arredondados (16–20 px), sombra suave.'],
         ['Fundo de ícones', 'Gerado em SVG pelo <code>padrao.js</code>; cor, força e tamanho em Configurações › Fundo do site.'],
         ['Celular', 'Abaixo de 900 px: barra inferior (Início, Cardápio, Carrinho, Perfil), menu ☰ e grade de 2 colunas.'],
-        ['Acessibilidade', 'Foco visível amarelo, rótulos nos botões de ícone e animações desligadas com "reduzir movimento".']
+        ['Acessibilidade', 'Foco visível amarelo, rótulos nos botões de ícone, "pular para o conteúdo", avisos para leitor de tela, botão de acessibilidade (texto, contraste, animações, leitura em voz alta...) e VLibras. Rótulos dourados em fundo claro usam #7D5E12 para passar no contraste mínimo.']
       ])}`],
 
     ['integracoes', 'Integrações e APIs', () => `
@@ -290,6 +291,7 @@ pedidos ── cupons (cupom usado)          configuracoes · bairros · campanh
         ['WhatsApp (links wa.me)', OK, 'Contato com a loja e com o cliente. Não envia nada sozinho.'],
         ['Vercel', OK, 'Hospedagem, publicação automática a cada push.'],
         ['GitHub', OK, 'Repositório ' + code('Caiobas12345/Hamburgueria-projeto') + '.'],
+        ['VLibras (Governo Federal)', OK, 'Tradutor de Libras. Script em <code>index.html</code>, carregado de vlibras.gov.br. O cliente pode esconder no painel de acessibilidade.'],
         ['jsDelivr / Google Fonts', OK, 'Biblioteca do Supabase e fontes.'],
         ['API própria', NAO, 'O site fala direto com o Supabase.'],
         ['Gateway de pagamento / PIX automático', NAO, 'Pendente (etapa 7).'],
@@ -326,7 +328,8 @@ pedidos ── cupons (cupom usado)          configuracoes · bairros · campanh
         ['Segurança da conta (trocar senha, sair de todos os aparelhos)', PEND],
         ['Políticas: nome do responsável pelos dados e prazo de guarda dos pedidos', PEND],
         ['PIX automático (confirmação sem o admin) — etapa 7', PEND],
-        ['Tema escuro do site', PEND]
+        ['Tema escuro do site', PEND],
+        ['Acessibilidade: revisar tamanho mínimo de toque (44 px) dos botões pequenos no celular', PEND]
       ])}`],
 
     ['testes', 'Testes', () => `
@@ -373,6 +376,7 @@ pedidos ── cupons (cupom usado)          configuracoes · bairros · campanh
         ['008', 'Notificações (sino e celular) e localização do entregador.'],
         ['009', 'Fundo de ícones com cor, força e tamanho editáveis.'],
         ['Visual (dez/2026)', 'Cartões brancos, painéis arredondados, cardápio nas telas do cliente, minimizar pedidos, voltar ao topo.'],
+        ['Acessibilidade (dez/2026)', 'Botão e painel de acessibilidade, VLibras, pular para o conteúdo, contraste dos rótulos e página de Acessibilidade nas políticas.'],
         ['Doc ' + VERSAO + ' (' + ATUALIZADO + ')', 'Menu de opções, páginas de políticas e esta documentação técnica.']
       ])}`]
   ];

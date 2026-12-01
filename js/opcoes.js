@@ -44,7 +44,8 @@
     ['privacidade', 'Política de privacidade', I.escudo],
     ['termos', 'Termos de uso', I.doc],
     ['entrega', 'Política de entrega', I.moto],
-    ['cancelamento', 'Cancelamento e reembolso', I.volta]
+    ['cancelamento', 'Cancelamento e reembolso', I.volta],
+    ['acessibilidade', 'Acessibilidade', '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.5" r="2"/><path d="M4 8.5l8 1.5 8-1.5M12 10v5l-3.5 6.5M12 15l3.5 6.5"/></svg>']
   ];
 
   const logado = () => !!(PNC.sessao && PNC.sessao.user);
@@ -85,7 +86,7 @@
       : [['#entrar', 'Entrar', I.conta], ['#criar-conta', 'Criar conta', I.conta]];
     const link = x => `<a class="opc-item" href="${x[0]}">${x[2]}<span>${esc(x[1])}</span></a>`;
     return `<nav aria-label="Conta"><p class="opc-sec">Sua conta</p>${conta.map(link).join('')}</nav>
-      <nav aria-label="Políticas e termos"><p class="opc-sec">Privacidade e termos</p>${DOCS.map(d => link(['#politicas/' + d[0], d[1], d[2]])).join('')}</nav>
+      <nav aria-label="Políticas e termos"><p class="opc-sec">Privacidade, termos e acessibilidade</p>${DOCS.map(d => link(['#politicas/' + d[0], d[1], d[2]])).join('')}</nav>
       ${PNC.ehAdmin && PNC.ehAdmin() ? `<nav aria-label="Equipe"><p class="opc-sec">Equipe</p><a class="opc-item" href="#admin/visao">${I.doc}<span>Painel administrativo</span></a><a class="opc-item" href="#docs">${I.doc}<span>Documentação técnica</span></a></nav>` : ''}
       <nav aria-label="Atendimento"><p class="opc-sec">Atendimento</p>${z ? `<a class="opc-item" href="${z}" target="_blank" rel="noopener">${I.whats}<span>Falar no WhatsApp</span></a>` : ''}
         <a class="opc-item" href="mailto:${EMPRESA.email}">${I.email}<span>${esc(EMPRESA.email)}</span></a></nav>
@@ -134,7 +135,7 @@
   if (navCel) {
     const extra = document.createElement('div');
     extra.className = 'menu-cel-extra';
-    extra.innerHTML = `<p>Privacidade e termos</p>${DOCS.map(d => `<a href="#politicas/${d[0]}">${esc(d[1])}</a>`).join('')}`;
+    extra.innerHTML = `<p>Privacidade, termos e acessibilidade</p>${DOCS.map(d => `<a href="#politicas/${d[0]}">${esc(d[1])}</a>`).join('')}`;
     navCel.after(extra);
   }
 
@@ -222,6 +223,7 @@
         <li><b>Google:</b> login com Google (se você escolher) e as fontes de letra do site.</li>
         <li><b>jsDelivr:</b> entrega de uma biblioteca usada pelo site.</li>
         <li><b>WhatsApp:</b> só quando você mesmo abre uma conversa com a loja.</li>
+        <li><b>VLibras (Governo Federal):</b> o tradutor para Libras é carregado do site vlibras.gov.br. Você pode esconder o botão dele no menu de Acessibilidade.</li>
       </ul>
 
       <h2>5. Como protegemos</h2>
@@ -331,6 +333,40 @@
 
       <h2>6. Pedido não recebido</h2>
       <p>Se o pedido aparecer como entregue e você não recebeu, ou se estiver muito atrasado, fale com a gente pelo WhatsApp informando o número do pedido.</p>
+      ${contato()}`;
+    },
+
+    acessibilidade() {
+      const c = E.config || {};
+      return `<p class="pol-intro">Queremos que todas as pessoas consigam pedir no ${esc(c.nome_loja || 'Pão na Chapa')} com autonomia. Estes são os recursos de acessibilidade do site.</p>
+
+      <h2>1. Botão de acessibilidade</h2>
+      <p>O botão azul redondo no canto da tela abre os ajustes. O que você escolher fica salvo neste aparelho:</p>
+      <ul>
+        <li><b>Tamanho do texto:</b> normal, grande ou muito grande.</li>
+        <li><b>Alto contraste:</b> textos e bordas mais escuros e fundo liso.</li>
+        <li><b>Sem fundo de ícones:</b> fundo liso, para não distrair.</li>
+        <li><b>Parar animações e vídeos.</b></li>
+        <li><b>Destacar links e botões.</b></li>
+        <li><b>Mais espaço para ler:</b> mais distância entre linhas, palavras e letras.</li>
+        <li><b>Títulos mais legíveis:</b> troca as letras estreitas dos títulos por letras comuns.</li>
+        <li><b>Cursor grande</b> e <b>régua de leitura</b>, uma faixa que acompanha o mouse.</li>
+        <li><b>Ouvir em voz alta:</b> lê o texto selecionado ou a página com a voz do próprio aparelho.</li>
+      </ul>
+
+      <h2>2. Libras</h2>
+      <p>O site tem o <b>VLibras</b>, tradutor gratuito do Governo Federal: toque no botão de mãos no canto da tela e no texto que quiser ver traduzido para Libras.</p>
+
+      <h2>3. Teclado e leitores de tela</h2>
+      <ul>
+        <li>Dá para navegar com o teclado: Tab avança, Shift+Tab volta, Enter ativa e Esc fecha janelas e menus.</li>
+        <li>O primeiro Tab mostra o atalho <b>"Pular para o conteúdo"</b>.</li>
+        <li>Os botões de ícone têm nome para o leitor de tela, e a troca de página e os avisos (como "adicionado ao carrinho") são anunciados.</li>
+        <li>Se o seu aparelho estiver com "reduzir movimento" ligado, o site já desliga as animações.</li>
+      </ul>
+
+      <h2>4. Precisa de ajuda?</h2>
+      <p>Se alguma parte do site estiver difícil de usar, fale com a gente. Também é possível fazer o pedido pelo WhatsApp.</p>
       ${contato()}`;
     },
 

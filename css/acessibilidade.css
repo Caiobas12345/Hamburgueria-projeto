@@ -1,0 +1,487 @@
+/* =====================================================================
+   PÃO NA CHAPA · Acessibilidade (js/acessibilidade.js)
+   As classes a11y-* ficam no <html> conforme o que o cliente ligar.
+===================================================================== */
+
+/* ---------- contraste dos rótulos dourados em fundo claro (sempre) ----------
+   O dourado #C9A24B em cima do creme fica abaixo do mínimo de leitura (WCAG AA).
+   Nas áreas claras ele fica um pouco mais escuro; nas pretas continua igual. */
+.titulo-pag.claro .sobre,
+.secao:not(.escuro) .sobre,
+.vitrine-cliente .sobre,
+.faixa small,
+.opc-sec,
+.menu-cel-extra p {
+  color: #7D5E12
+}
+
+/* ---------- pular para o conteúdo ---------- */
+.a11y-pular {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 200;
+  padding: 12px 18px;
+  border-radius: 10px;
+  background: var(--amarelo);
+  color: var(--preto);
+  font: 700 .9rem var(--texto);
+  text-decoration: none;
+  transform: translateY(-160%);
+  transition: transform .15s
+}
+
+.a11y-pular:focus {
+  transform: none
+}
+
+.a11y-so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap
+}
+
+/* ---------- botão fixo ---------- */
+.a11y-botao {
+  position: fixed;
+  left: 18px;
+  bottom: calc(22px + env(safe-area-inset-bottom));
+  z-index: 56;
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #1F2A6B;
+  color: #fff;
+  box-shadow: 0 8px 22px -8px rgba(14, 13, 11, .55);
+  transition: transform .2s
+}
+
+.a11y-botao svg {
+  width: 26px;
+  height: 26px;
+  stroke-width: 2
+}
+
+.a11y-botao:hover {
+  transform: scale(1.06)
+}
+
+.a11y-botao:focus-visible {
+  outline: 3px solid var(--amarelo);
+  outline-offset: 3px
+}
+
+@media (max-width: 900px) {
+  .a11y-botao {
+    left: 12px;
+    bottom: calc(88px + env(safe-area-inset-bottom));
+    width: 46px;
+    height: 46px
+  }
+}
+
+/* nos painéis da equipe o botão não atrapalha o "Salvar" */
+body[data-rota="admin"] .a11y-botao,
+body[data-rota="cozinha"] .a11y-botao,
+body[data-rota="entregador"] .a11y-botao {
+  bottom: auto;
+  top: calc(var(--topo-vis) + 14px)
+}
+
+/* ---------- painel ---------- */
+.a11y-painel {
+  position: fixed;
+  left: 18px;
+  bottom: calc(84px + env(safe-area-inset-bottom));
+  z-index: 94;
+  width: min(390px, calc(100vw - 24px));
+  max-height: min(78vh, 720px);
+  display: flex;
+  flex-direction: column;
+  border-radius: 20px;
+  background: #FFFFFF;
+  color: var(--tinta);
+  box-shadow: 0 30px 70px -20px rgba(14, 13, 11, .5), 0 0 0 1px rgba(14, 13, 11, .06);
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity .2s, transform .2s
+}
+
+.a11y-painel.on {
+  opacity: 1;
+  transform: none
+}
+
+@media (max-width: 900px) {
+  .a11y-painel {
+    left: 12px;
+    bottom: calc(144px + env(safe-area-inset-bottom));
+    max-height: calc(100svh - 230px)
+  }
+}
+
+body[data-rota="admin"] .a11y-painel,
+body[data-rota="cozinha"] .a11y-painel,
+body[data-rota="entregador"] .a11y-painel {
+  bottom: auto;
+  top: calc(var(--topo-vis) + 76px)
+}
+
+.a11y-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 14px 12px 20px;
+  border-bottom: 1px solid var(--linha)
+}
+
+.a11y-topo h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.7rem
+}
+
+.a11y-topo h2 svg {
+  width: 26px;
+  height: 26px;
+  color: #1F2A6B;
+  stroke-width: 2
+}
+
+.a11y-x {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--tinta)
+}
+
+.a11y-x:hover {
+  background: var(--creme)
+}
+
+.a11y-corpo {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px 16px 18px;
+  display: grid;
+  gap: 12px
+}
+
+.a11y-tam {
+  margin: 0;
+  padding: 0;
+  border: 0
+}
+
+.a11y-tam legend {
+  margin-bottom: 8px;
+  font: 700 .72rem var(--texto);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--cinza)
+}
+
+.a11y-tam div {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px
+}
+
+.a11y-tam button {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 10px 6px;
+  border: 2px solid var(--linha);
+  border-radius: 12px;
+  background: #fff;
+  font: 600 .78rem var(--texto);
+  color: var(--tinta)
+}
+
+.a11y-tam button span {
+  font-family: var(--texto);
+  font-weight: 800;
+  line-height: 1.1
+}
+
+.a11y-tam button[aria-pressed="true"] {
+  border-color: #1F2A6B;
+  background: #EEF0FA
+}
+
+.a11y-ouvir {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 50px;
+  border: 0;
+  border-radius: 12px;
+  background: #1F2A6B;
+  color: #fff;
+  font: 700 .9rem var(--texto)
+}
+
+.a11y-ouvir svg {
+  width: 22px;
+  height: 22px
+}
+
+.a11y-dica {
+  margin-top: -6px;
+  font-size: .78rem;
+  color: var(--cinza)
+}
+
+.a11y-lista {
+  display: grid;
+  gap: 6px
+}
+
+.a11y-op {
+  display: grid;
+  grid-template-columns: 24px 1fr 44px;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  background: #fff;
+  text-align: left;
+  color: var(--tinta)
+}
+
+.a11y-op>svg {
+  width: 22px;
+  height: 22px;
+  color: var(--cinza)
+}
+
+.a11y-op b {
+  display: block;
+  font: 700 .9rem/1.3 var(--texto)
+}
+
+.a11y-op small {
+  display: block;
+  font-size: .76rem;
+  line-height: 1.35;
+  color: var(--cinza)
+}
+
+/* chave liga/desliga */
+.a11y-op i {
+  position: relative;
+  width: 44px;
+  height: 26px;
+  border-radius: 999px;
+  background: #CFC7B8;
+  transition: background .2s
+}
+
+.a11y-op i::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .3);
+  transition: transform .2s
+}
+
+.a11y-op[aria-checked="true"] {
+  border-color: #1F2A6B;
+  background: #F4F5FC
+}
+
+.a11y-op[aria-checked="true"]>svg {
+  color: #1F2A6B
+}
+
+.a11y-op[aria-checked="true"] i {
+  background: #1F2A6B
+}
+
+.a11y-op[aria-checked="true"] i::after {
+  transform: translateX(18px)
+}
+
+.a11y-reset {
+  min-height: 46px;
+  border: 2px solid var(--tinta);
+  border-radius: 12px;
+  background: #fff;
+  font: 700 .78rem var(--texto);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--tinta)
+}
+
+.a11y-reset:hover {
+  background: var(--tinta);
+  color: #fff
+}
+
+.a11y-pol {
+  justify-self: center;
+  font-size: .82rem;
+  color: var(--cinza);
+  text-underline-offset: 3px
+}
+
+/* ---------- régua de leitura ---------- */
+.a11y-faixa-leitura {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 190;
+  height: 44px;
+  pointer-events: none;
+  border-top: 2px solid #1F2A6B;
+  border-bottom: 2px solid #1F2A6B;
+  background: rgba(245, 184, 0, .14)
+}
+
+/* =====================================================================
+   OS AJUSTES
+===================================================================== */
+
+/* tamanho do texto */
+html.a11y-t1 {
+  font-size: 112.5%
+}
+
+html.a11y-t1 body {
+  font-size: 18px
+}
+
+html.a11y-t2 {
+  font-size: 125%
+}
+
+html.a11y-t2 body {
+  font-size: 20px
+}
+
+/* alto contraste */
+html.a11y-contraste {
+  --creme: #FFFFFF;
+  --creme2: #FFFFFF;
+  --branco: #FFFFFF;
+  --tinta: #000000;
+  --cinza: #2E2A25;
+  --cinza-claro: #4A443D;
+  --linha: #6E675E;
+  --dourado: #6B4E0A
+}
+
+html.a11y-contraste .escuro .sobre,
+html.a11y-contraste .hero .sobre,
+html.a11y-contraste .cat-topo .sobre,
+html.a11y-contraste .titulo-pag:not(.claro) .sobre,
+html.a11y-contraste .rodape h3,
+html.a11y-contraste .aviso,
+html.a11y-contraste .exp-txt small,
+html.a11y-contraste .dt-lado .dt-marca b {
+  color: #FFD25A
+}
+
+html.a11y-contraste .pc,
+html.a11y-contraste .lp-item,
+html.a11y-contraste .pol-txt,
+html.a11y-contraste .secao.suave {
+  box-shadow: 0 0 0 2px #000 !important
+}
+
+/* sem fundo de ícones (também vale no alto contraste) */
+html.a11y-semFundo body,
+html.a11y-semFundo .titulo-pag.claro,
+html.a11y-contraste body,
+html.a11y-contraste .titulo-pag.claro {
+  background-image: none !important
+}
+
+/* parar animações */
+html.a11y-semAnimacao,
+html.a11y-semAnimacao *,
+html.a11y-semAnimacao *::before,
+html.a11y-semAnimacao *::after {
+  animation-duration: .001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: .001ms !important;
+  scroll-behavior: auto !important
+}
+
+/* destacar links e botões */
+html.a11y-links a {
+  text-decoration: underline !important;
+  text-underline-offset: 3px
+}
+
+html.a11y-links a,
+html.a11y-links button,
+html.a11y-links input,
+html.a11y-links select,
+html.a11y-links textarea {
+  outline: 2px solid #F5B800 !important;
+  outline-offset: 2px
+}
+
+/* mais espaço para ler */
+html.a11y-espaco :is(p, li, dd, dt, small, label, td, th, .campo, .pc-info, .preco) {
+  line-height: 1.9 !important;
+  letter-spacing: .05em !important;
+  word-spacing: .14em !important
+}
+
+/* títulos mais legíveis */
+html.a11y-legivel {
+  --titulo: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif
+}
+
+html.a11y-legivel :is(h1, h2, h3, .pc-info strong, .cat-txt strong, .exp-txt strong, .menu-cel a, .logo-txt) {
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  line-height: 1.15 !important
+}
+
+/* cursor grande */
+html.a11y-cursor,
+html.a11y-cursor * {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 24 24'%3E%3Cpath d='M4 2l15 9-7 1.6L8.4 20z' fill='%23000' stroke='%23fff' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") 6 3, auto !important
+}
+
+/* esconder o VLibras */
+html.a11y-sem-libras [vw] {
+  display: none !important
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .a11y-painel,
+  .a11y-pular,
+  .a11y-botao,
+  .a11y-op i,
+  .a11y-op i::after {
+    transition: none
+  }
+}

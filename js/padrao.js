@@ -63,6 +63,15 @@
 
   PNC.padrao = { aplicar, PADRAO, svg, corValida };
 
+  /* ajustes de acessibilidade já na primeira pintura (o painel fica em js/acessibilidade.js) */
+  try {
+    const a = JSON.parse(localStorage.getItem('pnc_acessibilidade') || '{}');
+    const h = document.documentElement.classList;
+    if (a.texto) h.add('a11y-t' + a.texto);
+    ['contraste', 'semFundo', 'semAnimacao', 'links', 'espaco', 'legivel', 'cursor'].forEach(k => { if (a[k]) h.add('a11y-' + k); });
+    if (a.libras === false) h.add('a11y-sem-libras');
+  } catch (e) { /* ignora */ }
+
   /* primeira pintura: usa o último fundo salvo neste aparelho (ou o padrão) */
   let guardado = null;
   try { guardado = JSON.parse(localStorage.getItem(CHAVE) || 'null'); } catch (e) { /* ignora */ }

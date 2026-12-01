@@ -23,8 +23,9 @@
   <link rel="stylesheet" href="css/style.css?v=15">
   <link rel="stylesheet" href="css/fundo.css?v=15">
   <link rel="stylesheet" href="css/opcoes.css?v=15">
+  <link rel="stylesheet" href="css/acessibilidade.css?v=15">
   <!-- desenha o fundo de ícones antes da página aparecer (cor vem do painel) -->
-  <script src="js/padrao.js?v=15"></script>
+  <script src="js/padrao.js?v=16"></script>
 </head>
 
 <body>
@@ -144,6 +145,19 @@
   <script src="js/animacoes.js?v=15"></script>
   <script src="js/vitrine-cliente.js?v=15"></script>
   <script src="js/opcoes.js?v=15"></script>
+  <script src="js/acessibilidade.js?v=15"></script>
+
+  <!-- VLibras: tradutor de Libras do Governo Federal (vlibras.gov.br) -->
+  <div vw class="enabled">
+    <div vw-access-button class="active"></div>
+    <div vw-plugin-wrapper>
+      <div class="vw-plugin-top-wrapper"></div>
+    </div>
+  </div>
+  <script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
+  <script>
+    try { new window.VLibras.Widget('https://vlibras.gov.br/app'); } catch (e) { /* VLibras fora do ar: o site continua normal */ }
+  </script>
 </body>
 
 </html>
