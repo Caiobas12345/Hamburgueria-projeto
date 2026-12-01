@@ -1,0 +1,138 @@
+/* =====================================================================
+   PÃO NA CHAPA · Fundo de ícones de hamburgueria
+   Vem depois do style.css e só acrescenta o desenho de fundo nas áreas claras.
+   Cor, força e tamanho vêm do painel (Configurações > Fundo do site) pelo js/padrao.js,
+   que preenche --padrao-img e --padrao-tam.
+===================================================================== */
+:root {
+  /* no celular os ícones encolhem, senão ficam enormes na tela estreita */
+  --padrao-esc: 1
+}
+
+body,
+.secao.suave,
+.titulo-pag.claro {
+  background-image: var(--padrao-img, none);
+  background-size: calc(var(--padrao-tam, 520px) * var(--padrao-esc, 1)) auto
+}
+
+@media (max-width: 700px) {
+  :root {
+    --padrao-esc: .62
+  }
+}
+
+/* =====================================================================
+   PAINEL · Fundo do site (cor, força e tamanho dos ícones)
+===================================================================== */
+.cor-linha {
+  display: flex;
+  align-items: center;
+  gap: 10px
+}
+
+.cor-seletor {
+  width: 54px;
+  height: 46px;
+  padding: 3px;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--branco);
+  cursor: pointer
+}
+
+.cor-hex {
+  max-width: 150px;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  letter-spacing: .06em;
+  text-transform: uppercase
+}
+
+.cor-hex.invalido {
+  border-color: var(--vermelho);
+  box-shadow: 0 0 0 3px rgba(215, 38, 30, .15)
+}
+
+.cor-prontas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px
+}
+
+.cor-bola {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 2px solid var(--branco);
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 0 1px var(--linha);
+  cursor: pointer;
+  transition: transform .15s
+}
+
+.cor-bola:hover {
+  transform: scale(1.12)
+}
+
+.cor-bola:focus-visible {
+  outline: 2px solid var(--tinta);
+  outline-offset: 3px
+}
+
+.cor-bola.on {
+  box-shadow: 0 0 0 2px var(--tinta)
+}
+
+.faixa-linha {
+  display: flex;
+  align-items: center;
+  gap: 14px
+}
+
+.faixa-linha input[type=range] {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--amarelo);
+  height: 28px
+}
+
+.faixa-linha output {
+  min-width: 64px;
+  text-align: right;
+  font: 700 .95rem var(--texto);
+  font-variant-numeric: tabular-nums
+}
+
+.fundo-previa {
+  display: flex;
+  align-items: flex-end;
+  height: 150px;
+  margin: 18px 0 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background-color: var(--creme);
+  background-image: var(--padrao-img, none);
+  background-size: calc(var(--padrao-tam, 520px) * var(--padrao-esc, 1)) auto
+}
+
+.fundo-previa span {
+  padding: 4px 10px;
+  border-radius: 2px;
+  background: var(--branco);
+  font: 600 .76rem var(--texto);
+  color: var(--cinza)
+}
+
+/* o botão Salvar fica acima da barra inferior do celular (antes ficava escondido atrás dela) */
+@media (max-width: 900px) {
+  .salvar-fixo {
+    bottom: calc(76px + env(safe-area-inset-bottom))
+  }
+}
+
+.faixa-linha output {
+  text-transform: none;
+  letter-spacing: 0
+}

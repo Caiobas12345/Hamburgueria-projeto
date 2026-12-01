@@ -53,7 +53,11 @@
     banner_poster_url: 'assets/img/banner.jpg',
     banner_titulo: '',
     banner_texto: '',
-    banner_foco: '50% 50%'
+    banner_foco: '50% 50%',
+    fundo_ativo: true,
+    fundo_cor: '#D7261E',
+    fundo_forca: 14,
+    fundo_tamanho: 520
   };
 
   const E = (PNC.estado = {
@@ -209,6 +213,7 @@
       if (erro) throw erro.error;
 
       E.config = Object.assign({}, PNC.CONFIG_PADRAO, cfgR.data || {});
+      if (PNC.padrao) PNC.padrao.aplicar(E.config);
       if (!E.config.banner_video_url) E.config.banner_video_url = '';
       E.categorias = (catR.data && catR.data.length) ? catR.data : PNC.CATEGORIAS_PADRAO.slice();
       E.produtos = (prodR.data || []).map(p => Object.assign(p, { id: Number(p.id), categoria_id: p.categoria_id == null ? null : Number(p.categoria_id) }));

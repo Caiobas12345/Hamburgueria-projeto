@@ -72,8 +72,10 @@
   /* ===================================================================
      CONSTRUTOR DE FORMULÁRIOS
      tipos: texto, area, numero, dinheiro, data, bool, select, lista, midia, midias,
-            tamanhos, multi, horarios, pagamentos
+            tamanhos, multi, horarios, pagamentos, cor, faixa
   =================================================================== */
+  const CORES_PRONTAS = [['#D7261E', 'Vermelho'], ['#F26B1D', 'Laranja'], ['#F5B800', 'Amarelo'], ['#C9A24B', 'Dourado'], ['#7A4A21', 'Marrom'], ['#1A1714', 'Preto'], ['#1F8A4C', 'Verde'], ['#1F2A6B', 'Azul-marinho'], ['#2B7BD0', 'Azul'], ['#6B3FA0', 'Roxo'], ['#E0457B', 'Rosa'], ['#6E675E', 'Cinza']];
+
   function campo(f, v) {
     const id = 'f_' + f.k;
     const dica = f.dica ? `<small class="dica">${esc(f.dica)}</small>` : '';
@@ -81,6 +83,13 @@
     const val = v == null ? '' : v;
 
     switch (f.t) {
+      case 'cor':
+        return `<div class="cp g2 cor-campo" data-cor>${rot}
+          <div class="cor-linha"><input class="cor-seletor" type="color" value="${esc(PNC.padrao ? PNC.padrao.corValida(val) : val)}" aria-label="Escolher a cor">
+          <input class="campo cor-hex" id="${id}" data-k="${f.k}" value="${esc(val)}" maxlength="7" placeholder="#D7261E" spellcheck="false" autocomplete="off" aria-label="Código da cor"></div>
+          <div class="cor-prontas" role="group" aria-label="Cores prontas">${CORES_PRONTAS.map(c => `<button type="button" class="cor-bola" data-cor-pronta="${c[0]}" style="--c:${c[0]}" title="${esc(c[1])}" aria-label="${esc(c[1])}"></button>`).join('')}</div>${dica}</div>`;
+      case 'faixa':
+        return `<label class="cp g2 faixa-campo">${rot}<span class="faixa-linha"><input type="range" id="${id}" data-k="${f.k}" min="${f.min}" max="${f.max}" step="${f.passo || 1}" value="${esc(val)}"><output>${esc(val)}${f.un || ''}</output></span>${dica}</label>`;
       case 'area':
         return `<label class="cp ${f.largo ? 'g2' : ''}">${rot}<textarea class="campo" id="${id}" data-k="${f.k}" rows="${f.linhas || 3}">${esc(val)}</textarea>${dica}</label>`;
       case 'numero':
@@ -143,6 +152,8 @@
         case 'dinheiro': o[f.k] = el.value === '' ? (f.nulo ? null : 0) : Math.round(Number(el.value) * 100) / 100; break;
         case 'data': o[f.k] = el.value ? new Date(el.value).toISOString() : null; break;
         case 'bool': o[f.k] = el.checked; break;
+        case 'cor': o[f.k] = el.value.trim().toUpperCase(); break;
+        case 'faixa': o[f.k] = Number(el.value); break;
         case 'select': o[f.k] = el.value === '' ? null : (f.num ? Number(el.value) : el.value); break;
         case 'lista': o[f.k] = el.value.split(',').map(s => s.trim()).filter(Boolean); break;
         case 'midia': o[f.k] = el.value.trim() || null; break;
@@ -904,8 +915,8 @@
   let filtroEst = 'todos';
   const situacaoEstoque = p => !p.controla_estoque ? ['sem', 'Sem controle']
     : p.estoque <= 0 ? ['zerado', 'Esgotado']
-      : p.estoque_minimo != null && p.estoque <= p.estoque_minimo ? ['baixo', 'Estoque baixo']
-        : ['ok', 'Em estoque'];
+    : p.estoque_minimo != null && p.estoque <= p.estoque_minimo ? ['baixo', 'Estoque baixo']
+    : ['ok', 'Em estoque'];
 
   async function estoque(el) {
     const { data: lista, error } = await sb.rpc('admin_estoque_lista');
@@ -917,20 +928,20 @@
       <p class="sm est-ajuda">Ligue o controle só nos produtos que têm quantidade limitada. A baixa é automática quando o cliente faz o pedido e a quantidade volta se o pedido for cancelado. Com o estoque zerado, o produto aparece como esgotado no site.</p>
       <div class="filtros">${filtros.map(f => `<button type="button" class="chip ${f[0] === filtroEst ? 'on' : ''}" data-filtro-est="${f[0]}">${f[1]}</button>`).join('')}</div>
       <div class="tabela est-tab">${visiveis.length ? visiveis.map(p => {
-      const s = situacaoEstoque(p);
-      return `<div class="lin lin-est est-${s[0]}">
+        const s = situacaoEstoque(p);
+        return `<div class="lin lin-est est-${s[0]}">
           <div class="est-nome"><strong>${esc(p.nome)}</strong><small>${esc(p.categoria || 'Sem categoria')}${!p.ativo ? ' · fora do site' : ''}</small></div>
           <div class="est-qtd">${p.controla_estoque ? `<b>${Number(p.estoque)}</b><small>${p.estoque_minimo != null ? 'aviso em ' + p.estoque_minimo : 'sem aviso'}</small>` : '<small>—</small>'}</div>
           <div class="est-vend">${p.controla_estoque ? `<b>${Number(p.vendidos_7d)}</b><small>vendidos em 7 dias</small>` : ''}</div>
           <div><span class="est-sit est-${s[0]}">${s[1]}</span></div>
           <div class="est-acoes">${p.controla_estoque
-          ? `<button type="button" class="btn amarelo pequeno" data-est="entrada" data-id="${p.id}">Entrada</button>
+            ? `<button type="button" class="btn amarelo pequeno" data-est="entrada" data-id="${p.id}">Entrada</button>
                <button type="button" class="btn linha pequeno" data-est="ajuste" data-id="${p.id}">Contagem</button>
                <button type="button" class="btn-texto" data-est="historico" data-id="${p.id}">Histórico</button>
                <button type="button" class="btn-texto" data-est="config" data-id="${p.id}">Configurar</button>`
-          : `<button type="button" class="btn linha pequeno" data-est="ligar" data-id="${p.id}">Controlar estoque</button>`}</div>
+            : `<button type="button" class="btn linha pequeno" data-est="ligar" data-id="${p.id}">Controlar estoque</button>`}</div>
         </div>`;
-    }).join('') : '<p class="aviso-vazio">Nenhum produto neste filtro.</p>'}</div>`;
+      }).join('') : '<p class="aviso-vazio">Nenhum produto neste filtro.</p>'}</div>`;
 
     const recarregar = async () => { await atualizarSite(); estoque(el); contarEstoqueBaixo(); };
     const rpcOu = async (nome, args) => { const { error: er } = await sb.rpc(nome, args); if (er) throw er; };
@@ -1040,11 +1051,11 @@
       <svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Faturamento por período: barras. Os valores estão na tabela abaixo.">
         ${ticks.map(t => `<line x1="${ml}" x2="${W - mr}" y1="${y(t)}" y2="${y(t)}" class="g-grade"/><text x="${ml - 8}" y="${y(t) + 4}" class="g-eixo" text-anchor="end">${t >= 1000 ? 'R$ ' + (t / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' mil' : brl(t).replace(',00', '')}</text>`).join('')}
         ${grupos.map((g, i) => {
-      const x = ml + i * larg + (larg - bw) / 2, h = Math.max(0, H - mb - y(g.valor));
-      const r = Math.min(4, bw / 2, h);
-      const d = h <= 0 ? '' : `M${x},${H - mb} V${H - mb - h + r} Q${x},${H - mb - h} ${x + r},${H - mb - h} H${x + bw - r} Q${x + bw},${H - mb - h} ${x + bw},${H - mb - h + r} V${H - mb} Z`;
-      return `<g class="g-barra" data-i="${i}"><rect x="${ml + i * larg}" y="${mt}" width="${larg}" height="${H - mt - mb}" class="g-alvo"/>${d ? `<path d="${d}" class="g-marca"/>` : ''}${i % cada === 0 ? `<text x="${x + bw / 2}" y="${H - 8}" class="g-eixo" text-anchor="middle">${esc(g.rot)}</text>` : ''}</g>`;
-    }).join('')}
+          const x = ml + i * larg + (larg - bw) / 2, h = Math.max(0, H - mb - y(g.valor));
+          const r = Math.min(4, bw / 2, h);
+          const d = h <= 0 ? '' : `M${x},${H - mb} V${H - mb - h + r} Q${x},${H - mb - h} ${x + r},${H - mb - h} H${x + bw - r} Q${x + bw},${H - mb - h} ${x + bw},${H - mb - h + r} V${H - mb} Z`;
+          return `<g class="g-barra" data-i="${i}"><rect x="${ml + i * larg}" y="${mt}" width="${larg}" height="${H - mt - mb}" class="g-alvo"/>${d ? `<path d="${d}" class="g-marca"/>` : ''}${i % cada === 0 ? `<text x="${x + bw / 2}" y="${H - 8}" class="g-eixo" text-anchor="middle">${esc(g.rot)}</text>` : ''}</g>`;
+        }).join('')}
         <line x1="${ml}" x2="${W - mr}" y1="${H - mb}" y2="${H - mb}" class="g-base"/>
       </svg>
       <div class="g-dica" hidden></div>
@@ -1396,6 +1407,12 @@
         { k: 'chave_pix', r: 'Chave PIX', largo: true, dica: 'Aparece para o cliente depois de confirmar o pedido com PIX.' },
         ...('gorjeta_ativa' in cfg ? [{ k: 'gorjeta_ativa', r: 'Gorjeta para o entregador', t: 'bool', largo: true, dica: 'No pedido com entrega, o cliente pode digitar um valor de gorjeta (até R$ 200). O valor é do entregador e não entra no faturamento.' }] : [])
       ]],
+      ...('fundo_cor' in cfg ? [['Fundo do site', [
+        { k: 'fundo_ativo', r: 'Mostrar ícones de hamburgueria no fundo das telas claras', t: 'bool', largo: true, dica: 'Desligado = fundo liso, como era antes.' },
+        { k: 'fundo_cor', r: 'Cor dos ícones', t: 'cor', dica: 'Escolha uma cor pronta, use o seletor ou digite o código (ex.: #D7261E). Qualquer cor vale.' },
+        { k: 'fundo_forca', r: 'Força da cor', t: 'faixa', min: 3, max: 100, passo: 1, un: '%', dica: 'Baixo deixa o fundo discreto e o texto fácil de ler. 100% é a cor cheia.' },
+        { k: 'fundo_tamanho', r: 'Tamanho dos ícones', t: 'faixa', min: 240, max: 1000, passo: 20, un: ' px', dica: 'Menor = ícones pequenos e mais juntos. Maior = ícones grandes.' }
+      ]]] : []),
       ['Banner principal', [
         { k: 'banner_titulo', r: 'Título do banner', ph: 'Pão na Chapa' },
         { k: 'banner_texto', r: 'Texto do banner', ph: 'Hambúrgueres, porções, bebidas...' },
@@ -1406,13 +1423,63 @@
       ]]
     ];
     el.innerHTML = `<div class="adm-cab"><div><p class="sobre">Tudo o que aparece no site</p><h1>Configurações</h1></div></div>
-      <form id="formCfg" novalidate>${grupos.map(g => `<section class="painel-bloco"><h3>${g[0]}</h3><div class="grid-end">${g[1].map(f => campo(f, cfg[f.k])).join('')}</div></section>`).join('')}
+      <form id="formCfg" novalidate>${grupos.map(g => `<section class="painel-bloco"><h3>${g[0]}</h3><div class="grid-end">${g[1].map(f => campo(f, cfg[f.k])).join('')}</div>${g[0] === 'Fundo do site' ? '<div class="fundo-previa" id="fundoPrevia"><span>Assim fica o fundo das telas claras</span></div><button type="button" class="btn-texto" data-fundo-reset>Voltar ao padrão (vermelho)</button>' : ''}</section>`).join('')}
+        ${'fundo_cor' in cfg ? '' : '<section class="painel-bloco"><h3>Fundo do site</h3><p class="sm">Para escolher a cor do fundo de ícones, rode no Supabase a migração <b>009_fundo_padrao.sql</b> (SQL Editor) e abra esta tela de novo.</p></section>'}
         <div class="salvar-fixo"><button class="btn amarelo" type="submit">Salvar configurações</button></div></form>`;
     const form = $('#formCfg');
     ligarForm(form, 'banner');
     const todos = grupos.flatMap(g => g[1]);
+
+    /* fundo de ícones: a prévia muda na hora, no próprio painel (só vale para todos quando salvar) */
+    const salvoFundo = { fundo_ativo: cfg.fundo_ativo, fundo_cor: cfg.fundo_cor, fundo_forca: cfg.fundo_forca, fundo_tamanho: cfg.fundo_tamanho };
+    const lerFundo = () => ({
+      fundo_ativo: form.querySelector('[data-k="fundo_ativo"]').checked,
+      fundo_cor: PNC.padrao.corValida(form.querySelector('[data-k="fundo_cor"]').value.trim()),
+      fundo_forca: Number(form.querySelector('[data-k="fundo_forca"]').value),
+      fundo_tamanho: Number(form.querySelector('[data-k="fundo_tamanho"]').value)
+    });
+    const prever = () => PNC.padrao.aplicar(lerFundo(), true);
+    if ('fundo_cor' in cfg) {
+      const hex = form.querySelector('[data-k="fundo_cor"]'), seletor = form.querySelector('.cor-seletor');
+      const marcar = () => $$('[data-cor-pronta]', form).forEach(b => b.classList.toggle('on', b.dataset.corPronta.toUpperCase() === hex.value.trim().toUpperCase()));
+      const poeCor = c => { hex.value = c.toUpperCase(); seletor.value = c; hex.classList.remove('invalido'); marcar(); prever(); };
+      seletor.addEventListener('input', () => poeCor(seletor.value));
+      hex.addEventListener('input', () => {
+        let t = hex.value.trim();
+        if (t && t[0] !== '#') { t = '#' + t; hex.value = t; }
+        const bom = /^#[0-9a-f]{6}$/i.test(t);
+        hex.classList.toggle('invalido', !bom && t.length > 0);
+        if (bom) { seletor.value = t; marcar(); prever(); }
+      });
+      form.addEventListener('click', e => {
+        const p = e.target.closest('[data-cor-pronta]');
+        if (p) poeCor(p.dataset.corPronta);
+        if (e.target.closest('[data-fundo-reset]')) {
+          const pd = PNC.padrao.PADRAO;
+          form.querySelector('[data-k="fundo_ativo"]').checked = true;
+          form.querySelector('[data-k="fundo_forca"]').value = pd.forca;
+          form.querySelector('[data-k="fundo_tamanho"]').value = pd.tamanho;
+          $$('.faixa-campo input[type=range]', form).forEach(r => { r.nextElementSibling.textContent = r.value + (r.dataset.k === 'fundo_forca' ? '%' : ' px'); });
+          poeCor(pd.cor);
+        }
+      });
+      form.addEventListener('input', e => {
+        const r = e.target.closest('.faixa-campo input[type=range]');
+        if (r) { r.nextElementSibling.textContent = r.value + (r.dataset.k === 'fundo_forca' ? '%' : ' px'); prever(); }
+      });
+      form.addEventListener('change', e => { if (e.target.matches('[data-k="fundo_ativo"]')) prever(); });
+      marcar();
+      // sair da tela sem salvar: volta ao fundo que está valendo de verdade
+      const volta = () => setTimeout(() => { if (!document.body.contains(form)) { PNC.padrao.aplicar(PNC.estado.config, true); window.removeEventListener('hashchange', volta); } }, 600);
+      window.addEventListener('hashchange', volta);
+    }
+
     form.addEventListener('submit', async e => {
       e.preventDefault();
+      if ('fundo_cor' in cfg && !/^#[0-9a-f]{6}$/i.test(form.querySelector('[data-k="fundo_cor"]').value.trim())) {
+        form.querySelector('[data-k="fundo_cor"]').focus();
+        return ok('A cor do fundo precisa ter 6 letras/números depois do #, como #D7261E.');
+      }
       const d = lerForm(form, todos);
       d.whatsapp = PNC.soNumeros(d.whatsapp);
       const { error: er } = await sb.from('configuracoes').update(d).eq('id', 1);
