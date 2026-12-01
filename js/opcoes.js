@@ -86,6 +86,7 @@
     const link = x => `<a class="opc-item" href="${x[0]}">${x[2]}<span>${esc(x[1])}</span></a>`;
     return `<nav aria-label="Conta"><p class="opc-sec">Sua conta</p>${conta.map(link).join('')}</nav>
       <nav aria-label="Políticas e termos"><p class="opc-sec">Privacidade e termos</p>${DOCS.map(d => link(['#politicas/' + d[0], d[1], d[2]])).join('')}</nav>
+      ${PNC.ehAdmin && PNC.ehAdmin() ? `<nav aria-label="Equipe"><p class="opc-sec">Equipe</p><a class="opc-item" href="#admin/visao">${I.doc}<span>Painel administrativo</span></a><a class="opc-item" href="#docs">${I.doc}<span>Documentação técnica</span></a></nav>` : ''}
       <nav aria-label="Atendimento"><p class="opc-sec">Atendimento</p>${z ? `<a class="opc-item" href="${z}" target="_blank" rel="noopener">${I.whats}<span>Falar no WhatsApp</span></a>` : ''}
         <a class="opc-item" href="mailto:${EMPRESA.email}">${I.email}<span>${esc(EMPRESA.email)}</span></a></nav>
       ${logado() ? `<button type="button" class="opc-item opc-sair" data-sair>${I.sair}<span>Sair da conta</span></button>` : ''}`;
@@ -373,5 +374,55 @@
   document.addEventListener('pnc:pagina', e => { if (e.detail && e.detail.nome === 'politicas' && titulo) setTimeout(() => { document.title = titulo; }); });
 
   if (PNC.paginas) PNC.paginas.politicas = pagina;
+
+  /* =====================================================================
+     DOCUMENTAÇÃO TÉCNICA (#docs) — só admin; o conteúdo é baixado só aqui
+  ===================================================================== */
+  let docCarregando = null;
+  function carregarDoc() {
+    if (PNC.documentacao) return Promise.resolve();
+    if (!docCarregando) docCarregando = new Promise((ok, falhou) => {
+      const s = document.createElement('script');
+      s.src = 'js/documentacao.js?v=15';
+      s.onload = ok;
+      s.onerror = () => { docCarregando = null; falhou(new Error('Não foi possível abrir a documentação.')); };
+      document.head.appendChild(s);
+    });
+    return docCarregando;
+  }
+  if (PNC.paginas) PNC.paginas.docs = async function () {
+    const app = document.getElementById('app');
+    const S = PNC.sessao || {};
+    // confere o login antes de baixar o conteúdo (quem não é admin nem baixa o arquivo)
+    if (!S.pronto) {
+      app.innerHTML = '<section class="secao"><div class="caixa"><p class="carregando">Carregando...</p></div></section>';
+      setTimeout(() => { if (location.hash.indexOf('#docs') === 0 && PNC.render) PNC.render(); }, 400);
+      return;
+    }
+    if (!S.user || !(PNC.ehAdmin && PNC.ehAdmin())) {
+      app.innerHTML = `<section class="secao"><div class="caixa"><div class="vazio"><h2>Acesso restrito</h2><p>A documentação técnica é só para administradores.</p><a class="btn escuro" href="#${S.user ? 'conta' : 'entrar'}">${S.user ? 'Minha conta' : 'Entrar'}</a></div></div></section>`;
+      return;
+    }
+    if (!PNC.documentacao) app.innerHTML = '<section class="secao"><div class="caixa"><p class="carregando">Abrindo a documentação...</p></div></section>';
+    await carregarDoc();
+    PNC.documentacao.render();
+  };
+
+  /* link "Documentação técnica" no menu do painel admin */
+  const appEl = document.getElementById('app');
+  if (appEl && 'MutationObserver' in window) new MutationObserver(() => {
+    const nav = appEl.querySelector('.adm-menu nav');
+    if (!nav || nav.querySelector('.adm-docs')) return;
+    const a = document.createElement('a');
+    a.href = '#docs';
+    a.className = 'adm-docs';
+    a.textContent = 'Documentação técnica';
+    nav.appendChild(a);
+  }).observe(appEl, { childList: true, subtree: true });
   PNC.politicas = { EMPRESA, DOCS };
+
+  // se o site já montou a página antes deste arquivo carregar (link direto para
+  // #politicas ou #docs), monta de novo agora que essas páginas existem
+  const rotaPedida = (location.hash.replace(/^#\/?/, '').split('/')[0] || '');
+  if ((rotaPedida === 'politicas' || rotaPedida === 'docs') && document.body.dataset.rota !== rotaPedida && PNC.render) PNC.render();
 })();
