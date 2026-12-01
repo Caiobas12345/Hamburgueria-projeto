@@ -1,0 +1,355 @@
+/* =====================================================================
+   PÃO NA CHAPA · Menu de opções e páginas de políticas (js/opcoes.js)
+===================================================================== */
+
+/* ---------- botão no topo (só no computador; no celular fica no menu ☰) ---------- */
+.ic-opcoes {
+  color: #fff
+}
+
+@media (min-width: 901px) {
+  .topo-in.com-opcoes {
+    grid-template-columns: auto auto 1fr auto;
+    gap: 14px 18px
+  }
+}
+
+@media (max-width: 900px) {
+  .ic-opcoes {
+    display: none
+  }
+}
+
+/* ---------- menu lateral ---------- */
+.opc {
+  position: fixed;
+  inset: 0;
+  z-index: 95
+}
+
+.opc-fundo {
+  position: absolute;
+  inset: 0;
+  background: rgba(14, 13, 11, .55);
+  opacity: 0;
+  transition: opacity .25s
+}
+
+.opc-caixa {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: min(360px, 88vw);
+  display: flex;
+  flex-direction: column;
+  background: #FFFFFF;
+  border-radius: 0 22px 22px 0;
+  box-shadow: 20px 0 60px rgba(14, 13, 11, .3);
+  transform: translateX(-100%);
+  transition: transform .3s cubic-bezier(.2, .8, .2, 1)
+}
+
+.opc.on .opc-fundo {
+  opacity: 1
+}
+
+.opc.on .opc-caixa {
+  transform: none
+}
+
+.opc-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 18px 14px 24px;
+  border-bottom: 1px solid var(--linha)
+}
+
+.opc-topo h2 {
+  font-size: 1.9rem
+}
+
+.opc-x {
+  color: var(--tinta)
+}
+
+.opc-x:hover {
+  background: var(--creme2)
+}
+
+.opc-corpo {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 14px 28px
+}
+
+.opc-sec {
+  margin: 18px 10px 6px;
+  font: 700 .68rem var(--texto);
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--dourado)
+}
+
+.opc-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--tinta);
+  font: 600 .95rem var(--texto);
+  text-align: left;
+  text-decoration: none;
+  transition: background .2s
+}
+
+.opc-item svg {
+  width: 21px;
+  height: 21px;
+  color: var(--cinza)
+}
+
+.opc-item span {
+  min-width: 0;
+  overflow-wrap: anywhere
+}
+
+.opc-item:hover,
+.opc-item:focus-visible {
+  background: var(--creme)
+}
+
+.opc-item:hover svg {
+  color: var(--tinta)
+}
+
+.opc-sair {
+  margin-top: 18px;
+  border-top: 1px solid var(--linha);
+  border-radius: 0;
+  padding-top: 18px;
+  color: var(--vermelho)
+}
+
+.opc-sair svg {
+  color: var(--vermelho)
+}
+
+/* ---------- menu do celular: atalhos das políticas ---------- */
+.menu-cel-extra {
+  display: grid;
+  margin-top: 28px
+}
+
+.menu-cel-extra p {
+  margin-bottom: 4px;
+  font: 700 .7rem var(--texto);
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--dourado)
+}
+
+.menu-cel .menu-cel-extra a {
+  font: 600 1rem/1.2 var(--texto);
+  text-transform: none;
+  letter-spacing: 0;
+  padding: 12px 0
+}
+
+/* ---------- rodapé com a coluna Políticas ---------- */
+@media (min-width: 901px) {
+  .rodape-cols.com-politicas {
+    grid-template-columns: 1.3fr 1fr 1fr 1fr 1fr
+  }
+}
+
+/* ---------- páginas de políticas ---------- */
+body[data-rota="politicas"] main {
+  background-color: #FFFFFF
+}
+
+.pol-grid {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 64px);
+  align-items: start
+}
+
+.pol-nav {
+  position: sticky;
+  top: calc(var(--topo-vis) + 20px);
+  display: grid;
+  gap: 4px;
+  transition: top .3s ease
+}
+
+.pol-nav a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font: 600 .92rem var(--texto);
+  text-decoration: none;
+  color: var(--cinza);
+  transition: background .2s, color .2s
+}
+
+.pol-nav a svg {
+  width: 20px;
+  height: 20px
+}
+
+.pol-nav a:hover {
+  background: var(--creme);
+  color: var(--tinta)
+}
+
+.pol-nav a[aria-current] {
+  background: var(--amarelo);
+  color: var(--preto)
+}
+
+.pol-txt {
+  max-width: 46rem;
+  padding: clamp(22px, 3vw, 40px);
+  border: 1px solid var(--linha);
+  border-radius: 20px;
+  background: #FFFFFF;
+  line-height: 1.75
+}
+
+.pol-txt .pol-intro {
+  font-size: 1.08rem;
+  color: var(--tinta)
+}
+
+.pol-txt h2 {
+  margin: 34px 0 12px;
+  font-size: clamp(1.5rem, 2.4vw, 1.9rem)
+}
+
+.pol-txt p,
+.pol-txt li {
+  color: #3E3832
+}
+
+.pol-txt p+p {
+  margin-top: 10px
+}
+
+.pol-txt ul {
+  margin: 10px 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 6px
+}
+
+.pol-txt a {
+  color: var(--tinta);
+  font-weight: 600;
+  text-underline-offset: 3px
+}
+
+.pol-txt ul.pol-contato {
+  padding: 14px 18px;
+  list-style: none;
+  border-radius: 12px;
+  background: var(--creme)
+}
+
+.pol-txt a[href^="mailto"] {
+  overflow-wrap: anywhere
+}
+
+.pol-falta {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #FFF1C2;
+  color: #6B4E00;
+  font-size: .9em;
+  font-weight: 600
+}
+
+.pol-tabela {
+  overflow-x: auto;
+  margin: 12px 0
+}
+
+.pol-tabela table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .95rem
+}
+
+.pol-tabela th,
+.pol-tabela td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--linha);
+  text-align: left
+}
+
+.pol-tabela th {
+  font: 700 .72rem var(--texto);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--cinza)
+}
+
+.pol-tabela td:last-child,
+.pol-tabela th:last-child {
+  text-align: right;
+  white-space: nowrap
+}
+
+@media (max-width: 900px) {
+  .pol-grid {
+    grid-template-columns: 1fr
+  }
+
+  .pol-nav {
+    position: static;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0 calc(var(--lado) * -1);
+    padding: 0 var(--lado)
+  }
+
+  .pol-nav::-webkit-scrollbar {
+    display: none
+  }
+
+  .pol-nav a {
+    flex: 0 0 auto;
+    border: 1px solid var(--linha);
+    border-radius: 999px;
+    padding: 10px 16px;
+    white-space: nowrap
+  }
+
+  .pol-nav a[aria-current] {
+    border-color: var(--amarelo)
+  }
+
+  .pol-txt {
+    padding: 20px 18px;
+    border-radius: 16px
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .opc-fundo,
+  .opc-caixa {
+    transition: none
+  }
+}

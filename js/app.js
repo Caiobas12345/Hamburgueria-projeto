@@ -267,6 +267,7 @@
      PÁGINAS
   =================================================================== */
   const P = {};
+  PNC.paginas = P; // outras partes do site (ex.: js/opcoes.js) podem acrescentar paginas
 
   /* ---------- INÍCIO ---------- */
   P.inicio = function () {
