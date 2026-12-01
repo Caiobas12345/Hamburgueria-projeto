@@ -9,7 +9,7 @@
   const PNC = (window.PNC = window.PNC || {});
   const esc = PNC.esc || (s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
 
-  const VERSAO = '1.1';
+  const VERSAO = '1.2';
   const ATUALIZADO = '01/12/2026';
 
   /* ---------- ajudantes de escrita ---------- */
@@ -377,6 +377,7 @@ pedidos ── cupons (cupom usado)          configuracoes · bairros · campanh
         ['009', 'Fundo de ícones com cor, força e tamanho editáveis.'],
         ['Visual (dez/2026)', 'Cartões brancos, painéis arredondados, cardápio nas telas do cliente, minimizar pedidos, voltar ao topo.'],
         ['Acessibilidade (dez/2026)', 'Botão e painel de acessibilidade, VLibras, pular para o conteúdo, contraste dos rótulos e página de Acessibilidade nas políticas.'],
+        ['Navegação (dez/2026)', 'Botão de acessibilidade no cabeçalho, menu do painel com rolagem, aba ativa sempre visível no celular, índice da documentação em gaveta com rolagem própria e botões só com ícone.'],
         ['Doc ' + VERSAO + ' (' + ATUALIZADO + ')', 'Menu de opções, páginas de políticas e esta documentação técnica.']
       ])}`]
   ];
@@ -390,8 +391,8 @@ pedidos ── cupons (cupom usado)          configuracoes · bairros · campanh
   const guardar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(pref)); } catch (e) { /* ignora */ } };
 
   const ICONE = {
-    recolher: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>',
-    abrir: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
+    recolher: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 10l-2 2 2 2"/></svg>',
+    abrir: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M13 10l2 2-2 2"/></svg>',
     ampliar: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
     reduzir: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>',
     tema: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 000 16z" fill="currentColor"/></svg>',
@@ -399,6 +400,9 @@ pedidos ── cupons (cupom usado)          configuracoes · bairros · campanh
   };
 
   let observador = null;
+  const btIndice = () => (pref.indice ? ICONE.recolher : ICONE.abrir) + `<span class="a11y-so-leitor">${pref.indice ? 'Esconder índice' : 'Mostrar índice'}</span>`;
+  const btTema = () => ICONE.tema + `<span class="dt-bt-txt">Tema: ${pref.tema === 'escuro' ? 'escuro' : 'claro'}</span>`;
+  const celular = () => matchMedia('(max-width: 900px)').matches;
 
   function render() {
     const app = document.getElementById('app');
@@ -411,7 +415,8 @@ pedidos ── cupons (cupom usado)          configuracoes · bairros · campanh
     // no celular o índice começa fechado (é uma gaveta por cima do texto)
     if (matchMedia('(max-width: 900px)').matches) pref.indice = false;
     app.innerHTML = `<section class="dt${pref.indice ? '' : ' sem-indice'}${pref.tema === 'escuro' ? ' escuro' : ''}" id="dt">
-      <aside class="dt-lado" aria-label="Índice da documentação">
+      <div class="dt-veu" data-dt="indice" aria-hidden="true"></div>
+      <aside class="dt-lado" id="dtLado" aria-label="Índice da documentação">
         <button type="button" class="dt-fechar" data-dt="indice" aria-label="Fechar índice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         <div class="dt-marca"><b>Pão na Chapa</b><span>Documentação técnica</span><a href="#admin/visao">${ICONE.voltar} Voltar ao painel</a></div>
         <input class="dt-busca" type="search" placeholder="Buscar no índice" aria-label="Buscar no índice" id="dtBusca">
@@ -420,10 +425,10 @@ pedidos ── cupons (cupom usado)          configuracoes · bairros · campanh
       </aside>
       <div class="dt-area">
         <div class="dt-barra">
-          <button type="button" class="dt-bt" data-dt="indice" aria-pressed="${!pref.indice}">${pref.indice ? ICONE.recolher + ' Minimizar índice' : ICONE.abrir + ' Mostrar índice'}</button>
+          <button type="button" class="dt-bt dt-so-icone" data-dt="indice" data-dt-barra>${btIndice()}</button>
           <span class="dt-esp"></span>
-          <button type="button" class="dt-bt" data-dt="tema">${ICONE.tema} Tema: ${pref.tema === 'escuro' ? 'escuro' : 'claro'}</button>
-          <button type="button" class="dt-bt" data-dt="cheia" aria-pressed="false">${ICONE.ampliar} Ampliar</button>
+          <button type="button" class="dt-bt" data-dt="tema">${btTema()}</button>
+          <button type="button" class="dt-bt" data-dt="cheia" aria-pressed="false">${ICONE.ampliar}<span class="dt-bt-txt">Ampliar</span></button>
         </div>
         <article class="dt-txt">
           <header class="dt-cab"><p class="sobre">Documentação técnica</p><h1>Como o Pão na Chapa funciona</h1><p>Site, banco de dados, painéis e operação, em um só lugar.</p></header>
@@ -431,7 +436,14 @@ pedidos ── cupons (cupom usado)          configuracoes · bairros · campanh
         </article>
       </div>
     </section>`;
-    ligar(app.querySelector('#dt'));
+    const dtEl = app.querySelector('#dt');
+    const bi = dtEl.querySelector('[data-dt-barra]');
+    bi.setAttribute('aria-expanded', String(pref.indice));
+    bi.setAttribute('aria-controls', 'dtLado');
+    bi.title = pref.indice ? 'Esconder índice' : 'Mostrar índice';
+    dtEl.querySelector('[data-dt="tema"]').title = 'Trocar tema claro / escuro';
+    dtEl.querySelector('[data-dt="cheia"]').title = 'Ampliar para a tela inteira';
+    ligar(dtEl);
   }
 
   function ligar(dt) {
@@ -444,25 +456,34 @@ pedidos ── cupons (cupom usado)          configuracoes · bairros · campanh
     };
     dt.addEventListener('click', e => {
       const a = e.target.closest('[data-dt-ir]');
-      if (a) { e.preventDefault(); ir(a.dataset.dtIr); if (matchMedia('(max-width: 900px)').matches && a.closest('.dt-indice')) { pref.indice = false; aplicar(); } return; }
+      if (a) {
+        e.preventDefault();
+        // no celular fecha a gaveta antes (ela trava a rolagem) e depois rola até a seção
+        if (celular() && a.closest('.dt-indice')) { pref.indice = false; aplicar(); requestAnimationFrame(() => ir(a.dataset.dtIr)); }
+        else ir(a.dataset.dtIr);
+        return;
+      }
       const b = e.target.closest('[data-dt]');
       if (!b) return;
-      if (b.dataset.dt === 'indice') { pref.indice = !pref.indice; guardar(); aplicar(); }
+      if (b.dataset.dt === 'indice') { pref.indice = !pref.indice; if (!celular()) guardar(); aplicar(); }
       if (b.dataset.dt === 'tema') { pref.tema = pref.tema === 'escuro' ? 'claro' : 'escuro'; guardar(); aplicar(); }
       if (b.dataset.dt === 'cheia') {
         const on = !document.body.classList.contains('dt-cheia');
         document.body.classList.toggle('dt-cheia', on);
         b.setAttribute('aria-pressed', String(on));
-        b.innerHTML = on ? ICONE.reduzir + ' Reduzir' : ICONE.ampliar + ' Ampliar';
+        b.innerHTML = on ? ICONE.reduzir + '<span class="dt-bt-txt">Reduzir</span>' : ICONE.ampliar + '<span class="dt-bt-txt">Ampliar</span>';
       }
     });
     function aplicar() {
       dt.classList.toggle('sem-indice', !pref.indice);
       dt.classList.toggle('escuro', pref.tema === 'escuro');
-      const bi = dt.querySelector('[data-dt="indice"]');
-      bi.setAttribute('aria-pressed', String(!pref.indice));
-      bi.innerHTML = pref.indice ? ICONE.recolher + ' Minimizar índice' : ICONE.abrir + ' Mostrar índice';
-      dt.querySelector('[data-dt="tema"]').innerHTML = ICONE.tema + ' Tema: ' + (pref.tema === 'escuro' ? 'escuro' : 'claro');
+      const bi = dt.querySelector('[data-dt-barra]');
+      bi.setAttribute('aria-expanded', String(pref.indice));
+      bi.title = pref.indice ? 'Esconder índice' : 'Mostrar índice';
+      bi.innerHTML = btIndice();
+      dt.querySelector('[data-dt="tema"]').innerHTML = btTema();
+      // no celular o índice é uma gaveta: trava a rolagem da página por trás
+      document.body.classList.toggle('travado', celular() && pref.indice);
     }
     // busca no índice
     dt.querySelector('#dtBusca').addEventListener('input', e => {
@@ -483,8 +504,13 @@ pedidos ── cupons (cupom usado)          configuracoes · bairros · campanh
   }
 
   // sair da documentação desliga a tela cheia
-  addEventListener('hashchange', () => { if (location.hash.indexOf('#docs') !== 0) document.body.classList.remove('dt-cheia'); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('dt-cheia')) { const b = document.querySelector('[data-dt="cheia"]'); if (b) b.click(); } });
+  addEventListener('hashchange', () => { if (location.hash.indexOf('#docs') !== 0) document.body.classList.remove('dt-cheia', 'travado'); });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    const dt = document.getElementById('dt');
+    if (dt && celular() && !dt.classList.contains('sem-indice')) { const b = dt.querySelector('[data-dt-barra]'); if (b) { b.click(); b.focus(); } return; }
+    if (document.body.classList.contains('dt-cheia')) { const b = document.querySelector('[data-dt="cheia"]'); if (b) b.click(); }
+  });
 
   PNC.documentacao = { render };
 })();

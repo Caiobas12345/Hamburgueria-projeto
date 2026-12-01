@@ -125,5 +125,24 @@
     if (app) app.focus({ preventScroll: true });
   });
 
+  /* ---------- abas que rolam para o lado (Minha conta, menu do painel no celular) ----------
+     a aba ativa às vezes ficava cortada fora da tela: centraliza ela na faixa */
+  let quadroAba = 0;
+  function centralizarAbas() {
+    quadroAba = 0;
+    document.querySelectorAll('#app .abas-in, #app .adm-menu nav').forEach(faixa => {
+      if (faixa.scrollWidth <= faixa.clientWidth + 2) return;
+      const ativa = faixa.querySelector('a.on, a[aria-current]');
+      if (!ativa || faixa.dataset.centrada === ativa.getAttribute('href')) return;
+      faixa.dataset.centrada = ativa.getAttribute('href');
+      const alvo = faixa.scrollLeft + (ativa.getBoundingClientRect().left - faixa.getBoundingClientRect().left) - (faixa.clientWidth - ativa.offsetWidth) / 2;
+      faixa.scrollLeft = Math.max(0, alvo);
+    });
+  }
+  const appAbas = document.getElementById('app');
+  if (appAbas && 'MutationObserver' in window) new MutationObserver(() => {
+    if (!quadroAba) quadroAba = requestAnimationFrame(centralizarAbas);
+  }).observe(appAbas, { childList: true, subtree: true });
+
   PNC.vitrineCliente = montar;
 })();

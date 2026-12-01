@@ -120,6 +120,14 @@
   botao.innerHTML = ICONE;
   document.body.appendChild(botao);
 
+  /* o botão fica no cabeçalho, junto do sino e da conta, para não flutuar por cima
+     dos produtos e dos menus dos painéis (se o cabeçalho não existir, fica no canto) */
+  const acoes = document.querySelector('.topo .acoes');
+  if (acoes) {
+    botao.classList.add('no-topo', 'ic');
+    acoes.insertBefore(botao, acoes.querySelector('.ic-perfil') || document.getElementById('btnMenu'));
+  }
+
   const painel = document.createElement('div');
   painel.className = 'a11y-painel';
   painel.id = 'a11yPainel';

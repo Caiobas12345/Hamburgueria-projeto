@@ -78,31 +78,45 @@
   outline-offset: 3px
 }
 
-@media (max-width: 900px) {
-  .a11y-botao {
-    left: 12px;
-    bottom: calc(88px + env(safe-area-inset-bottom));
-    width: 46px;
-    height: 46px
-  }
+/* celular: o botão fica no cabeçalho, igual aos outros ícones */
+.a11y-botao.no-topo {
+  position: relative;
+  left: auto;
+  bottom: auto;
+  z-index: auto;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: #fff;
+  box-shadow: none
 }
 
-/* nos painéis da equipe o botão não atrapalha o "Salvar" */
-body[data-rota="admin"] .a11y-botao,
-body[data-rota="cozinha"] .a11y-botao,
-body[data-rota="entregador"] .a11y-botao {
-  bottom: auto;
-  top: calc(var(--topo-vis) + 14px)
+.a11y-botao.no-topo svg {
+  width: 24px;
+  height: 24px;
+  stroke-width: 1.8
 }
+
+.a11y-botao.no-topo:hover {
+  transform: none;
+  background: rgba(255, 255, 255, .1)
+}
+
+.a11y-botao.no-topo[aria-expanded="true"] {
+  background: rgba(255, 255, 255, .16)
+}
+
+
 
 /* ---------- painel ---------- */
 .a11y-painel {
   position: fixed;
-  left: 18px;
-  bottom: calc(84px + env(safe-area-inset-bottom));
+  top: calc(var(--topo-vis) + 10px);
+  right: max(var(--lado), calc((100vw - var(--max)) / 2 + var(--lado)));
   z-index: 94;
   width: min(390px, calc(100vw - 24px));
-  max-height: min(78vh, 720px);
+  max-height: calc(100svh - var(--topo-vis) - 40px);
   display: flex;
   flex-direction: column;
   border-radius: 20px;
@@ -121,18 +135,13 @@ body[data-rota="entregador"] .a11y-botao {
 
 @media (max-width: 900px) {
   .a11y-painel {
-    left: 12px;
-    bottom: calc(144px + env(safe-area-inset-bottom));
-    max-height: calc(100svh - 230px)
+    left: 10px;
+    right: 10px;
+    width: auto;
+    max-height: calc(100svh - var(--topo-vis) - 96px)
   }
 }
 
-body[data-rota="admin"] .a11y-painel,
-body[data-rota="cozinha"] .a11y-painel,
-body[data-rota="entregador"] .a11y-painel {
-  bottom: auto;
-  top: calc(var(--topo-vis) + 76px)
-}
 
 .a11y-topo {
   display: flex;

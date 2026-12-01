@@ -341,7 +341,7 @@
       return `<p class="pol-intro">Queremos que todas as pessoas consigam pedir no ${esc(c.nome_loja || 'Pão na Chapa')} com autonomia. Estes são os recursos de acessibilidade do site.</p>
 
       <h2>1. Botão de acessibilidade</h2>
-      <p>O botão azul redondo no canto da tela abre os ajustes. O que você escolher fica salvo neste aparelho:</p>
+      <p>O botão com o bonequinho de acessibilidade, no topo do site (ao lado do sino), abre os ajustes. O que você escolher fica salvo neste aparelho:</p>
       <ul>
         <li><b>Tamanho do texto:</b> normal, grande ou muito grande.</li>
         <li><b>Alto contraste:</b> textos e bordas mais escuros e fundo liso.</li>
