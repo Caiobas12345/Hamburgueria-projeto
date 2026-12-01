@@ -120,13 +120,7 @@
   botao.innerHTML = ICONE;
   document.body.appendChild(botao);
 
-  /* o botão fica no cabeçalho, junto do sino e da conta, para não flutuar por cima
-     dos produtos e dos menus dos painéis (se o cabeçalho não existir, fica no canto) */
-  const acoes = document.querySelector('.topo .acoes');
-  if (acoes) {
-    botao.classList.add('no-topo', 'ic');
-    acoes.insertBefore(botao, acoes.querySelector('.ic-perfil') || document.getElementById('btnMenu'));
-  }
+  /* botão azul fixo no canto inferior esquerdo (no painel admin fica ao lado do menu) */
 
   const painel = document.createElement('div');
   painel.className = 'a11y-painel';

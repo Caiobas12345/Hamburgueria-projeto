@@ -377,7 +377,7 @@ pedidos ── cupons (cupom usado)          configuracoes · bairros · campanh
         ['009', 'Fundo de ícones com cor, força e tamanho editáveis.'],
         ['Visual (dez/2026)', 'Cartões brancos, painéis arredondados, cardápio nas telas do cliente, minimizar pedidos, voltar ao topo.'],
         ['Acessibilidade (dez/2026)', 'Botão e painel de acessibilidade, VLibras, pular para o conteúdo, contraste dos rótulos e página de Acessibilidade nas políticas.'],
-        ['Navegação (dez/2026)', 'Botão de acessibilidade no cabeçalho, menu do painel com rolagem, aba ativa sempre visível no celular, índice da documentação em gaveta com rolagem própria e botões só com ícone.'],
+        ['Navegação (dez/2026)', 'Menu do painel com rolagem, aba ativa sempre visível no celular, índice da documentação em gaveta com rolagem própria e botões só com ícone.'],
         ['Doc ' + VERSAO + ' (' + ATUALIZADO + ')', 'Menu de opções, páginas de políticas e esta documentação técnica.']
       ])}`]
   ];

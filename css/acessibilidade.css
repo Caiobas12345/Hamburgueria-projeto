@@ -78,33 +78,28 @@
   outline-offset: 3px
 }
 
-/* celular: o botão fica no cabeçalho, igual aos outros ícones */
-.a11y-botao.no-topo {
-  position: relative;
-  left: auto;
-  bottom: auto;
-  z-index: auto;
-  width: 44px;
-  height: 44px;
-  border: 0;
-  background: none;
-  color: #fff;
-  box-shadow: none
+@media (max-width: 900px) {
+  .a11y-botao {
+    left: 12px;
+    bottom: calc(88px + env(safe-area-inset-bottom));
+    width: 46px;
+    height: 46px
+  }
 }
 
-.a11y-botao.no-topo svg {
-  width: 24px;
-  height: 24px;
-  stroke-width: 1.8
+/* painel admin no computador: o botão fica logo à direita do menu escuro */
+@media (min-width: 901px) {
+  body[data-rota="admin"] .a11y-botao {
+    left: 258px
+  }
+
+  body[data-rota="admin"] .a11y-painel {
+    left: 258px
+  }
 }
 
-.a11y-botao.no-topo:hover {
-  transform: none;
-  background: rgba(255, 255, 255, .1)
-}
-
-.a11y-botao.no-topo[aria-expanded="true"] {
-  background: rgba(255, 255, 255, .16)
+.a11y-botao[aria-expanded="true"] {
+  background: #2B3A8F
 }
 
 
@@ -112,11 +107,11 @@
 /* ---------- painel ---------- */
 .a11y-painel {
   position: fixed;
-  top: calc(var(--topo-vis) + 10px);
-  right: max(var(--lado), calc((100vw - var(--max)) / 2 + var(--lado)));
+  left: 18px;
+  bottom: calc(84px + env(safe-area-inset-bottom));
   z-index: 94;
   width: min(390px, calc(100vw - 24px));
-  max-height: calc(100svh - var(--topo-vis) - 40px);
+  max-height: min(calc(100svh - var(--topo-vis) - 110px), 720px);
   display: flex;
   flex-direction: column;
   border-radius: 20px;
@@ -138,7 +133,8 @@
     left: 10px;
     right: 10px;
     width: auto;
-    max-height: calc(100svh - var(--topo-vis) - 96px)
+    bottom: calc(144px + env(safe-area-inset-bottom));
+    max-height: calc(100svh - var(--topo-vis) - 170px)
   }
 }
 
