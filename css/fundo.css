@@ -36,7 +36,13 @@ body[data-rota="conta"] main,
 body[data-rota="pedido"] main,
 body[data-rota="carrinho"] main,
 body[data-rota="checkout"] main {
-  background-color: var(--creme2)
+  background-color: #FFFFFF
+}
+
+/* a faixa das abas também fica branca, junto com o conteúdo */
+body[data-rota="conta"] .abas,
+body[data-rota="pedido"] .abas {
+  background: #FFFFFF
 }
 
 .vitrine-cliente {
@@ -314,4 +320,57 @@ body[data-rota="checkout"] main {
 .lp-recolher:hover {
   background: var(--tinta);
   color: var(--branco)
+}
+
+/* =====================================================================
+   BOTÃO VOLTAR AO TOPO (aparece depois de descer um pouco a página)
+===================================================================== */
+.subir-topo {
+  position: fixed;
+  left: 50%;
+  bottom: calc(22px + env(safe-area-inset-bottom));
+  z-index: 55;
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--amarelo);
+  color: var(--preto);
+  box-shadow: 0 10px 24px -8px rgba(14, 13, 11, .45);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 16px);
+  transition: opacity .25s, transform .25s, background .2s
+}
+
+.subir-topo svg {
+  width: 26px;
+  height: 26px;
+  stroke-width: 2.4
+}
+
+.subir-topo.on {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, 0)
+}
+
+.subir-topo:hover {
+  background: var(--amarelo2)
+}
+
+@media (max-width: 900px) {
+  .subir-topo {
+    bottom: calc(88px + env(safe-area-inset-bottom));
+    width: 46px;
+    height: 46px
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .subir-topo {
+    transition: none
+  }
 }

@@ -101,5 +101,29 @@
   if (app && 'MutationObserver' in window) new MutationObserver(() => {
     if (document.body.dataset.rota === 'conta') recolher();
   }).observe(app, { childList: true, subtree: true });
+  /* ---------- botão voltar ao topo (todas as telas, menos as da equipe) ---------- */
+  const EQUIPE = { admin: 1, cozinha: 1, entregador: 1 };
+  const subir = document.createElement('button');
+  subir.type = 'button';
+  subir.className = 'subir-topo';
+  subir.setAttribute('aria-label', 'Voltar ao topo da página');
+  subir.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>';
+  subir.tabIndex = -1;
+  document.body.appendChild(subir);
+  let quadro = 0;
+  const conferir = () => {
+    quadro = 0;
+    const ver = scrollY > Math.max(500, innerHeight * .8) && !EQUIPE[document.body.dataset.rota || ''];
+    subir.classList.toggle('on', ver);
+    subir.tabIndex = ver ? 0 : -1;
+  };
+  addEventListener('scroll', () => { if (!quadro) quadro = requestAnimationFrame(conferir); }, { passive: true });
+  addEventListener('hashchange', () => setTimeout(conferir, 300));
+  subir.addEventListener('click', () => {
+    scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    const app = document.getElementById('app');
+    if (app) app.focus({ preventScroll: true });
+  });
+
   PNC.vitrineCliente = montar;
 })();
