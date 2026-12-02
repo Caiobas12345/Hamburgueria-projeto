@@ -102,7 +102,52 @@ Vídeos: MP4 (H.264), sem áudio, 5 a 15 s em loop, idealmente até ~8 MB.
 Banner e páginas de categoria: horizontal 1920×1080.
 Versão para celular (opcional): vertical 1080×1350 ou 1080×1920.
 Sem vídeo, o site usa a foto de capa. Sem foto, mostra um cartão escuro.
-Campo foco (ex.: 50% 30%): qual parte da imagem fica sempre visível quando o celular corta..
+Campo foco (ex.: 50% 30%): qual parte da imagem fica sempre visível quando o celular corta.
+
+# Pão na Chapa — Plataforma Digital de Pedidos e Gestão de Hamburgueria
+
+O **Pão na Chapa** é uma plataforma web completa, desenvolvida para modernizar a experiência de compra dos clientes e otimizar a administração de uma hamburgueria. O projeto vai além de um cardápio digital: oferece um ecossistema integrado de pedidos, gerenciamento, comunicação e acompanhamento em tempo real.
+
+Desenvolvido com **HTML5, CSS3 e JavaScript**, utilizando o **Supabase** como infraestrutura de back-end e banco de dados, o sistema apresenta uma arquitetura funcional, dinâmica e integrada, sem depender de frameworks front-end.
+
+### Principais funcionalidades
+
+- **Cardápio digital interativo:** produtos com fotografias, vídeos, descrições, ingredientes, tamanhos e personalização de adicionais.
+- **Carrinho inteligente:** gerenciamento de produtos, quantidades, observações e valores.
+- **Sistema de autenticação:** cadastro, login, gerenciamento de contas e perfis de usuários.
+- **Checkout completo:** pedidos para entrega ou retirada, seleção de endereço e formas de pagamento.
+- **Acompanhamento em tempo real:** visualização das etapas de preparação e entrega dos pedidos.
+- **Painel administrativo:** gerenciamento de produtos, categorias, preços, promoções, usuários, pedidos e configurações.
+- **Painel da cozinha:** organização dos pedidos aceitos e controle das etapas de preparação.
+- **Painel do entregador:** gerenciamento de entregas, identificação do cliente e confirmação por código ou QR Code.
+- **Cupons e fidelidade:** descontos personalizados, entrega grátis, pontos e sistema de indicação.
+- **Controle de estoque:** atualização automática de quantidades, histórico de movimentações e disponibilidade dos produtos.
+- **Avaliações:** notas e comentários dos clientes sobre pedidos, produtos e entregadores.
+- **Notificações:** avisos automáticos sobre atualizações e movimentações dos pedidos.
+- **Geolocalização:** acompanhamento da localização do entregador durante a entrega.
+- **Relatórios administrativos:** análise de faturamento, vendas, produtos mais vendidos e formas de pagamento.
+
+### Tecnologias e arquitetura
+
+- **HTML5:** estruturação semântica e organização dos elementos da interface.
+- **CSS3:** identidade visual, responsividade, animações e experiência de usuário.
+- **JavaScript:** lógica de programação, interatividade, manipulação do DOM e integração entre os módulos.
+- **Supabase:** infraestrutura de back-end, autenticação, banco de dados PostgreSQL, armazenamento de arquivos e funções de servidor.
+- **PostgreSQL e SQL:** modelagem de dados, relacionamentos, consultas, funções, regras de segurança e controle de permissões.
+- **Row Level Security (RLS):** proteção dos dados e restrição de acesso conforme os perfis dos usuários.
+- **APIs e integrações:** comunicação entre o front-end, o Supabase, serviços de notificação e recursos de geolocalização.
+
+### Segurança e confiabilidade
+
+O sistema possui regras de segurança implementadas diretamente no banco de dados, garantindo que as permissões não dependam exclusivamente da interface. O cálculo dos pedidos é validado no servidor, os usuários possuem níveis de acesso específicos e cada cliente só pode consultar seus próprios dados e pedidos.
+
+Também conta com histórico de auditoria para alterações administrativas, controle de permissões e proteção das informações sensíveis.
+
+### Organização e desenvolvimento
+
+O projeto possui uma estrutura modular, com arquivos separados para configuração, carregamento de dados, gerenciamento do carrinho, aplicação principal e administração. O banco de dados é organizado por meio de um esquema inicial e migrações incrementais, permitindo evoluções sem comprometer os dados existentes.
+
+**Objetivo final:** entregar uma solução digital completa, profissional e escalável, proporcionando praticidade aos clientes, eficiência operacional à equipe e controle administrativo à hamburgueria.
 Segurança (resumo)
 O preço do pedido é recalculado no banco (função criar_pedido): o navegador não consegue alterar valores.
 Cliente só vê os próprios pedidos e endereços; só administrador edita cardápio e muda status.
