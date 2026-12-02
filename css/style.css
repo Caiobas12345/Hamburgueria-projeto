@@ -4,6 +4,12 @@
    creme nas áreas de leitura e compra. Amarelo só no botão principal,
    dourado em detalhes finos, selo redondo como logo.
 ===================================================================== */
+/* SUMÁRIO DESTE ARQUIVO (procure pelos títulos em maiúsculas): */
+/* variáveis de cor e fonte (:root, logo abaixo) · botões e campos · FAIXA DE AVISOS E CABEÇALHO · BANNER PRINCIPAL */
+/* SEÇÕES · CATEGORIAS · EXPLORAR · PRODUTOS · JANELA · LOGIN E CADASTRO · CONTA, CARRINHO, CHECKOUT, PEDIDO */
+/* RODAPÉ E BARRA DO CELULAR · RESPONSIVO (celular) · PAINEL ADMINISTRATIVO · USUÁRIOS · FLUXO DO PEDIDO */
+/* PAINEL DA COZINHA · ENTREGADOR · CUPONS E PONTOS · AVALIAÇÕES · ESTOQUE E RELATÓRIOS · ETAPA 8A · ETAPA 8B · ANIMAÇÕES */
+/* As variáveis (--preto, --creme, --amarelo...) guardam a identidade visual: mudar aqui muda o site inteiro. */
 :root {
   --preto: #0E0D0B;
   --preto2: #181612;

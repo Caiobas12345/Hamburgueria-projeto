@@ -36,6 +36,9 @@
   /* ===================================================================
      ESTRUTURA
   =================================================================== */
+  // [FLUXO 6] RETAGUARDA DA HAMBURGUERIA (#admin)
+  // Menu lateral com as seções (lista SECOES acima). Cada seção é uma função deste arquivo
+  // (visao, pedidos, produtos, ...) que lê/grava no banco. Abre em "pedidos" por padrão.
   function render(app, params) {
     const sec = SECOES.some(s => s[0] === params[0]) ? params[0] : 'pedidos';
     app.innerHTML = `<section class="adm">
@@ -169,6 +172,7 @@
   }
 
   /* envio de fotos e vídeos para o Storage (bucket "midia") */
+  // Envio de fotos e vídeos: vão para o Supabase Storage (bucket "midia") e o banco guarda só o link (URL).
   async function enviar(arquivo, pasta) {
     const nome = PNC.slug(arquivo.name.replace(/\.[^.]+$/, '')) || 'arquivo';
     const ext = (arquivo.name.match(/\.[^.]+$/) || [''])[0].toLowerCase();
@@ -296,6 +300,7 @@
   let filtroPed = 'andamento';
 
   /* próximo passo de cada pedido para o admin (o banco confere de novo em mudar_status_pedido) */
+  // [FLUXO 6] Decide qual botão aparece em cada pedido (ex.: "Aceitar pedido", "Pagamento recebido").
   function acoesAdmin(p) {
     const pix = p.pagamento === 'pix';
     switch (p.status) {
@@ -357,6 +362,8 @@
         }
         if (novo === 'pagamento_aprovado' && !confirm(`Confirma que o PIX de ${st.dataset.valor} já caiu na conta da loja?`)) return;
         st.disabled = true;
+        // [FLUXO 6] Admin muda o status. O banco confere se é admin, se o passo é permitido,
+        // grava o histórico (pedido_eventos) e cria a notificação para o cliente.
         const { data: r, error } = await sb.rpc('mudar_status_pedido', { p_pedido: Number(st.dataset.id), p_status: novo, p_motivo: motivo.trim() });
         if (error) { st.disabled = false; return ok(PNC.traduzErro(error.message)); }
         ok('Pedido atualizado: ' + PNC.STATUS[(r && r.status) || novo]);
@@ -365,6 +372,7 @@
       const rc = e.target.closest('[data-enviar-recado]');
       if (rc) {
         const t = $(`textarea[data-recado="${rc.dataset.enviarRecado}"]`, el);
+        // Recado para o cliente: aparece na página do pedido dele (o gatilho do banco salva no histórico).
         const { error } = await sb.from('pedidos').update({ mensagem_cliente: t.value.trim() }).eq('id', rc.dataset.enviarRecado);
         if (error) return ok(PNC.traduzErro(error.message));
         t.defaultValue = t.value;
@@ -378,6 +386,8 @@
     /* tempo real: pedido novo toca um aviso; a lista se atualiza sozinha */
     let t = 0;
     const agendar = () => { clearTimeout(t); t = setTimeout(carregarLista, 400); };
+    // [FLUXO 5 -> 6] O PEDIDO CHEGA NA RETAGUARDA: o canal de tempo real avisa quando entra uma linha
+    // nova na tabela pedidos (INSERT). O painel toca um som e recarrega a lista, sem ninguém apertar F5.
     const canal = PNC.canal('admin-pedidos', c => c
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'pedidos' }, () => { bip(); ok('Novo pedido recebido!'); agendar(); })
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'pedidos' }, agendar));

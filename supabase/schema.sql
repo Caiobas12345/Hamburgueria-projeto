@@ -51,6 +51,8 @@ $$;
 
 -- cria o perfil quando alguém se cadastra (e-mail/senha ou Google)
 -- e promove a administrador só quando o e-mail estiver confirmado
+-- [FLUXO 3] GATILHO (trigger): roda sozinho quando alguém se cadastra no Supabase Auth.
+-- Cria a linha em "perfis" com papel 'cliente'. Vira admin só se o e-mail estiver em admins_autorizados.
 create or replace function public.sincroniza_perfil()
 returns trigger
 language plpgsql
@@ -225,6 +227,11 @@ create table if not exists public.favoritos (
 -- ---------------------------------------------------------------------
 -- 5. PEDIDOS
 -- ---------------------------------------------------------------------
+-- [FLUXO 5] TABELA PEDIDOS: uma linha por pedido. Os itens ficam em pedido_itens (ligados por pedido_id)
+-- e o histórico de status em pedido_eventos. O endereço é COPIADO para o pedido (jsonb), para o pedido
+-- antigo não mudar se o cliente editar o endereço depois.
+-- ATENÇÃO: a lista de status abaixo é a ORIGINAL. As migrações 002+ trocaram pelos status novos
+-- (aguardando_confirmacao, em_preparo, pronto, saiu_entrega, entregue...) e acrescentaram colunas.
 create table if not exists public.pedidos (
   id bigint generated always as identity primary key,
   codigo text not null unique default upper(substr(md5(gen_random_uuid()::text), 1, 6)),
@@ -297,6 +304,8 @@ end;
 $$;
 
 drop trigger if exists ao_atualizar_pedido on public.pedidos;
+-- GATILHO: toda vez que o status ou o recado de um pedido muda, grava uma linha em pedido_eventos.
+-- É isso que monta a linha do tempo com horários que o cliente vê.
 create trigger ao_atualizar_pedido
 before update on public.pedidos
 for each row execute function public.registra_evento_pedido();
@@ -306,6 +315,14 @@ for each row execute function public.registra_evento_pedido();
 -- p_itens: [{"produto_id":1,"quantidade":2,"tamanho":"Duplo","adicionais":[3,4],"removidos":["Cebola"],"observacao":"..."}]
 -- p_endereco (entrega): {"rua":"...","numero":"...","complemento":"","bairro":"...","cidade":"","referencia":""}
 -- ---------------------------------------------------------------------
+-- [FLUXO 5] FUNÇÃO criar_pedido: é chamada pelo checkout (js/app.js: sb.rpc('criar_pedido')).
+-- Passo a passo: confere login -> loja aberta? -> entrega/retirada e pagamento ativos? -> nome e telefone
+-- -> para cada item: busca o PREÇO NO BANCO (promoção, tamanho, adicionais permitidos) -> pedido mínimo
+-- -> taxa pelo bairro -> grava pedidos + pedido_itens + pedido_eventos -> devolve id e código.
+-- "security definer" = a função roda com permissão do dono do banco, mas só faz o que está escrito aqui.
+-- Por isso o cliente não pode inserir direto na tabela pedidos (não existe regra de insert para ele).
+-- ATENÇÃO: esta é a VERSÃO 1. A versão em uso no Supabase (com cupom, pontos, agendamento, gorjeta,
+-- estoque e p_chave) foi criada pelas migrações 002 a 008.
 create or replace function public.criar_pedido(
   p_itens jsonb,
   p_tipo text,
@@ -587,6 +604,9 @@ $$;
 grant execute on function public.mais_pedidos(int) to anon, authenticated;
 
 -- ---------------------------------------------------------------------
+-- [SEGURANÇA] RLS = Row Level Security (segurança por linha). Com ela ligada, o banco confere,
+-- em CADA consulta, se a pessoa logada pode ver/alterar aquela linha. auth.uid() = id de quem está logado.
+-- Ex.: "pedidos: ver" -> o cliente só enxerga linhas onde usuario_id = auth.uid(); admin vê todas.
 -- 7. SEGURANÇA (RLS)
 -- ---------------------------------------------------------------------
 alter table public.admins_autorizados enable row level security;
@@ -700,6 +720,8 @@ create policy "eventos: ver" on public.pedido_eventos for select to authenticate
 revoke insert, update, delete on public.pedido_eventos from authenticated, anon;
 
 -- ---------------------------------------------------------------------
+-- [FLUXO 6 e 9] Coloca a tabela pedidos no "supabase_realtime": a partir daí o Supabase avisa os navegadores
+-- conectados (painel do admin e página do cliente) sempre que um pedido é criado ou muda.
 -- 8. ATUALIZAÇÃO EM TEMPO REAL (status para o cliente, pedidos novos para o painel)
 -- ---------------------------------------------------------------------
 do $$

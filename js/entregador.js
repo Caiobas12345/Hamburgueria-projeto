@@ -41,6 +41,8 @@
     assinatura.entMinhas = null; // redesenha o aviso no cartão
     if ($('#entMinhas')) desenharEntregas();
   }
+  // [FLUXO 9] GPS: navigator.geolocation.watchPosition pede permissão no celular e acompanha a posição.
+  // A cada 15 s manda para o banco (entregador_enviar_local). Só o cliente daquele pedido vê no mapa.
   function ligarLocal() {
     if (!navigator.geolocation) return mudarLocal('indisponivel');
     if (local.watch != null) return;
@@ -162,6 +164,8 @@
     if (app) { app.onclick = app.onsubmit = app.onchange = app.oninput = null; }
   }
 
+  // [FLUXO 8] APP DO ENTREGADOR: entregador_painel devolve de uma vez o perfil, as entregas disponíveis
+  // (só bairro e pagamento), as entregas dele (com endereço e telefone) e as feitas hoje.
   async function carregar() {
     const { data, error } = await sb.rpc('entregador_painel');
     if (!$('#entCorpo')) return;
@@ -446,6 +450,7 @@
     };
   }
 
+  // [FLUXO 10] Leitor de QR pela câmera do celular (BarcodeDetector do Chrome ou a biblioteca jsQR).
   async function abrirLeitor(id) {
     const form = $(`[data-ent-confirmar="${id}"]`);
     if (!form) return;
@@ -514,11 +519,14 @@
   async function clique(e) {
     const t = e.target;
     if (t.closest('[data-fechar-janela]')) { fecharLeitor(); return; }
+    // [FLUXO 8] "Pegar entrega": quem clicar primeiro fica com ela. Se dois clicarem juntos,
+    // o banco (entregador_pegar) só deixa um ganhar; o outro recebe uma mensagem de erro.
     const pegar = t.closest('[data-ent-pegar]');
     if (pegar) {
       if (await rpc('entregador_pegar', { p_pedido: Number(pegar.dataset.entPegar) }, pegar)) PNC.toast('Entrega é sua. Retire o pedido na loja.');
       return carregar();
     }
+    // [FLUXO 8 -> 9] "Saí para entrega": status vira saiu_entrega, o cliente é avisado e o GPS começa.
     const saiu = t.closest('[data-ent-sair]');
     if (saiu) {
       if (await rpc('entregador_sair', { p_pedido: Number(saiu.dataset.entSair) }, saiu)) {
@@ -552,6 +560,8 @@
       if (codigo.length !== 4) { msg.textContent = 'Digite os 4 números do código.'; msg.hidden = false; return; }
       const btn = f.querySelector('[type=submit]');
       btn.disabled = true;
+      // [FLUXO 10] FIM DA ENTREGA: o entregador digita (ou lê no QR) o código de 4 números do cliente.
+      // O banco compara com o código do pedido. Certo -> "entregue". Depois de 5 erros, só a loja confirma.
       const { data, error } = await sb.rpc('entregador_confirmar', { p_pedido: Number(f.dataset.entConfirmar), p_codigo: codigo });
       btn.disabled = false;
       if (error) { msg.textContent = PNC.traduzErro(error.message); msg.hidden = false; return carregar(); }

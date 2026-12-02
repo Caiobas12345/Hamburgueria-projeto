@@ -7,6 +7,7 @@
    - Profundidade (parallax) do banner no computador
    Com "reduzir movimento" ligado no aparelho, nada disto roda.
 ===================================================================== */
+// PAPEL NO PROJETO: só visual. Escuta os eventos pnc:pagina e pnc:adicionado disparados pelo app.js.
 (function () {
   const PNC = window.PNC || (window.PNC = {});
   const $ = (s, r = document) => r.querySelector(s);

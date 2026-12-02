@@ -99,6 +99,9 @@
   </div>
 
   <!-- Páginas (montadas pelo js/app.js) -->
+  <!-- [COMO O SITE FUNCIONA] O site é uma "página única" (SPA): este <main> começa vazio. -->
+  <!-- O js/app.js lê o endereço depois do # (ex.: #cardapio, #pedido/12) e desenha a página aqui dentro. -->
+  <!-- Trocar de página NÃO recarrega o site: só troca o conteúdo deste <main>. -->
   <main id="app" tabindex="-1"></main>
 
   <!-- Rodapé -->
@@ -130,6 +133,9 @@
 
   <div class="aviso-flutuante" id="toast" role="status" aria-live="polite" hidden></div>
 
+  <!-- [ORDEM DOS SCRIPTS] A ordem importa: 1) biblioteca do Supabase  2) config.js (endereço e chave pública) -->
+  <!-- 3) dados.js (liga no banco e carrega o cardápio)  4) carrinho.js  5) app.js (páginas, login, checkout) -->
+  <!-- 6) painéis: admin.js, cozinha.js, entregador.js  7) extras: qr, notificações, animações, acessibilidade. -->
   <!-- Supabase (biblioteca oficial) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- Projeto Pão na Chapa -->

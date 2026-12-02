@@ -6,6 +6,8 @@
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 
+// [FLUXO 11] O service worker roda em segundo plano no celular. Quando a Edge Function enviar-push
+// manda um aviso, este evento mostra a notificação na tela (mesmo com o site fechado).
 self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (er) { d = { titulo: e.data ? e.data.text() : '' }; }

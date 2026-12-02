@@ -24,6 +24,7 @@ const resposta = (status: number, corpo: unknown) =>
   new Response(JSON.stringify(corpo), { status, headers: { "Content-Type": "application/json" } });
 
 // comparação que não "vaza" o segredo pelo tempo de resposta
+// [SEGURANÇA] Só aceita chamadas com o segredo certo no cabeçalho x-pnc-segredo.
 function iguais(a: string, b: string) {
   if (a.length !== b.length) return false;
   let r = 0;
@@ -31,6 +32,9 @@ function iguais(a: string, b: string) {
   return r === 0;
 }
 
+// [FLUXO 11] Caminho do aviso: o banco grava em "notificacoes" -> o Database Webhook do Supabase chama
+// esta função -> ela busca os aparelhos da pessoa (push_inscricoes) -> envia com web-push -> o sw.js mostra.
+// Roda no servidor do Supabase (Deno), não no navegador. Por isso pode usar a chave secreta.
 Deno.serve(async (req) => {
   if (req.method !== "POST") return resposta(405, { erro: "Método não permitido" });
   if (!SEGREDO || !iguais(req.headers.get("x-pnc-segredo") ?? "", SEGREDO)) return resposta(401, { erro: "Não autorizado" });

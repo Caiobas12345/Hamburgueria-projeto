@@ -7,6 +7,7 @@
    Fica fora do <main>, então as atualizações automáticas dessas telas
    não apagam a seção.
 ===================================================================== */
+// PAPEL NO PROJETO: mostra o cardápio no fim das telas do cliente, usando os dados já carregados (PNC.estado).
 (function () {
   const PNC = (window.PNC = window.PNC || {});
   const ROTAS = { conta: 1, pedido: 1, carrinho: 1 };

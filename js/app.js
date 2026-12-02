@@ -35,6 +35,10 @@
   /* ===================================================================
      SESSÃO / LOGIN
   =================================================================== */
+  // SESSÃO: quem está logado agora.
+  //   S.user   -> usuário do Supabase Auth (id, e-mail)
+  //   S.perfil -> linha da tabela "perfis" (nome, telefone, papel: cliente/entregador/cozinha/admin)
+  // O papel decide quais telas aparecem. Mas a permissão de verdade é sempre conferida no banco.
   const S = (PNC.sessao = { user: null, perfil: null, pronto: !sb, favs: new Set() });
   PNC.PAPEIS = { cliente: 'Cliente', entregador: 'Entregador', cozinha: 'Cozinha', admin: 'Administrador' };
   /* a permissão de verdade é conferida no banco; aqui só decide o que mostrar */
@@ -42,6 +46,8 @@
   PNC.papel = () => (S.perfil && S.perfil.ativo !== false ? S.perfil.papel || 'cliente' : null);
   PNC.ehAdmin = () => PNC.papel() === 'admin';
 
+  // [FLUXO 3] Depois do login, busca o perfil da pessoa na tabela "perfis" (papel, nome, telefone)
+  // e os produtos favoritos. O perfil é criado sozinho pelo banco no cadastro (gatilho sincroniza_perfil).
   async function carregarPerfil() {
     S.favs = new Set();
     if (!S.user) { S.perfil = null; return; }
@@ -81,6 +87,9 @@
     const erroUrl = new URLSearchParams(location.search).get('error_description');
     if (erroUrl) setTimeout(() => toast(erroUrl.replace(/\+/g, ' ')), 600);
 
+    // [FLUXO 3] O Supabase chama esta função sempre que alguém entra, sai ou o login é renovado
+    // (e-mail/senha, Google ou link de recuperação). Aqui o site carrega o perfil, liga as notificações
+    // e manda a pessoa para a página certa (admin -> #admin, cozinha -> #cozinha, entregador -> #entregador).
     sb.auth.onAuthStateChange((evento, sessao) => {
       /* setTimeout: recomendação do Supabase para não travar dentro do callback */
       setTimeout(async () => {
@@ -125,6 +134,11 @@
   PNC.toast = toast;
 
   /* status do pedido (as regras de quem muda cada um ficam no banco: mudar_status_pedido) */
+  // [FLUXO 6] OS STATUS DO PEDIDO (a "vida" de um pedido)
+  // aguardando_confirmacao -> (PIX: aguardando_pagamento -> pagamento_aprovado) ou confirmado
+  // -> em_preparo -> pronto -> (entrega: aguardando_entregador -> saiu_entrega) -> entregue
+  // Quem muda cada etapa: admin (aceitar, PIX, cancelar), cozinha (preparo/pronto), entregador (saiu/entregue).
+  // A regra de "qual é o próximo passo permitido" fica no banco, na função mudar_status_pedido.
   const STATUS = (PNC.STATUS = {
     aguardando_confirmacao: 'Aguardando confirmação',
     aguardando_pagamento: 'Aguardando pagamento',
@@ -266,6 +280,9 @@
   /* ===================================================================
      PÁGINAS
   =================================================================== */
+  // P guarda as PÁGINAS do site: P.inicio, P.cardapio, P.carrinho, P.checkout, P.pedido, P.conta...
+  // O roteador (função render, no fim do arquivo) olha o # do endereço e chama a função certa.
+  // Ex.: #pedido/15 -> P.pedido(['15'])
   const P = {};
   PNC.paginas = P; // outras partes do site (ex.: js/opcoes.js) podem acrescentar paginas
 
@@ -488,6 +505,12 @@
 
   const urlVolta = () => location.origin + location.pathname;
 
+  // [FLUXO 3] LOGIN E CADASTRO POR E-MAIL (Supabase Auth)
+  //   entrar    -> sb.auth.signInWithPassword
+  //   criar     -> sb.auth.signUp (nome e telefone vão junto; o banco cria o perfil)
+  //   recuperar -> sb.auth.resetPasswordForEmail (manda link por e-mail)
+  //   nova      -> sb.auth.updateUser (troca a senha)
+  // [SEGURANÇA] A senha não fica no nosso código nem nas nossas tabelas: o Supabase Auth guarda só a versão criptografada (hash).
   async function enviarAuth(tipo, form) {
     if (!sb) return;
     const btn = form.querySelector('button[type=submit]');
@@ -536,6 +559,8 @@
     }
   }
 
+  // [FLUXO 3] LOGIN COM GOOGLE (OAuth): o site manda a pessoa para o Google, o Google devolve para o site
+  // com um ?code= no endereço, e o Supabase troca esse código pela sessão (flowType 'pkce', em dados.js).
   async function entrarComGoogle() {
     if (!sb) return toast('O login ainda não foi configurado.');
     try { sessionStorage.setItem('pnc_oauth', '1'); } catch (e) { }
@@ -816,6 +841,9 @@
     }
   };
 
+  // [FLUXO 9] CLIENTE ACOMPANHA O PEDIDO (#pedido/ID)
+  // Lê do banco: o pedido, os itens, o histórico de status (pedido_eventos), o entregador e a avaliação.
+  // [SEGURANÇA] O cliente só consegue ler o PRÓPRIO pedido: a regra RLS "pedidos: ver" bloqueia os outros.
   P.pedido = async function (params) {
     const id = Number(params[0]);
     const novo = params[1] === 'novo';
@@ -840,6 +868,8 @@
       const recados = (ev || []).filter(e => e.mensagem);
       const podeCancelar = ['aguardando_confirmacao', 'aguardando_pagamento'].includes(p.status) && S.user && p.usuario_id === S.user.id;
       const pixPendente = p.pagamento === 'pix' && ['aguardando_confirmacao', 'aguardando_pagamento'].includes(p.status);
+      // [FLUXO 10] O código de 4 números (e o QR, gerado em js/qr.js) só aparece quando o pedido
+      // está com o entregador. O cliente só passa o código quando recebe o lanche.
       const mostraCodigo = p.tipo === 'entrega' && p.codigo_entrega && ['aguardando_entregador', 'saiu_entrega'].includes(p.status);
       const temEntregador = ent && ent.nome && PNC.cartaoEntregador;
       // avaliação: só para quem fez o pedido, depois de entregue (a migração 005 precisa estar rodada)
@@ -915,6 +945,9 @@
        Cada abertura usa um canal com nome próprio: reabrir o mesmo pedido antes do canal
        anterior terminar de fechar não pode quebrar a página. */
     const redesenhar = async () => { await desenhar(); if ($('#mapaEntrega')) acompanharMapa(id); else pararMapa(); };
+    // [FLUXO 9] TEMPO REAL: o canal abaixo "escuta" a tabela pedidos (Supabase Realtime).
+    // Quando admin, cozinha ou entregador mudam o status, o banco avisa o navegador do cliente
+    // e a linha do tempo se atualiza sozinha, sem recarregar. O setInterval de 30 s é um plano B.
     pollPedido = setInterval(redesenhar, 30000);
     canalPedido = PNC.canal('pedido-' + id, c => c
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'pedidos', filter: 'id=eq.' + id }, () => redesenhar()));
@@ -1126,6 +1159,9 @@
   };
 
   /* ---------- CHECKOUT ---------- */
+  // [FLUXO 4] CHECKOUT: TELA DE FINALIZAR O PEDIDO
+  // Busca os endereços salvos do cliente, as formas de pagamento e horários da loja (configuracoes),
+  // pontos e cupom. Valores mostrados aqui são PRÉVIA. O valor final é calculado pelo banco.
   P.checkout = async function () {
     if (!PNC.carrinho.itens().length) { location.hash = 'carrinho'; return; }
     const c = E.config;
@@ -1318,6 +1354,8 @@
 
     /* cupom: confere o código no banco e mostra a prévia do desconto */
     const msgCupom = (t, bom) => { const m = $('#msgCupom'); m.textContent = t || ''; m.hidden = !t; m.classList.toggle('ok', !!bom); };
+    // [FLUXO 4] Cupom: o banco valida (validar_cupom) e devolve o desconto. Mesmo assim, ao criar o pedido
+    // o banco confere o cupom de novo, para ninguém "forçar" um desconto pelo navegador.
     async function aplicarCupom(codigo) {
       const tipo = (form.querySelector('[name=tipo]:checked') || {}).value;
       const btn = $('#btnCupom');
@@ -1387,6 +1425,11 @@
       if ($('#kPontos') && $('#kPontos').checked) extras.p_usar_pontos = true;
       if (hora) extras.p_agendar_para = hora;
       if (gorj > 0) extras.p_gorjeta = gorj;
+      // [FLUXO 4 -> 5] *** MOMENTO PRINCIPAL: O PEDIDO SAI DA CASA DO CLIENTE E VAI PARA A HAMBURGUERIA ***
+      // Chama a função criar_pedido no banco (Supabase/PostgreSQL) com: itens do carrinho (carrinho.paraPedido),
+      // tipo (entrega/retirada), endereço, pagamento, troco, observações, nome, telefone, cupom, pontos,
+      // agendamento, gorjeta e uma chave anti-duplicação (p_chave).
+      // O banco confere tudo, recalcula os preços, grava em "pedidos" e "pedido_itens" e devolve o id.
       const { data, error } = await sb.rpc('criar_pedido', {
         ...extras,
         p_itens: PNC.carrinho.paraPedido(),
@@ -1414,12 +1457,15 @@
       if (S.perfil && (!S.perfil.nome || !S.perfil.telefone)) await carregarPerfil();
       try { sessionStorage.removeItem('pnc_chave'); } catch (er) { }
       PNC.carrinho.limpar();
+      // [FLUXO 5 -> 9] Pedido criado: esvazia o carrinho e leva o cliente para a página de acompanhamento.
       location.hash = 'pedido/' + data.id + '/novo';
     });
   };
 
   /* mesma tentativa de pedido = mesma chave (o banco não cria o pedido duas vezes).
      A chave muda quando o carrinho muda ou depois que o pedido é criado. */
+  // [SEGURANÇA] Proteção contra pedido duplicado (ex.: internet lenta e a pessoa clica 2 vezes).
+  // A mesma tentativa sempre manda a mesma chave; o banco recusa criar dois pedidos com ela.
   function chavePedido() {
     const assinatura = JSON.stringify(PNC.carrinho.paraPedido());
     let salvo = null;
@@ -1525,6 +1571,8 @@
       return item;
     };
     form.addEventListener('change', calcular);
+    // [FLUXO 2] Janela do produto: junta tamanho, adicionais, ingredientes retirados e observação
+    // e entrega para PNC.carrinho.adicionar (js/carrinho.js).
     const colocarNoCarrinho = () => {
       const item = calcular();
       item.removidos = $$('[name=rem]:checked', form).map(x => x.value);
@@ -1651,12 +1699,15 @@
   topo.addEventListener('focusin', () => document.body.classList.remove('topo-oculto'));
 
   /* finalizar pedido: pede login antes, se precisar */
+  // [FLUXO 3] Para finalizar precisa de conta: sem login, guarda para onde ia (#checkout) e manda para #entrar.
+  // Depois do login volta sozinho para o checkout, com o carrinho intacto.
   function irParaCheckout() {
     S.user ? (location.hash = 'checkout') : pedirLogin('Entre ou crie sua conta para finalizar o pedido. Seu carrinho continua salvo.', '#checkout');
   }
 
   /* carrinho do cartão: adiciona 1 unidade sem abrir a janela.
      Se o produto tem tamanho para escolher, abre a janela. */
+  // [FLUXO 2] Botão "+" do cartão do produto: põe 1 unidade direto no carrinho.
   function adicionarRapido(id, origem) {
     const p = PNC.produto(id);
     if (!p || !p.disponivel) return;
@@ -1758,6 +1809,9 @@
   /* ===================================================================
      ROTAS
   =================================================================== */
+  // [SEGURANÇA] Páginas que exigem login. Também bloqueia #admin, #cozinha e #entregador para quem não tem o papel.
+  // Isso é só a "porta da frente" (esconde as telas). A proteção de verdade é no banco: mesmo que alguém
+  // abra a tela à força, o banco não entrega nem altera os dados sem a permissão (RLS e funções).
   const PRIVADAS = {
     checkout: 'Entre ou crie sua conta para finalizar o pedido. Seu carrinho continua salvo.',
     conta: 'Entre para ver sua conta e seus pedidos.',
@@ -1767,6 +1821,7 @@
     entregador: 'Entre com a conta de entregador.'
   };
 
+  // ROTEADOR: transforma o endereço em página. "#categoria/combos" vira { nome: 'categoria', params: ['combos'] }.
   function rotaAtual() {
     const h = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
     const partes = h.split('/').filter(Boolean);
@@ -1776,6 +1831,8 @@
 
   let ultimaRota = '';
 
+  // Desenha a página atual. Roda ao abrir o site e toda vez que o # muda (evento hashchange, mais abaixo).
+  // Antes de desenhar, desliga o que a página anterior deixou ligado (tempo real, timers, mapa).
   async function render() {
     const r = rotaAtual();
 
@@ -1835,6 +1892,7 @@
   addEventListener('hashchange', render);
 
   /* ---------- início ---------- */
+  // PONTO DE PARTIDA: quando o site abre, carrega o cardápio do banco (dados.js) e desenha a primeira página.
   (async function iniciar() {
     await PNC.carregar();
     montarAviso();

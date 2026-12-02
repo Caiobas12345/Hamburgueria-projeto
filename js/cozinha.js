@@ -17,6 +17,7 @@
   let somAtivo = false;
   let audio = null;
 
+  // [FLUXO 7] Quadro da cozinha em 3 colunas, montado pelo status de cada pedido.
   const COLUNAS = [
     { id: 'novos', titulo: 'Novos', status: ['confirmado', 'pagamento_aprovado'], vazio: 'Nenhum pedido novo.' },
     { id: 'preparo', titulo: 'Em preparação', status: ['em_preparo'], vazio: 'Nada no fogo agora.' },
@@ -73,6 +74,9 @@
     }).join('');
   }
 
+  // [FLUXO 7] Busca os pedidos pela função cozinha_pedidos do banco (a cada 10 s).
+  // [SEGURANÇA] A cozinha não lê a tabela pedidos direto: a função devolve só o que precisa para preparar
+  // (sem telefone, endereço ou valores do cliente).
   async function carregar() {
     const aviso = $('#cozAviso');
     const { data, error } = await sb.rpc('cozinha_pedidos');
@@ -146,6 +150,8 @@
       const b = e.target.closest('[data-coz-status]');
       if (!b) return;
       b.disabled = true;
+      // [FLUXO 7] Botões "Iniciar preparo", "Pedido pronto", "Cliente retirou": mesma função de status do admin.
+      // Quando fica "pronto" e é entrega, o pedido aparece para os entregadores.
       const { error } = await sb.rpc('mudar_status_pedido', { p_pedido: Number(b.dataset.cozId), p_status: b.dataset.cozStatus, p_motivo: '' });
       if (error) { b.disabled = false; PNC.toast(PNC.traduzErro(error.message)); return; }
       carregar();

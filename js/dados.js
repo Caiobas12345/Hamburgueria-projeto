@@ -10,6 +10,11 @@
 
   PNC.configurado = !!(cfg.supabaseUrl && cfg.supabaseKey && window.supabase);
 
+  // PNC.sb é o "cliente" do Supabase: o objeto usado no site inteiro para falar com o banco.
+  //   sb.from('tabela')  -> ler/gravar uma tabela (as regras RLS decidem o que cada um pode)
+  //   sb.rpc('funcao')   -> chamar uma função SQL do banco (ex.: criar_pedido)
+  //   sb.auth            -> login, cadastro, sair
+  //   sb.channel(...)    -> tempo real (avisos quando uma tabela muda)
   PNC.sb = PNC.configurado
     ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey, {
       auth: {
@@ -74,6 +79,8 @@
   });
 
   /* ---------- utilidades ---------- */
+  // [SEGURANÇA] esc() troca < > " ' & por códigos HTML. Todo texto que vem do banco ou do cliente
+  // passa por aqui antes de ir para a tela, para ninguém conseguir injetar código (ataque XSS).
   PNC.esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   PNC.brl = n => Number(n || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   PNC.slug = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
@@ -114,6 +121,8 @@
   PNC.ordenar = (a, b) => (a.ordem || 0) - (b.ordem || 0) || a.nome.localeCompare(b.nome, 'pt');
 
   /* taxa de entrega mostrada no checkout (a cobrada é calculada no banco do mesmo jeito) */
+  // [FLUXO 4] Prévia da taxa de entrega no checkout. É só para mostrar: o valor cobrado de verdade
+  // é calculado de novo no banco (função criar_pedido), pela tabela "bairros".
   PNC.taxaPara = bairro => {
     const c = E.config;
     const ativos = E.bairros.filter(b => b.ativo !== false);
@@ -192,6 +201,11 @@
   };
 
   /* ---------- carregar tudo ---------- */
+  // [FLUXO 1] CARDÁPIO: DO BANCO PARA A TELA
+  // Busca tudo de uma vez (Promise.all = várias consultas ao mesmo tempo) quando o site abre:
+  // configurações da loja, categorias, produtos, adicionais, campanhas, bairros e "mais pedidos".
+  // O resultado fica guardado em PNC.estado (variável E) e as páginas desenham a partir dele.
+  // Quem cadastra esses dados é o administrador, no painel (js/admin.js).
   PNC.carregar = async function () {
     if (!PNC.sb) { E.carregado = true; return; }
     try {

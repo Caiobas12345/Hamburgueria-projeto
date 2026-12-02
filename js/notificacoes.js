@@ -133,6 +133,9 @@
     } catch (e) { return true; }
   }
 
+  // [FLUXO 11] Notificação no celular com o site fechado (Web Push):
+  // 1) pede permissão  2) registra o sw.js  3) cria a "inscrição" do aparelho  4) salva no banco (push_inscricoes).
+  // Depois, a Edge Function enviar-push usa essa inscrição para mandar o aviso.
   async function ligarPush(botao) {
     botao.disabled = true;
     let etapa = 'permissão';
@@ -218,6 +221,8 @@
   }
 
   PNC.notif = {
+    // [FLUXO 11] Sino de notificações: o banco cria uma linha em "notificacoes" a cada evento
+    // (pedido novo, mudança de status...). Aqui o site escuta essa tabela em tempo real (só as da pessoa).
     sessao(user) {
       const id = user ? user.id : null;
       if (usuario && usuario.id === id) return;

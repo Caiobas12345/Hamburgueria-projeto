@@ -5,6 +5,7 @@
    Carrega no <head>, antes da página, para não piscar.
    O resultado vai para duas variáveis CSS: --padrao-img e --padrao-tam.
 ===================================================================== */
+// PAPEL NO PROJETO: só visual (papel de parede). Não mexe em pedido, login nem banco.
 (function () {
   const PNC = (window.PNC = window.PNC || {});
   const CHAVE = 'pnc_padrao';

@@ -155,6 +155,8 @@
   }
 
   /* SVG pronto para colocar na página */
+  // [FLUXO 10] Gera o QR desenhado em SVG, sem biblioteca externa. Na página do pedido o texto é
+  // "PNC:<código do pedido>:<4 números>". O entregador lê esse QR para confirmar a entrega.
   PNC.qrSvg = function (texto, rotulo) {
     const m = matriz(texto);
     const n = m.length, borda = 4;

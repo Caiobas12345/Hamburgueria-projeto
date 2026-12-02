@@ -5,6 +5,7 @@
    Para atualizar: edite o conteúdo da seção em SECOES e registre a
    mudança em "Histórico de alterações" (última seção).
 ===================================================================== */
+// PAPEL NO PROJETO: documentação técnica dentro do próprio site (#docs, só admin).
 (function () {
   const PNC = (window.PNC = window.PNC || {});
   const esc = PNC.esc || (s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));

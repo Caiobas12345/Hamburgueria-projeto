@@ -8,6 +8,7 @@
    - Coluna "Políticas" no rodapé.
    Depende de js/app.js expor PNC.paginas (as páginas do site).
 ===================================================================== */
+// PAPEL NO PROJETO: menu de opções e páginas de políticas. Acrescenta páginas em PNC.paginas (o mesmo P do app.js).
 (function () {
   const PNC = (window.PNC = window.PNC || {});
   const E = PNC.estado || {};

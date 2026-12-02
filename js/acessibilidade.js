@@ -9,6 +9,7 @@
    - Avisa o leitor de tela quando a página muda.
    O VLibras (tradutor de Libras do Governo Federal) é carregado no index.html.
 ===================================================================== */
+// PAPEL NO PROJETO: acessibilidade (inclusão). Tudo salvo no aparelho; não usa o banco.
 (function () {
   const PNC = (window.PNC = window.PNC || {});
   const CHAVE = 'pnc_acessibilidade';

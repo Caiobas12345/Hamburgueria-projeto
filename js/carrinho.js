@@ -13,6 +13,9 @@
 
   let itens = ler();
 
+  // O carrinho fica no localStorage do navegador (não no banco). Por isso funciona sem login
+  // e continua lá depois que a pessoa entra na conta. O evento 'pnc:carrinho' avisa o resto do site
+  // (contador da sacola, página do carrinho) que algo mudou.
   const salvar = () => {
     try { localStorage.setItem(CHAVE, JSON.stringify(itens)); } catch (e) { }
     document.dispatchEvent(new CustomEvent('pnc:carrinho'));
@@ -41,6 +44,9 @@
   PNC.carrinho = {
     itens: () => itens.slice(),
 
+    // [FLUXO 2] CLIENTE MONTA O CARRINHO
+    // Chamado pela janela do produto (app.js: colocarNoCarrinho) e pelo botão rápido do cartão (adicionarRapido).
+    // Se já existe um item igual (mesmo produto, tamanho, adicionais, retirados e obs.), só soma a quantidade.
     adicionar(item) {
       const novo = Object.assign({ adicionais: [], removidos: [], obs: '', tamanho: '', qtd: 1 }, item);
       novo.qtd = Math.max(1, Math.min(50, Number(novo.qtd) || 1));
@@ -75,6 +81,9 @@
     temIndisponivel: () => itens.some(i => precoUnit(i) == null),
 
     /* formato esperado pela função criar_pedido do banco */
+    // [FLUXO 4] [SEGURANÇA] É ISTO que vai para o banco quando o cliente confirma o pedido.
+    // Repare: vão só IDs, quantidades e escolhas. NENHUM preço é enviado.
+    // O banco busca os preços na tabela produtos e calcula o total sozinho (criar_pedido).
     paraPedido: () => itens.filter(i => precoUnit(i) != null).map(i => ({
       produto_id: i.produto_id,
       quantidade: i.qtd,
