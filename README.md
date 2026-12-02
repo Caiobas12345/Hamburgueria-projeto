@@ -102,7 +102,7 @@ Vídeos: MP4 (H.264), sem áudio, 5 a 15 s em loop, idealmente até ~8 MB.
 Banner e páginas de categoria: horizontal 1920×1080.
 Versão para celular (opcional): vertical 1080×1350 ou 1080×1920.
 Sem vídeo, o site usa a foto de capa. Sem foto, mostra um cartão escuro.
-Campo foco (ex.: 50% 30%): qual parte da imagem fica sempre visível quando o celular corta.
+Campo foco (ex.: 50% 30%): qual parte da imagem fica sempre visível quando o celular corta..
 Segurança (resumo)
 O preço do pedido é recalculado no banco (função criar_pedido): o navegador não consegue alterar valores.
 Cliente só vê os próprios pedidos e endereços; só administrador edita cardápio e muda status.
