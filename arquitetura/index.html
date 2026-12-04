@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pão na Chapa · Restaurante digital</title>
+  <meta name="description" content="Explore em 3D como funciona o sistema da hamburgueria Pão na Chapa: site, Supabase, banco de dados, segurança e entregas.">
+  <meta name="theme-color" content="#0E0D0B">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+  <!-- cena 3D (o canvas e os rótulos entram aqui pelo js/world.js) -->
+  <div id="cena" aria-label="Restaurante digital Pão na Chapa em 3D"></div>
+
+  <!-- faixas de cinema (documentário) -->
+  <div class="cine cine-topo" aria-hidden="true"></div>
+  <div class="cine cine-base" aria-hidden="true"></div>
+
+  <!-- carregando -->
+  <div id="carregando" class="carregando" role="status">
+    <div class="chapa" aria-hidden="true"></div>
+    <p>Acendendo a chapa...</p>
+    <p class="sm" id="carregandoMsg"></p>
+  </div>
+
+  <!-- abertura -->
+  <section id="abertura" class="abertura" hidden>
+    <p class="ab-linha" id="ab1">Por trás de cada pedido, existe um sistema inteiro trabalhando.</p>
+    <h1 class="ab-titulo" id="ab2"><span>Pão na Chapa</span> Descubra como tudo funciona</h1>
+    <div class="ab-botoes" id="ab3">
+      <button class="btn amarelo" type="button" data-acao="explorar">Explorar restaurante</button>
+      <button class="btn linha" type="button" data-acao="documentario">Assistir ao documentário</button>
+    </div>
+    <p class="ab-dica" id="ab4">Pedidos, nomes e valores são fictícios. Nada aqui se conecta ao banco real.</p>
+  </section>
+
+  <!-- barra superior -->
+  <header class="topo" id="topo" hidden>
+    <div class="marca"><strong>Pão na Chapa</strong><span>restaurante digital</span></div>
+    <p class="local" id="local" aria-live="polite">Visão geral</p>
+    <nav class="topo-acoes" aria-label="Ações">
+      <div class="grupo" aria-label="Câmera">
+        <button class="btn mini" type="button" data-acao="geral" title="Visão geral (V)">Visão geral</button>
+        <button class="btn mini" type="button" data-acao="andar" id="btnAndar" aria-pressed="false" title="Caminhar em 1ª pessoa (C)">Caminhar</button>
+        <button class="btn mini" type="button" data-acao="voo" id="btnVoo" title="Voo de câmera pelo restaurante (B)">Voo pelo restaurante</button>
+      </div>
+      <div class="grupo" aria-label="Apresentação">
+        <button class="btn mini amarelo" type="button" data-acao="simular">Simular pedido</button>
+        <button class="btn mini" type="button" data-acao="regras">3 regras</button>
+        <button class="btn mini" type="button" data-acao="documentario">Documentário</button>
+      </div>
+      <div class="grupo" aria-label="Tempo e clima">
+        <button class="btn mini" type="button" data-acao="pausaGeral" id="btnPausaGeral" aria-pressed="false" title="Pausar tudo (P)">Pausar tudo</button>
+        <label class="vel-topo" title="Velocidade de tudo">
+          <select id="velGeral" aria-label="Velocidade">
+            <option value="0.25">0,25×</option>
+            <option value="0.5">0,5×</option>
+            <option value="1" selected>1×</option>
+            <option value="1.5">1,5×</option>
+            <option value="2">2×</option>
+          </select>
+        </label>
+        <button class="btn mini" type="button" data-acao="clima" id="btnClima" title="Dia ou noite (N)">Noite</button>
+        <button class="btn mini" type="button" data-acao="fachada" id="btnFachada" aria-pressed="false" title="Tirar ou recolocar a fachada (G)">Pôr fachada</button>
+      </div>
+      <button class="btn mini" type="button" data-acao="menu" id="btnMenu" aria-expanded="false" aria-controls="menu">Setores</button>
+      <button class="btn mini ic" type="button" data-acao="som" id="btnSom" aria-pressed="false" title="Som">Som: desligado</button>
+      <button class="btn mini ic" type="button" data-acao="mais" id="btnMais" aria-expanded="false" aria-controls="ajustes" title="Ajustes">Ajustes</button>
+    </nav>
+    <div class="ajustes" id="ajustes" hidden>
+      <label>Volume <input type="range" id="volume" min="0" max="100" value="60"></label>
+      <label class="qual">Gráficos
+        <select id="qualidade">
+          <option value="alta">Completo</option>
+          <option value="leve">Leve</option>
+        </select>
+      </label>
+      <label class="chk"><input type="checkbox" id="chkAuto" checked> Avançar sozinho (simulação e documentário)</label>
+      <label class="chk"><input type="checkbox" id="chkProjetor"> Modo projetor (letras maiores)</label>
+      <button class="btn mini" type="button" data-acao="telaCheia">Tela cheia (F)</button>
+      <button class="btn mini" type="button" data-acao="limpo">Esconder interface (H)</button>
+      <button class="btn mini" type="button" data-acao="atalhos">Atalhos do teclado (?)</button>
+      <button class="btn mini" type="button" data-acao="texto">Modo texto</button>
+      <button class="btn mini" type="button" data-acao="reiniciar">Reiniciar</button>
+    </div>
+  </header>
+
+  <!-- menu de setores -->
+  <aside class="menu" id="menu" hidden aria-label="Setores do restaurante">
+    <p class="menu-tit">Setores</p>
+    <ul id="menuLista"></ul>
+  </aside>
+
+  <!-- painel de explicação do setor -->
+  <aside class="info" id="info" hidden aria-labelledby="infoNome">
+    <button class="fechar" type="button" data-acao="fecharInfo" aria-label="Fechar explicação">×</button>
+    <p class="info-tech" id="infoTech"></p>
+    <h2 id="infoNome"></h2>
+    <p class="info-oque" id="infoOque"></p>
+    <h3>No Pão na Chapa</h3>
+    <ul id="infoItens"></ul>
+    <h3>Comparando com um restaurante</h3>
+    <p id="infoAnalogia"></p>
+    <p class="info-frase" id="infoFrase"></p>
+  </aside>
+
+  <!-- comanda do pedido simulado -->
+  <div class="comanda" id="comanda" hidden aria-live="polite">
+    <p class="cm-tit">Comanda · Pedido #7F3A2C <span>fictício</span></p>
+    <p class="cm-st" id="cmStatus">No carrinho</p>
+  </div>
+
+  <!-- simulação -->
+  <section class="sim" id="sim" hidden aria-label="Simulação do pedido">
+    <div class="sim-cab">
+      <span class="sim-num" id="simNum">1 / 24</span>
+      <span class="sim-comp" id="simComp"></span>
+    </div>
+    <div class="linha-tempo" id="simLinha" aria-label="Linha do tempo: clique numa etapa"></div>
+    <h2 id="simTit"></h2>
+    <p id="simTxt"></p>
+    <div class="sim-ctrl" id="simCtrl">
+      <button class="btn mini" type="button" data-acao="simAnt" aria-label="Etapa anterior">‹ Anterior</button>
+      <button class="btn mini amarelo" type="button" data-acao="simPausa" id="simPausa">Pausar</button>
+      <button class="btn mini" type="button" data-acao="simProx" aria-label="Próxima etapa">Próxima ›</button>
+      <button class="btn mini" type="button" data-acao="simParar">Encerrar</button>
+    </div>
+  </section>
+
+  <!-- regras de segurança -->
+  <section class="regra" id="regra" hidden aria-live="polite">
+    <p class="regra-num" id="regraNum">Regra 1</p>
+    <h2 id="regraTit"></h2>
+    <p id="regraTxt"></p>
+    <div class="sim-ctrl" id="regraCtrl">
+      <button class="btn mini" type="button" data-acao="regraAnt">‹ Anterior</button>
+      <button class="btn mini amarelo" type="button" data-acao="regraProx" id="regraProx">Próxima ›</button>
+      <button class="btn mini" type="button" data-acao="regraFechar">Fechar</button>
+    </div>
+  </section>
+
+  <!-- documentário -->
+  <section class="doc" id="doc" hidden aria-label="Documentário">
+    <p class="legenda" id="legenda" aria-live="polite"></p>
+    <div class="doc-ctrl">
+      <button class="btn mini" type="button" data-acao="docAnt" aria-label="Cena anterior">‹</button>
+      <button class="btn mini amarelo" type="button" data-acao="docPausa" id="docPausa">Pausar</button>
+      <button class="btn mini" type="button" data-acao="docProx" aria-label="Próxima cena">›</button>
+      <button class="btn mini" type="button" data-acao="docReiniciar">Reiniciar</button>
+      <label class="vel">Velocidade
+        <select id="docVel">
+          <option value="0.25">0,25×</option>
+          <option value="0.5">0,5×</option>
+          <option value="1" selected>1×</option>
+          <option value="1.5">1,5×</option>
+          <option value="2">2×</option>
+        </select>
+      </label>
+      <span class="doc-pos" id="docPos"></span>
+      <button class="btn mini" type="button" data-acao="docSair">Sair</button>
+    </div>
+    <div class="barra fina"><i id="docBarra"></i></div>
+  </section>
+
+  <!-- modo texto: sem 3D (aparelhos sem WebGL ou por escolha) -->
+  <section class="texto" id="texto" hidden>
+    <div class="texto-in">
+      <div class="texto-cab">
+        <h1>Pão na Chapa · como o sistema funciona</h1>
+        <button class="btn mini" type="button" data-acao="voltar3d" id="voltar3d">Voltar ao 3D</button>
+      </div>
+      <p class="sm" id="textoAviso"></p>
+      <div id="textoCorpo"></div>
+    </div>
+  </section>
+
+  <div class="dica-toque" id="dicaToque" hidden>Arraste para girar · roda do mouse para zoom (vai para onde o cursor aponta) · botão direito move · clique duplo aproxima · clique num setor para entrar · ? mostra os atalhos</div>
+
+  <!-- caminhar em 1ª pessoa -->
+  <div class="andar" id="andarHud" hidden>
+    <div class="mira" aria-hidden="true"></div>
+    <p class="andar-ajuda">W A S D andar · mouse olhar · Shift correr · E ver o setor · 1–0 ir a um setor · Esc soltar o mouse · C sair</p>
+    <p class="perto" id="perto" hidden><kbd>E</kbd> ver explicação: <strong id="pertoNome"></strong></p>
+  </div>
+  <button class="andar-pausa" id="andarPausa" type="button" hidden>
+    <strong>Clique para caminhar</strong>
+    <span>W A S D para andar · mouse para olhar · Shift corre · Esc solta o mouse</span>
+  </button>
+
+  <!-- aviso de pausa geral -->
+  <div class="pausado" id="avisoPausa" hidden>Pausado · P continua</div>
+
+  <!-- atalhos -->
+  <section class="atalhos" id="atalhos" hidden aria-labelledby="atalhosTit">
+    <button class="fechar" type="button" data-acao="atalhos" aria-label="Fechar atalhos">×</button>
+    <h2 id="atalhosTit">Atalhos do teclado</h2>
+    <dl>
+      <dt>1 a 9, 0</dt><dd>Ir a um setor (na ordem do menu)</dd>
+      <dt>V</dt><dd>Visão geral</dd>
+      <dt>C</dt><dd>Caminhar em 1ª pessoa / sair</dd>
+      <dt>B</dt><dd>Voo de câmera pelo restaurante</dd>
+      <dt>P</dt><dd>Pausar ou continuar tudo</dd>
+      <dt>N</dt><dd>Dia ou noite</dd>
+      <dt>G</dt><dd>Tirar ou recolocar a fachada do restaurante</dd>
+      <dt>Page Down / → </dt><dd>Próxima etapa ou cena (funciona com passador de slides)</dd>
+      <dt>Page Up / ←</dt><dd>Etapa ou cena anterior</dd>
+      <dt>Espaço</dt><dd>Pausar ou continuar a simulação e o documentário</dd>
+      <dt>F</dt><dd>Tela cheia</dd>
+      <dt>H</dt><dd>Esconder ou mostrar a interface</dd>
+      <dt>Esc</dt><dd>Fechar painel · sair do modo atual</dd>
+    </dl>
+  </section>
+
+  <!-- [ORDEM DOS SCRIPTS] GSAP (animações) → dados → módulos do restaurante → Three.js (módulo) inicia tudo -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/ambiente.js"></script>
+  <script src="js/walk.js"></script>
+  <script src="js/camera.js"></script>
+  <script src="js/simulation.js"></script>
+  <script src="js/security.js"></script>
+  <script src="js/documentary.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+
+  <!-- Three.js entra como módulo pelo CDN; os arquivos do projeto são scripts comuns,
+       por isso a página também abre com dois cliques, direto do computador -->
+  <script type="importmap">
+    { "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    } }
+  </script>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+    import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+    import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+    window.THREE = THREE;
+    window.PNC3D.libs = { OrbitControls, CSS2DRenderer, CSS2DObject, PointerLockControls, EffectComposer, RenderPass, UnrealBloomPass, OutputPass };
+    window.PNC3D.iniciar();
+  </script>
+</body>
+
+</html>
