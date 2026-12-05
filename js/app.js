@@ -1658,8 +1658,9 @@
     $$('[data-badge]').forEach(b => { b.hidden = !n; b.textContent = n > 99 ? '99+' : n; });
     const ic = $('.ic-perfil'), foto = S.user && S.perfil && S.perfil.foto_url;
     ic.setAttribute('aria-label', S.user ? 'Minha conta' : 'Entrar');
-    if (foto && ic.dataset.foto !== foto) { ic.dataset.foto = foto; ic.innerHTML = `<img class="avatar-topo" src="${esc(foto)}" alt="">`; }
-    else if (!foto && ic.dataset.foto) { delete ic.dataset.foto; ic.innerHTML = ICONE_PERFIL; }
+    // guarda a foto em data-avatar (não em data-foto: esse nome é das miniaturas da janela do produto)
+    if (foto && ic.dataset.avatar !== foto) { ic.dataset.avatar = foto; ic.innerHTML = `<img class="avatar-topo" src="${esc(foto)}" alt="">`; }
+    else if (!foto && ic.dataset.avatar) { delete ic.dataset.avatar; ic.innerHTML = ICONE_PERFIL; }
   }
 
   function montarAviso() {
@@ -1747,7 +1748,7 @@
 
     if (d.produto) { if (!busca.hidden) fecharBusca(); abrirProduto(d.produto); }
     else if (d.fecharJanela !== undefined) fecharJanela();
-    else if (d.foto) { $('#fotoPrincipal').src = d.foto; $$('.miniaturas button').forEach(b => b.classList.toggle('on', b === t)); }
+    else if (d.foto) { const f = $('#fotoPrincipal'); if (f) f.src = d.foto; $$('.miniaturas button').forEach(b => b.classList.toggle('on', b === t)); }
     else if (d.qtd) { const i = PNC.carrinho.itens().find(x => x.k === d.qtd); if (i) PNC.carrinho.quantidade(d.qtd, i.qtd + Number(d.d)); }
     else if (d.remover) { const k = d.remover; PNC.anim ? PNC.anim.sair(t.closest('.item'), () => PNC.carrinho.remover(k)) : PNC.carrinho.remover(k); }
     else if (d.finalizar !== undefined) irParaCheckout();
