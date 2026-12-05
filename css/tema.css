@@ -1,0 +1,239 @@
+/* =====================================================================
+   PÃO NA CHAPA · Tema escuro (js/tema.js liga com <html data-tema="escuro">)
+   O site usa variáveis de cor (--creme, --branco, --tinta...). Aqui elas
+   trocam de valor, e o site inteiro escurece junto. Logo abaixo ficam só
+   os ajustes das partes que tinham cor fixa (branco puro, caixas coloridas).
+   O "Alto contraste" da acessibilidade vem depois deste arquivo e manda
+   mais: com ele ligado, o site fica claro e com contraste máximo.
+===================================================================== */
+
+html[data-tema="escuro"] {
+  --creme: #12110E;
+  --creme2: #1A1814;
+  --branco: #1E1B17;
+  --tinta: #F2ECE1;
+  --cinza: #B5AC9E;
+  --cinza-claro: #857D71;
+  --linha: #36312A;
+  color-scheme: dark
+}
+
+/* ---------- áreas que eram branco puro ---------- */
+html[data-tema="escuro"] .opc-caixa,
+html[data-tema="escuro"] .pol-txt,
+html[data-tema="escuro"] body[data-rota="politicas"] main,
+html[data-tema="escuro"] body[data-rota="docs"] main,
+html[data-tema="escuro"] body[data-rota="conta"] main,
+html[data-tema="escuro"] body[data-rota="pedido"] main,
+html[data-tema="escuro"] body[data-rota="carrinho"] main,
+html[data-tema="escuro"] body[data-rota="checkout"] main,
+html[data-tema="escuro"] body[data-rota="conta"] .abas,
+html[data-tema="escuro"] body[data-rota="pedido"] .abas {
+  background-color: var(--branco)
+}
+
+html[data-tema="escuro"] .dt {
+  --dt-fundo: #16140F;
+  --dt-texto: #D9D2C5;
+  --dt-forte: #FFFDF9;
+  --dt-linha: rgba(255, 255, 255, .12);
+  --dt-suave: #221F19
+}
+
+/* rótulos dourados: no claro eles ficam mais escuros para dar leitura; no escuro voltam ao dourado */
+html[data-tema="escuro"] .titulo-pag.claro .sobre,
+html[data-tema="escuro"] .secao:not(.escuro) .sobre,
+html[data-tema="escuro"] .vitrine-cliente .sobre,
+html[data-tema="escuro"] .faixa small,
+html[data-tema="escuro"] .opc-sec,
+html[data-tema="escuro"] .menu-cel-extra p {
+  color: var(--dourado)
+}
+
+/* ---------- botões e seleções que eram pretos: no escuro ficam claros ---------- */
+html[data-tema="escuro"] .btn.escuro {
+  background: var(--tinta);
+  color: var(--preto)
+}
+
+html[data-tema="escuro"] .btn.escuro:hover {
+  background: #FFFFFF
+}
+
+html[data-tema="escuro"] .chip.on,
+html[data-tema="escuro"] .pilulas input:checked+span,
+html[data-tema="escuro"] .ent-abas a.on {
+  background: var(--tinta);
+  border-color: var(--tinta);
+  color: var(--preto)
+}
+
+/* botão do Google: continua branco (padrão do Google), com texto escuro */
+html[data-tema="escuro"] .btn.google {
+  color: #1A1714
+}
+
+html[data-tema="escuro"] .pol-nav a[aria-current] {
+  color: var(--tinta)
+}
+
+/* ---------- caixas de aviso: fundo colorido escuro, texto claro ---------- */
+html[data-tema="escuro"] .msg,
+html[data-tema="escuro"] .cp-obs,
+html[data-tema="escuro"] .coz-obs-ped,
+html[data-tema="escuro"] .ent-pagto,
+html[data-tema="escuro"] .pontos-box,
+html[data-tema="escuro"] .lp-avaliar,
+html[data-tema="escuro"] .r-quando,
+html[data-tema="escuro"] .pol-falta {
+  background: rgba(245, 184, 0, .12);
+  border-color: rgba(245, 184, 0, .35);
+  color: var(--tinta)
+}
+
+html[data-tema="escuro"] .msg.erro,
+html[data-tema="escuro"] .cancelado-box,
+html[data-tema="escuro"] .tu-lin.suspensa {
+  background: rgba(215, 38, 30, .14);
+  border-color: rgba(215, 38, 30, .45);
+  color: var(--tinta)
+}
+
+html[data-tema="escuro"] .msg.ok {
+  background: rgba(31, 138, 76, .16);
+  border-color: rgba(31, 138, 76, .5);
+  color: var(--tinta)
+}
+
+/* etiquetas pequenas (status, papel, estoque) continuam claras, com texto escuro, como no tema claro */
+
+/* ---------- textos que tinham cinza-escuro fixo ---------- */
+html[data-tema="escuro"] .prod-desc,
+html[data-tema="escuro"] .ingr,
+html[data-tema="escuro"] .inclui,
+html[data-tema="escuro"] .coz-obs,
+html[data-tema="escuro"] .pol-txt p,
+html[data-tema="escuro"] .pol-txt li {
+  color: #D3CBBE
+}
+
+html[data-tema="escuro"] .sino-ok {
+  color: #6FD39A
+}
+
+/* barra fixa das categorias no cardápio */
+html[data-tema="escuro"] .chips-cat {
+  background: rgba(18, 17, 14, .94)
+}
+
+/* ---------- acessibilidade: painel no escuro ---------- */
+html[data-tema="escuro"] .a11y-painel,
+html[data-tema="escuro"] .a11y-tam button,
+html[data-tema="escuro"] .a11y-op,
+html[data-tema="escuro"] .a11y-reset {
+  background: var(--branco);
+  color: var(--tinta)
+}
+
+html[data-tema="escuro"] .a11y-reset {
+  border-color: var(--tinta)
+}
+
+html[data-tema="escuro"] .a11y-reset:hover {
+  background: var(--tinta);
+  color: var(--preto)
+}
+
+html[data-tema="escuro"] .a11y-op i::after {
+  background: #FFFFFF
+}
+
+html[data-tema="escuro"] .a11y-tam button[aria-pressed="true"],
+html[data-tema="escuro"] .a11y-op[aria-checked="true"] {
+  background: rgba(122, 138, 230, .16);
+  border-color: #8C9AF0
+}
+
+html[data-tema="escuro"] .a11y-op[aria-checked="true"] svg,
+html[data-tema="escuro"] .a11y-tam button[aria-pressed="true"] {
+  color: #B8C2FF
+}
+
+/* ---------- interruptor de tema (Opções > Ajustes e menu do celular) ---------- */
+.opc-tema {
+  justify-content: flex-start
+}
+
+.opc-tema .opc-chave,
+.menu-cel-tema .opc-chave {
+  position: relative;
+  flex: none;
+  width: 42px;
+  height: 24px;
+  margin-left: auto;
+  border-radius: 99px;
+  background: var(--linha);
+  transition: background .2s
+}
+
+.opc-chave::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .3);
+  transition: transform .2s
+}
+
+[aria-checked="true"] .opc-chave {
+  background: var(--amarelo)
+}
+
+[aria-checked="true"] .opc-chave::after {
+  transform: translateX(18px)
+}
+
+/* no menu preto do celular */
+.menu-cel .menu-cel-ajuste {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: 600 1rem/1.2 var(--texto);
+  text-align: left;
+  cursor: pointer
+}
+
+.menu-cel .menu-cel-ajuste svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round
+}
+
+.menu-cel-tema .opc-chave {
+  background: rgba(255, 255, 255, .22)
+}
+
+.menu-cel-tema[aria-checked="true"] .opc-chave {
+  background: var(--amarelo)
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .opc-chave,
+  .opc-chave::after {
+    transition: none
+  }
+}

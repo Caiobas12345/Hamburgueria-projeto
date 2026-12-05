@@ -574,7 +574,8 @@
   async function entrarComGoogle() {
     if (!sb) return toast('O login ainda não foi configurado.');
     try { sessionStorage.setItem('pnc_oauth', '1'); } catch (e) { }
-    const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: urlVolta() } });
+    // prompt: 'select_account' faz o Google sempre mostrar a lista de contas (ajuda a trocar de conta)
+    const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: urlVolta(), queryParams: { prompt: 'select_account' } } });
     if (error) { mostrarMsg(traduzErro(error.message), true); toast(traduzErro(error.message)); }
   }
 

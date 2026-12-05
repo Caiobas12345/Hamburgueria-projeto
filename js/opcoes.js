@@ -38,7 +38,9 @@
     volta: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 108-8H6"/><path d="M8 1L5 4l3 3"/></svg>',
     whats: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1112 20a8 8 0 01-4-1z"/><path d="M9 9c0 3 3 6 6 6l1-1.5-2-1-1 1c-1-.5-2-1.5-2.5-2.5l1-1-1-2z"/></svg>',
     email: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
-    sair: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>'
+    sair: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>',
+    lua: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 119.5 4a6.5 6.5 0 0010.5 10.5z"/></svg>',
+    trocar: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.3-5.5 6.5-5.5 1.4 0 2.6.3 3.6 1M15 13h7M19 10l3 3-3 3M22 20h-7M18 17l-3 3 3 3"/></svg>'
   };
 
   const DOCS = [
@@ -50,6 +52,34 @@
   ];
 
   const logado = () => !!(PNC.sessao && PNC.sessao.user);
+  const escuro = () => !!(PNC.tema && PNC.tema.escuro());
+
+  /* ---------- ajustes: tema e trocar de conta ---------- */
+  // botão de tema: um interruptor (ligado = escuro). Fica no menu de opções e no menu do celular.
+  const botaoTema = cls => `<button type="button" class="${cls}" data-tema-alternar role="switch" aria-checked="${escuro()}">${I.lua}<span>Tema escuro</span><i class="opc-chave" aria-hidden="true"></i></button>`;
+  const botaoTrocar = cls => `<button type="button" class="${cls}" data-trocar-conta>${I.trocar}<span>Trocar de conta</span></button>`;
+
+  // trocar de conta = sair desta conta e abrir a tela de entrar (o Google mostra a lista de contas)
+  async function trocarConta() {
+    const sb = PNC.sb;
+    if (!sb) return;
+    try { if (PNC.notif && PNC.notif.antesDeSair) await PNC.notif.antesDeSair(); } catch (e) { /* segue */ }
+    await sb.auth.signOut();
+    if (PNC.toast) PNC.toast('Você saiu. Agora entre com a outra conta.');
+    location.hash = 'entrar';
+  }
+
+  function alternarTema() {
+    if (!PNC.tema) return;
+    PNC.tema.alternar();
+    document.querySelectorAll('[data-tema-alternar]').forEach(b => b.setAttribute('aria-checked', String(escuro())));
+    if (PNC.anunciar) PNC.anunciar(escuro() ? 'Tema escuro ligado.' : 'Tema claro ligado.');
+  }
+
+  document.addEventListener('click', e => {
+    if (e.target.closest('[data-tema-alternar]')) alternarTema();
+    else if (e.target.closest('[data-trocar-conta]')) trocarConta();
+  });
   const zap = (txt) => {
     const n = (E.config || {}).whatsapp;
     return n && PNC.linkWhats ? PNC.linkWhats(n, txt || 'Olá! Vim pelo site do Pão na Chapa.') : '';
@@ -91,6 +121,7 @@
       ${PNC.ehAdmin && PNC.ehAdmin() ? `<nav aria-label="Equipe"><p class="opc-sec">Equipe</p><a class="opc-item" href="#admin/visao">${I.doc}<span>Painel administrativo</span></a><a class="opc-item" href="#docs">${I.doc}<span>Documentação técnica</span></a></nav>` : ''}
       <nav aria-label="Atendimento"><p class="opc-sec">Atendimento</p>${z ? `<a class="opc-item" href="${z}" target="_blank" rel="noopener">${I.whats}<span>Falar no WhatsApp</span></a>` : ''}
         <a class="opc-item" href="mailto:${EMPRESA.email}">${I.email}<span>${esc(EMPRESA.email)}</span></a></nav>
+      <nav aria-label="Ajustes"><p class="opc-sec">Ajustes</p>${botaoTema('opc-item opc-tema')}${logado() ? botaoTrocar('opc-item') : ''}</nav>
       ${logado() ? `<button type="button" class="opc-item opc-sair" data-sair>${I.sair}<span>Sair da conta</span></button>` : ''}`;
   }
 
@@ -117,7 +148,7 @@
   }
   btn.addEventListener('click', () => (gaveta.hidden ? abrir() : fechar()));
   gaveta.addEventListener('click', e => {
-    if (e.target.closest('[data-fechar-opcoes]') || e.target.closest('a.opc-item') || e.target.closest('[data-sair]')) fechar();
+    if (e.target.closest('[data-fechar-opcoes]') || e.target.closest('a.opc-item') || e.target.closest('[data-sair]') || e.target.closest('[data-trocar-conta]')) fechar();
   });
   document.addEventListener('keydown', e => {
     if (gaveta.hidden) return;
@@ -138,6 +169,19 @@
     extra.className = 'menu-cel-extra';
     extra.innerHTML = `<p>Privacidade, termos e acessibilidade</p>${DOCS.map(d => `<a href="#politicas/${d[0]}">${esc(d[1])}</a>`).join('')}`;
     navCel.after(extra);
+    // ajustes no celular: tema e trocar de conta (refeito quando a pessoa entra ou sai)
+    const ajustes = document.createElement('div');
+    ajustes.className = 'menu-cel-extra menu-cel-ajustes';
+    const montarAjustes = () => {
+      ajustes.innerHTML = `<p>Ajustes</p>${botaoTema('menu-cel-ajuste menu-cel-tema')}${logado() ? botaoTrocar('menu-cel-ajuste') : ''}`;
+    };
+    montarAjustes();
+    extra.after(ajustes);
+    const btnMenu = document.getElementById('btnMenu');
+    if (btnMenu) btnMenu.addEventListener('click', montarAjustes);
+    ajustes.addEventListener('click', e => {
+      if (e.target.closest('[data-trocar-conta]') && btnMenu && btnMenu.getAttribute('aria-expanded') === 'true') btnMenu.click();
+    });
   }
 
   /* =====================================================================
