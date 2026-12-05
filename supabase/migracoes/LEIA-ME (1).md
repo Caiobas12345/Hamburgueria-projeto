@@ -20,8 +20,9 @@ Para rodar uma migração, abra o **Supabase**, vá em **SQL Editor > New query*
 | `009_fundo_padrao.sql` | Fundo decorativo de ícones (cor, força e tamanho pelo painel) |
 | `009b_ajustes_mais_pedidos_adicionais.sql` | Ajustes feitos direto no banco: "mais pedidos" da vitrine e regra de quem vê os adicionais |
 | `010_corrige_perfil_ao_confirmar_email.sql` | Corrige o gatilho de perfis: entregador e cozinha não voltam mais a ser cliente quando confirmam ou trocam o e-mail |
+| `011_fixa_search_path.sql` | Fixa o caminho de busca de 4 funções (aviso de segurança do Supabase), sem mudar o que elas fazem |
 
-Para montar um banco novo, rode todos em ordem: `schema.sql`, `001`, `002`, `003` ... `010`.
+Para montar um banco novo, rode todos em ordem: `schema.sql`, `001`, `002`, `003` ... `011`.
 Se preferir um arquivo só, use `../schema_completo.sql`, que tem o banco inteiro.
 
 ## Como estes arquivos foram feitos
