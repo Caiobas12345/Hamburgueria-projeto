@@ -1,8 +1,9 @@
 /* =====================================================================
-   PÃO NA CHAPA · Tema claro / escuro
-   - Claro é o padrão. A escolha fica salva neste aparelho (localStorage).
+   PÃO NA CHAPA · Tema claro / escuro / automático
+   - Claro é o padrão. "Automático" segue o modo escuro do celular/computador.
+   - A escolha fica salva neste aparelho (localStorage).
    - Carrega no <head>, antes da página, para não piscar ao abrir o site.
-   - O botão fica em Opções > Ajustes (computador) e no menu ☰ (celular).
+   - O seletor fica em Opções > Ajustes, no menu do celular e em Minha conta > Ajustes.
    As cores do tema escuro ficam em css/tema.css.
 ===================================================================== */
 // PAPEL NO PROJETO: só visual. Não mexe em pedido, login nem banco.
@@ -10,30 +11,41 @@
   const PNC = (window.PNC = window.PNC || {});
   const CHAVE = 'pnc_tema';
   const html = document.documentElement;
-  const meta = () => document.querySelector('meta[name="theme-color"]');
+  const sistema = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 
-  let atual = 'claro';
-  try { if (localStorage.getItem(CHAVE) === 'escuro') atual = 'escuro'; } catch (e) { /* sem armazenamento: fica claro */ }
+  let escolha = 'claro'; // 'claro' | 'escuro' | 'auto'
+  try {
+    const salvo = localStorage.getItem(CHAVE);
+    if (salvo === 'escuro' || salvo === 'auto') escolha = salvo;
+  } catch (e) { /* sem armazenamento: fica claro */ }
+
+  const resolvido = () => (escolha === 'auto' ? (sistema && sistema.matches ? 'escuro' : 'claro') : escolha);
 
   function aplicar() {
-    html.dataset.tema = atual;
-    html.style.colorScheme = atual === 'escuro' ? 'dark' : 'light';
-    const m = meta();
-    if (m) m.setAttribute('content', '#0E0D0B'); // o topo é preto nos dois temas
+    const t = resolvido();
+    html.dataset.tema = t;
+    html.style.colorScheme = t === 'escuro' ? 'dark' : 'light';
+    document.dispatchEvent(new CustomEvent('pnc:tema', { detail: { tema: t, escolha } }));
   }
 
   function definir(t) {
-    atual = t === 'escuro' ? 'escuro' : 'claro';
-    try { localStorage.setItem(CHAVE, atual); } catch (e) { /* ignora */ }
+    escolha = t === 'escuro' || t === 'auto' ? t : 'claro';
+    try { localStorage.setItem(CHAVE, escolha); } catch (e) { /* ignora */ }
     aplicar();
-    document.dispatchEvent(new CustomEvent('pnc:tema', { detail: { tema: atual } }));
+  }
+
+  // no automático, acompanha quando o aparelho troca de modo (ex.: à noite)
+  if (sistema) {
+    const mudou = () => { if (escolha === 'auto') aplicar(); };
+    if (sistema.addEventListener) sistema.addEventListener('change', mudou); else if (sistema.addListener) sistema.addListener(mudou);
   }
 
   aplicar();
   PNC.tema = {
-    atual: () => atual,
-    escuro: () => atual === 'escuro',
+    escolha: () => escolha,          // o que a pessoa escolheu
+    atual: resolvido,                // o que está na tela agora
+    escuro: () => resolvido() === 'escuro',
     definir,
-    alternar: () => definir(atual === 'escuro' ? 'claro' : 'escuro')
+    alternar: () => definir(resolvido() === 'escuro' ? 'claro' : 'escuro')
   };
 })();

@@ -1,0 +1,133 @@
+/* =====================================================================
+   PÃO NA CHAPA · Ajustes para celular
+   - Menu único: no celular o ☰ abre a gaveta de Opções (js/opcoes.js),
+     que ganha a parte "Navegar".
+   - Botões flutuantes menores e nos cantos, sem cobrir o meio da tela.
+   - Carrinho: "Finalizar pedido" fixo embaixo, sempre à mão.
+   - Minha conta > Ajustes.
+   Carrega depois dos outros CSS para ter a palavra final.
+===================================================================== */
+
+/* ---------- gaveta de opções ---------- */
+.opc-so-cel {
+  display: none
+}
+
+@media (max-width: 900px) {
+  .opc-so-cel {
+    display: block
+  }
+
+  .opc-caixa {
+    width: min(380px, 92vw)
+  }
+}
+
+/* ---------- botões flutuantes ---------- */
+@media (max-width: 900px) {
+  .a11y-botao {
+    left: 10px;
+    bottom: calc(76px + env(safe-area-inset-bottom));
+    width: 42px;
+    height: 42px;
+    border-width: 2px
+  }
+
+  .a11y-botao svg {
+    width: 22px;
+    height: 22px
+  }
+
+  /* "voltar ao topo" sai do meio da tela e vai para o canto direito */
+  .subir-topo {
+    left: auto;
+    right: 10px;
+    bottom: calc(76px + env(safe-area-inset-bottom));
+    width: 42px;
+    height: 42px;
+    transform: translateY(16px)
+  }
+
+  .subir-topo.on {
+    transform: none
+  }
+
+  .subir-topo svg {
+    width: 22px;
+    height: 22px
+  }
+}
+
+/* ---------- carrinho: finalizar fixo ---------- */
+@media (max-width: 900px) {
+  body[data-rota="carrinho"] .resumo [data-finalizar] {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(72px + env(safe-area-inset-bottom));
+    z-index: 57;
+    width: auto;
+    min-height: 54px;
+    box-shadow: 0 12px 30px -10px rgba(14, 13, 11, .55)
+  }
+
+  body[data-rota="carrinho"] main {
+    padding-bottom: 84px
+  }
+
+  /* os botões flutuantes sobem para não ficar atrás do "Finalizar" */
+  body[data-rota="carrinho"] .a11y-botao,
+  body[data-rota="carrinho"] .subir-topo {
+    bottom: calc(138px + env(safe-area-inset-bottom))
+  }
+
+  body[data-rota="carrinho"] .manut-faixa {
+    bottom: 140px
+  }
+}
+
+/* ---------- Minha conta > Ajustes ---------- */
+.conta-ajustes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px
+}
+
+.painel-ajuste {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid var(--linha);
+  border-radius: 18px;
+  background: var(--branco)
+}
+
+.painel-ajuste h3 {
+  margin: 0;
+  font: 800 1.4rem/1 var(--titulo);
+  text-transform: uppercase
+}
+
+.painel-ajuste .sm {
+  margin: 0;
+  color: var(--cinza);
+  font-size: .88rem
+}
+
+.painel-ajuste .tema-sel {
+  width: 100%;
+  padding: 0
+}
+
+.painel-ajuste .btn svg,
+.painel-ajuste .btn-texto svg {
+  width: 18px;
+  height: 18px;
+  margin-right: 6px;
+  vertical-align: -4px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8
+}

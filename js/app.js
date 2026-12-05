@@ -590,6 +590,8 @@
     if (pts && (pts.ativo || (pts.extrato || []).length)) abas.splice(1, 0, ['pontos', 'Meus pontos']);
     // indique e ganhe (migração 007): aparece com o programa ligado ou se a pessoa já participou
     if (ind && (ind.ativo || ind.indicados > 0 || ind.recebida)) abas.splice(abas.length - 1, 0, ['indique', 'Indique e ganhe']);
+    // tema, trocar de conta e acessibilidade (montado por js/opcoes.js)
+    if (PNC.ajustesConta) abas.push(['ajustes', 'Ajustes']);
     const nome = (S.perfil && S.perfil.nome) || (S.user && S.user.email) || '';
     const papel = (S.perfil && S.perfil.papel) || 'cliente';
     const suspensa = !PNC.contaAtiva();
@@ -605,6 +607,8 @@
     const corpo = $('#contaCorpo');
     $('#fotoPerfil').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) trocarFoto(f); });
     if ($('#tirarFoto')) $('#tirarFoto').addEventListener('click', () => trocarFoto(null));
+
+    if (aba === 'ajustes' && PNC.ajustesConta) corpo.innerHTML = PNC.ajustesConta();
 
     if (aba === 'pedidos') {
       const [{ data, error }, { data: avs }] = await Promise.all([
@@ -1163,7 +1167,7 @@
           <div class="r-linha"><span>Taxa de entrega</span><span class="cinza">calculada no checkout</span></div>
           <div class="r-linha total"><span>Total</span><b>${brl(sub)}</b></div>
           ${min && sub < min ? `<p class="msg erro">Pedido mínimo: ${brl(min)}.</p>` : ''}
-          <button class="btn amarelo largo" type="button" data-finalizar ${PNC.carrinho.temIndisponivel() || (min && sub < min) ? 'disabled' : ''}>Finalizar pedido</button>
+          <button class="btn amarelo largo" type="button" data-finalizar ${PNC.carrinho.temIndisponivel() || (min && sub < min) ? 'disabled' : ''}>Finalizar pedido · ${brl(sub)}</button>
           <a class="btn linha largo" href="#cardapio">Continuar comprando</a>
         </aside>
       </div></section>`;

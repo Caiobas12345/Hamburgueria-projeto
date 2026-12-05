@@ -2,7 +2,7 @@
    PÃO NA CHAPA · Menu de opções + Políticas e termos
    - Botão no topo (à esquerda do logo, no computador) que abre um menu
      lateral: conta, pedidos, endereços, favoritos, políticas, WhatsApp, sair.
-     No celular, os mesmos atalhos entram no menu que já existe (☰).
+     No celular, o botão ☰ abre este mesmo menu, com uma parte "Navegar" a mais.
    - Páginas #politicas/privacidade, /termos, /entrega e /cancelamento,
      montadas com os dados reais do painel (Configurações e Entrega e taxas).
    - Coluna "Políticas" no rodapé.
@@ -40,6 +40,12 @@
     email: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
     sair: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>',
     lua: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 119.5 4a6.5 6.5 0 0010.5 10.5z"/></svg>',
+    inicio: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5"/></svg>',
+    cardapio: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
+    combo: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h11a0 0 0 010 0 5.5 5.5 0 01-11 0zM6 11a4.5 4.5 0 019 0M17 8h3l-1 12h-3"/></svg>',
+    promo: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg>',
+    novo: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.4 5.6L20 9l-4.4 3.9L17 19l-5-3-5 3 1.4-6.1L4 9l5.6-.4z"/></svg>',
+    sacola: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12.2H6.2z"/><path d="M9 8V7a3 3 0 016 0v1"/></svg>',
     trocar: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.3-5.5 6.5-5.5 1.4 0 2.6.3 3.6 1M15 13h7M19 10l3 3-3 3M22 20h-7M18 17l-3 3 3 3"/></svg>'
   };
 
@@ -52,11 +58,13 @@
   ];
 
   const logado = () => !!(PNC.sessao && PNC.sessao.user);
-  const escuro = () => !!(PNC.tema && PNC.tema.escuro());
+  const escolhaTema = () => (PNC.tema && PNC.tema.escolha ? PNC.tema.escolha() : 'claro');
 
   /* ---------- ajustes: tema e trocar de conta ---------- */
-  // botão de tema: um interruptor (ligado = escuro). Fica no menu de opções e no menu do celular.
-  const botaoTema = cls => `<button type="button" class="${cls}" data-tema-alternar role="switch" aria-checked="${escuro()}">${I.lua}<span>Tema escuro</span><i class="opc-chave" aria-hidden="true"></i></button>`;
+  // seletor de tema com 3 opções. Fica no menu de opções e em Minha conta > Ajustes.
+  const OPCOES_TEMA = [['claro', 'Claro'], ['escuro', 'Escuro'], ['auto', 'Automático']];
+  const seletorTema = cls => `<div class="tema-sel ${cls || ''}">${I.lua}<span class="tema-sel-rot" id="temaRot${cls ? '-' + cls.split(' ')[0] : ''}">Tema</span>
+    <div class="tema-ops" role="radiogroup" aria-label="Tema do site">${OPCOES_TEMA.map(o => `<button type="button" role="radio" aria-checked="${escolhaTema() === o[0]}" data-tema-op="${o[0]}">${o[1]}</button>`).join('')}</div></div>`;
   const botaoTrocar = cls => `<button type="button" class="${cls}" data-trocar-conta>${I.trocar}<span>Trocar de conta</span></button>`;
 
   // trocar de conta = sair desta conta e abrir a tela de entrar (o Google mostra a lista de contas)
@@ -69,17 +77,30 @@
     location.hash = 'entrar';
   }
 
-  function alternarTema() {
+  function escolherTema(op) {
     if (!PNC.tema) return;
-    PNC.tema.alternar();
-    document.querySelectorAll('[data-tema-alternar]').forEach(b => b.setAttribute('aria-checked', String(escuro())));
-    if (PNC.anunciar) PNC.anunciar(escuro() ? 'Tema escuro ligado.' : 'Tema claro ligado.');
+    PNC.tema.definir(op);
+    document.querySelectorAll('[data-tema-op]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.temaOp === op)));
+    if (PNC.anunciar) PNC.anunciar(op === 'auto' ? 'Tema automático: segue o seu aparelho.' : op === 'escuro' ? 'Tema escuro ligado.' : 'Tema claro ligado.');
   }
 
   document.addEventListener('click', e => {
-    if (e.target.closest('[data-tema-alternar]')) alternarTema();
+    const t = e.target.closest('[data-tema-op]');
+    if (t) escolherTema(t.dataset.temaOp);
     else if (e.target.closest('[data-trocar-conta]')) trocarConta();
   });
+
+  // Minha conta > Ajustes (aba da página #conta, montada pelo app.js)
+  PNC.ajustesConta = () => `<div class="conta-ajustes">
+      <div class="painel-ajuste"><h3>Aparência</h3>${seletorTema('aj-tema')}
+        <p class="sm">"Automático" segue o modo claro ou escuro do seu celular.</p></div>
+      <div class="painel-ajuste"><h3>Conta</h3>
+        <button type="button" class="btn linha" data-trocar-conta>${I.trocar} Trocar de conta</button>
+        <button type="button" class="btn-texto" data-sair>${I.sair} Sair da conta</button></div>
+      <div class="painel-ajuste"><h3>Acessibilidade</h3>
+        <p class="sm">Tamanho do texto, alto contraste, parar animações e mais: use o botão azul de acessibilidade no canto da tela.</p>
+        <a class="link-seta" href="#politicas/acessibilidade">Saiba mais</a></div>
+    </div>`;
   const zap = (txt) => {
     const n = (E.config || {}).whatsapp;
     return n && PNC.linkWhats ? PNC.linkWhats(n, txt || 'Olá! Vim pelo site do Pão na Chapa.') : '';
@@ -116,12 +137,14 @@
       ? [['#conta', 'Minha conta', I.conta], ['#conta/pedidos', 'Meus pedidos', I.pedidos], ['#conta/enderecos', 'Endereços', I.casa], ['#conta/favoritos', 'Favoritos', I.coracao]]
       : [['#entrar', 'Entrar', I.conta], ['#criar-conta', 'Criar conta', I.conta]];
     const link = x => `<a class="opc-item" href="${x[0]}">${x[2]}<span>${esc(x[1])}</span></a>`;
-    return `<nav aria-label="Conta"><p class="opc-sec">Sua conta</p>${conta.map(link).join('')}</nav>
+    const navegar = [['#inicio', 'Início', I.inicio], ['#cardapio', 'Cardápio', I.cardapio], ['#categoria/combos', 'Combos', I.combo], ['#categoria/promocoes', 'Promoções', I.promo], ['#novidades', 'Novidades', I.novo], ['#carrinho', 'Carrinho', I.sacola]];
+    return `<nav aria-label="Navegar" class="opc-so-cel"><p class="opc-sec">Navegar</p>${navegar.map(link).join('')}</nav>
+      <nav aria-label="Conta"><p class="opc-sec">Sua conta</p>${conta.map(link).join('')}</nav>
       <nav aria-label="Políticas e termos"><p class="opc-sec">Privacidade, termos e acessibilidade</p>${DOCS.map(d => link(['#politicas/' + d[0], d[1], d[2]])).join('')}</nav>
       ${PNC.ehAdmin && PNC.ehAdmin() ? `<nav aria-label="Equipe"><p class="opc-sec">Equipe</p><a class="opc-item" href="#admin/visao">${I.doc}<span>Painel administrativo</span></a><a class="opc-item" href="#docs">${I.doc}<span>Documentação técnica</span></a></nav>` : ''}
       <nav aria-label="Atendimento"><p class="opc-sec">Atendimento</p><a class="opc-item" href="#como-funciona">${I.pedidos}<span>Como cuidamos do seu pedido</span></a>${z ? `<a class="opc-item" href="${z}" target="_blank" rel="noopener">${I.whats}<span>Falar no WhatsApp</span></a>` : ''}
         <a class="opc-item" href="mailto:${EMPRESA.email}">${I.email}<span>${esc(EMPRESA.email)}</span></a></nav>
-      <nav aria-label="Ajustes"><p class="opc-sec">Ajustes</p>${botaoTema('opc-item opc-tema')}${logado() ? botaoTrocar('opc-item') : ''}</nav>
+      <nav aria-label="Ajustes"><p class="opc-sec">Ajustes</p>${seletorTema('opc-tema')}${logado() ? botaoTrocar('opc-item') : ''}</nav>
       ${logado() ? `<button type="button" class="opc-item opc-sair" data-sair>${I.sair}<span>Sair da conta</span></button>` : ''}`;
   }
 
@@ -162,27 +185,14 @@
   });
   addEventListener('hashchange', fechar);
 
-  /* no celular: os atalhos de políticas entram no menu que já existe */
-  const navCel = document.querySelector('#menuCel nav');
-  if (navCel) {
-    const extra = document.createElement('div');
-    extra.className = 'menu-cel-extra';
-    extra.innerHTML = `<a href="#como-funciona" class="menu-cel-destaque">Como cuidamos do seu pedido</a><p>Privacidade, termos e acessibilidade</p>${DOCS.map(d => `<a href="#politicas/${d[0]}">${esc(d[1])}</a>`).join('')}`;
-    navCel.after(extra);
-    // ajustes no celular: tema e trocar de conta (refeito quando a pessoa entra ou sai)
-    const ajustes = document.createElement('div');
-    ajustes.className = 'menu-cel-extra menu-cel-ajustes';
-    const montarAjustes = () => {
-      ajustes.innerHTML = `<p>Ajustes</p>${botaoTema('menu-cel-ajuste menu-cel-tema')}${logado() ? botaoTrocar('menu-cel-ajuste') : ''}`;
-    };
-    montarAjustes();
-    extra.after(ajustes);
-    const btnMenu = document.getElementById('btnMenu');
-    if (btnMenu) btnMenu.addEventListener('click', montarAjustes);
-    ajustes.addEventListener('click', e => {
-      if (e.target.closest('[data-trocar-conta]') && btnMenu && btnMenu.getAttribute('aria-expanded') === 'true') btnMenu.click();
-    });
-  }
+  /* no celular: o botão ☰ abre esta mesma gaveta (um menu só, em vez de dois).
+     Escuta antes do app.js (fase de captura) e impede o menu antigo de abrir. */
+  const celular = window.matchMedia('(max-width: 900px)');
+  document.addEventListener('click', e => {
+    if (!e.target.closest('#btnMenu') || !celular.matches) return;
+    e.preventDefault(); e.stopPropagation();
+    if (gaveta.hidden) abrir(); else fechar();
+  }, true);
 
   /* =====================================================================
      RODAPÉ: coluna "Políticas" (o rodapé é refeito a cada página)
