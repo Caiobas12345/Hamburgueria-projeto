@@ -1,0 +1,134 @@
+/* =====================================================================
+   PÃO NA CHAPA · Compartilhar o carrinho (js/compartilhar.js)
+===================================================================== */
+.cmp-botao {
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px
+}
+
+.cmp-botao svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round
+}
+
+/* janela (computador) */
+.cmp-janela {
+  display: grid;
+  gap: 12px;
+  padding: 28px 24px 24px
+}
+
+.cmp-janela h2 {
+  margin: 0;
+  font: 800 1.9rem/1 var(--titulo);
+  text-transform: uppercase
+}
+
+.cmp-janela .sobre,
+.cmp-janela .sm {
+  margin: 0
+}
+
+.cmp-lista {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--creme2);
+  font: 600 .92rem/1.6 var(--texto);
+  white-space: pre-wrap
+}
+
+.cmp-botoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px
+}
+
+/* página de quem recebe */
+body[data-rota="compartilhado"] main {
+  background-color: var(--branco)
+}
+
+.cmp-pagina {
+  display: grid;
+  gap: 16px;
+  max-width: 720px
+}
+
+.cmp-itens {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none
+}
+
+.cmp-item {
+  display: grid;
+  grid-template-columns: 64px 1fr auto;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border: 1px solid var(--linha);
+  border-radius: 16px;
+  background: var(--creme)
+}
+
+.cmp-item.off {
+  opacity: .6
+}
+
+.cmp-foto {
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--creme2)
+}
+
+.cmp-foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover
+}
+
+.cmp-item strong {
+  display: block;
+  font-size: .98rem
+}
+
+.cmp-item small {
+  display: block;
+  color: var(--cinza);
+  font-size: .82rem
+}
+
+.cmp-item small.erro {
+  color: #D7261E
+}
+
+.cmp-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 14px 4px;
+  border-top: 2px solid var(--tinta)
+}
+
+.cmp-total b {
+  font: 800 1.4rem var(--texto)
+}
+
+.cmp-pagina>.sm {
+  margin: 0;
+  color: var(--cinza);
+  font-size: .85rem
+}

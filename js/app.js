@@ -1169,6 +1169,7 @@
           ${min && sub < min ? `<p class="msg erro">Pedido mínimo: ${brl(min)}.</p>` : ''}
           <button class="btn amarelo largo" type="button" data-finalizar ${PNC.carrinho.temIndisponivel() || (min && sub < min) ? 'disabled' : ''}>Finalizar pedido · ${brl(sub)}</button>
           <a class="btn linha largo" href="#cardapio">Continuar comprando</a>
+          <button class="btn-texto cmp-botao" type="button" data-compartilhar-carrinho><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg> Compartilhar carrinho</button>
         </aside>
       </div></section>`;
   };
