@@ -119,7 +119,7 @@
     return `<nav aria-label="Conta"><p class="opc-sec">Sua conta</p>${conta.map(link).join('')}</nav>
       <nav aria-label="Políticas e termos"><p class="opc-sec">Privacidade, termos e acessibilidade</p>${DOCS.map(d => link(['#politicas/' + d[0], d[1], d[2]])).join('')}</nav>
       ${PNC.ehAdmin && PNC.ehAdmin() ? `<nav aria-label="Equipe"><p class="opc-sec">Equipe</p><a class="opc-item" href="#admin/visao">${I.doc}<span>Painel administrativo</span></a><a class="opc-item" href="#docs">${I.doc}<span>Documentação técnica</span></a></nav>` : ''}
-      <nav aria-label="Atendimento"><p class="opc-sec">Atendimento</p>${z ? `<a class="opc-item" href="${z}" target="_blank" rel="noopener">${I.whats}<span>Falar no WhatsApp</span></a>` : ''}
+      <nav aria-label="Atendimento"><p class="opc-sec">Atendimento</p><a class="opc-item" href="#como-funciona">${I.pedidos}<span>Como cuidamos do seu pedido</span></a>${z ? `<a class="opc-item" href="${z}" target="_blank" rel="noopener">${I.whats}<span>Falar no WhatsApp</span></a>` : ''}
         <a class="opc-item" href="mailto:${EMPRESA.email}">${I.email}<span>${esc(EMPRESA.email)}</span></a></nav>
       <nav aria-label="Ajustes"><p class="opc-sec">Ajustes</p>${botaoTema('opc-item opc-tema')}${logado() ? botaoTrocar('opc-item') : ''}</nav>
       ${logado() ? `<button type="button" class="opc-item opc-sair" data-sair>${I.sair}<span>Sair da conta</span></button>` : ''}`;
@@ -167,7 +167,7 @@
   if (navCel) {
     const extra = document.createElement('div');
     extra.className = 'menu-cel-extra';
-    extra.innerHTML = `<p>Privacidade, termos e acessibilidade</p>${DOCS.map(d => `<a href="#politicas/${d[0]}">${esc(d[1])}</a>`).join('')}`;
+    extra.innerHTML = `<a href="#como-funciona" class="menu-cel-destaque">Como cuidamos do seu pedido</a><p>Privacidade, termos e acessibilidade</p>${DOCS.map(d => `<a href="#politicas/${d[0]}">${esc(d[1])}</a>`).join('')}`;
     navCel.after(extra);
     // ajustes no celular: tema e trocar de conta (refeito quando a pessoa entra ou sai)
     const ajustes = document.createElement('div');

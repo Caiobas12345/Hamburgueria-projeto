@@ -40,16 +40,17 @@
     if (A.texto) html.classList.add('a11y-t' + A.texto);
     OPCOES.forEach(o => { if (o[0] !== 'libras') html.classList.toggle('a11y-' + o[0], !!A[o[0]]); });
     html.classList.toggle('a11y-sem-libras', !A.libras);
-    if (A.semAnimacao) document.querySelectorAll('video').forEach(v => { try { v.pause(); } catch (e) { /* ignora */ } });
+    if (A.semAnimacao) document.querySelectorAll('video:not([data-a11y-livre])').forEach(v => { try { v.pause(); } catch (e) { /* ignora */ } });
     regua.hidden = !A.regua;
   }
 
   /* vídeos que aparecem depois (troca de página) também ficam parados */
   if ('MutationObserver' in window) new MutationObserver(() => {
     if (!A.semAnimacao) return;
-    document.querySelectorAll('video').forEach(v => { if (!v.paused) try { v.pause(); } catch (e) { /* ignora */ } v.removeAttribute('autoplay'); });
+    document.querySelectorAll('video:not([data-a11y-livre])').forEach(v => { if (!v.paused) try { v.pause(); } catch (e) { /* ignora */ } v.removeAttribute('autoplay'); });
   }).observe(document.body, { childList: true, subtree: true });
-  document.addEventListener('play', e => { if (A.semAnimacao && e.target.tagName === 'VIDEO') e.target.pause(); }, true);
+  // o vídeo que a pessoa escolheu assistir (data-a11y-livre) não é parado
+  document.addEventListener('play', e => { if (A.semAnimacao && e.target.tagName === 'VIDEO' && !e.target.hasAttribute('data-a11y-livre')) e.target.pause(); }, true);
 
   /* ---------- régua de leitura ---------- */
   const regua = document.createElement('div');

@@ -1,0 +1,270 @@
+/* =====================================================================
+   PÃO NA CHAPA · Página "Como cuidamos do seu pedido" (js/como-funciona.js)
+   Usa as variáveis de cor do site, então funciona no tema claro e no escuro.
+===================================================================== */
+body[data-rota="como-funciona"] main {
+  background-color: var(--branco)
+}
+
+/* ---------- cartão do vídeo ---------- */
+.cf-video {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  overflow: hidden;
+  background: var(--preto);
+  box-shadow: 0 30px 60px -30px rgba(14, 13, 11, .45);
+  cursor: pointer;
+  text-align: left
+}
+
+.cf-video img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  transition: transform .4s ease, opacity .3s
+}
+
+.cf-video:hover img {
+  transform: scale(1.02);
+  opacity: .92
+}
+
+.cf-video:focus-visible {
+  outline: 3px solid var(--amarelo);
+  outline-offset: 4px
+}
+
+.cf-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 92px;
+  height: 92px;
+  margin: -46px 0 0 -46px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--amarelo);
+  color: var(--preto);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .35);
+  transition: transform .2s
+}
+
+.cf-play svg {
+  width: 40px;
+  height: 40px;
+  margin-left: 5px
+}
+
+.cf-video:hover .cf-play {
+  transform: scale(1.08)
+}
+
+.cf-video-txt {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  gap: 4px;
+  padding: 40px 26px 22px;
+  background: linear-gradient(0deg, rgba(14, 13, 11, .85), rgba(14, 13, 11, 0));
+  color: #fff
+}
+
+.cf-video-txt b {
+  font: 800 clamp(1.05rem, 2vw, 1.35rem) var(--texto)
+}
+
+.cf-video-txt small {
+  color: rgba(255, 255, 255, .78);
+  font: 600 .85rem var(--texto)
+}
+
+/* ---------- passo a passo ---------- */
+.cf-titulo {
+  margin: clamp(40px, 6vw, 72px) 0 22px;
+  font: 800 clamp(2rem, 4vw, 3rem)/1 var(--titulo);
+  text-transform: uppercase
+}
+
+.cf-passos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none
+}
+
+.cf-passos li {
+  display: flex;
+  gap: 16px;
+  padding: 22px;
+  border: 1px solid var(--linha);
+  border-radius: 18px;
+  background: var(--creme)
+}
+
+.cf-ic {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--amarelo);
+  color: var(--preto)
+}
+
+.cf-ic svg {
+  width: 26px;
+  height: 26px
+}
+
+.cf-passos small {
+  color: var(--cinza);
+  font: 800 .72rem var(--texto);
+  letter-spacing: .16em
+}
+
+.cf-passos small::before {
+  content: "PASSO "
+}
+
+.cf-passos h3 {
+  margin: 4px 0 6px;
+  font: 800 1.1rem/1.25 var(--texto)
+}
+
+.cf-passos p {
+  margin: 0;
+  color: var(--cinza);
+  font-size: .95rem;
+  line-height: 1.6
+}
+
+/* ---------- tecnologia ---------- */
+.cf-tec {
+  margin-top: 28px;
+  border: 1px solid var(--linha);
+  border-radius: 18px;
+  background: var(--creme)
+}
+
+.cf-tec summary {
+  padding: 20px 22px;
+  font: 800 1.02rem var(--texto);
+  cursor: pointer
+}
+
+.cf-tec summary:focus-visible {
+  outline: 3px solid var(--amarelo);
+  outline-offset: 2px;
+  border-radius: 18px
+}
+
+.cf-tec dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 18px 28px;
+  margin: 0;
+  padding: 4px 22px 24px
+}
+
+.cf-tec dt {
+  font: 800 .95rem var(--texto)
+}
+
+.cf-tec dd {
+  margin: 4px 0 0;
+  color: var(--cinza);
+  font-size: .93rem;
+  line-height: 1.6
+}
+
+/* ---------- final ---------- */
+.cf-fim {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px 16px;
+  margin-top: clamp(36px, 5vw, 60px);
+  text-align: center
+}
+
+.cf-fim p {
+  width: 100%;
+  margin: 0 0 4px;
+  font: 800 clamp(1.6rem, 3vw, 2.2rem)/1 var(--titulo);
+  text-transform: uppercase
+}
+
+.cf-fim .btn svg {
+  width: 16px;
+  height: 16px;
+  margin-right: 6px;
+  vertical-align: -2px
+}
+
+/* ---------- janela do vídeo ---------- */
+.janela-caixa.janela-video {
+  width: min(1180px, 100%);
+  background: #000;
+  border-radius: 14px
+}
+
+.cf-player {
+  display: block;
+  width: 100%;
+  max-height: calc(100svh - 120px);
+  aspect-ratio: 16 / 9;
+  background: #000
+}
+
+.cf-aviso {
+  margin: 0;
+  padding: 10px 18px 14px;
+  color: rgba(255, 255, 255, .7);
+  font: 600 .82rem var(--texto);
+  text-align: center
+}
+
+@media (max-width: 700px) {
+  .cf-passos li {
+    padding: 18px
+  }
+
+  .cf-play {
+    width: 68px;
+    height: 68px;
+    margin: -34px 0 0 -34px
+  }
+
+  .cf-play svg {
+    width: 30px;
+    height: 30px
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .cf-video img,
+  .cf-play {
+    transition: none
+  }
+}
+
+/* atalho no menu do celular */
+.menu-cel .menu-cel-extra a.menu-cel-destaque {
+  margin-bottom: 14px;
+  color: var(--amarelo)
+}
