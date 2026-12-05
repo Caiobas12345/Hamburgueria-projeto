@@ -1,0 +1,292 @@
+/* =====================================================================
+   PÃO NA CHAPA · Manutenção (js/manutencao.js)
+   Faixa de manutenção, página #status e seção Manutenção do painel.
+===================================================================== */
+
+/* ---------- faixa para os clientes ---------- */
+.manut-faixa {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--barra-cel, 0px) + 18px);
+  z-index: 60;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 10px;
+  width: min(640px, calc(100% - 24px));
+  padding: 12px 18px;
+  transform: translateX(-50%);
+  border-radius: 16px;
+  background: var(--preto);
+  color: #fff;
+  box-shadow: 0 14px 34px rgba(14, 13, 11, .35);
+  font-size: .92rem;
+  text-align: center
+}
+
+.manut-faixa b {
+  color: var(--amarelo)
+}
+
+.manut-faixa[hidden] {
+  display: none
+}
+
+@media (max-width: 900px) {
+  .manut-faixa {
+    bottom: 86px
+  }
+}
+
+/* ---------- testes ---------- */
+body[data-rota="status"] main {
+  background-color: var(--branco)
+}
+
+.st-pagina {
+  max-width: 760px
+}
+
+.st-resumo {
+  margin: 0 0 14px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: var(--creme);
+  font: 800 1.05rem var(--texto)
+}
+
+.st-resumo.st-ok {
+  background: rgba(31, 138, 76, .12);
+  color: #1F8A4C
+}
+
+.st-resumo.st-aviso {
+  background: rgba(245, 184, 0, .16)
+}
+
+.st-resumo.st-falha {
+  background: rgba(215, 38, 30, .12);
+  color: #D7261E
+}
+
+html[data-tema="escuro"] .st-resumo.st-ok {
+  color: #6FD39A
+}
+
+html[data-tema="escuro"] .st-resumo.st-falha {
+  color: #ff8a80
+}
+
+.st-lista {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none
+}
+
+.st-item {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--linha);
+  border-radius: 14px;
+  background: var(--branco)
+}
+
+.st-item b {
+  display: block;
+  font-size: .98rem
+}
+
+.st-item small {
+  color: var(--cinza);
+  font-size: .82rem
+}
+
+.st-bola {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--linha);
+  animation: st-pulsar 1s ease-in-out infinite
+}
+
+.st-item.st-ok .st-bola {
+  background: #1F8A4C;
+  animation: none;
+  box-shadow: 0 0 0 4px rgba(31, 138, 76, .18)
+}
+
+.st-item.st-aviso .st-bola {
+  background: var(--amarelo);
+  animation: none;
+  box-shadow: 0 0 0 4px rgba(245, 184, 0, .22)
+}
+
+.st-item.st-falha .st-bola {
+  background: #D7261E;
+  animation: none;
+  box-shadow: 0 0 0 4px rgba(215, 38, 30, .18)
+}
+
+.st-res {
+  color: var(--cinza);
+  font: 700 .85rem var(--texto);
+  text-align: right
+}
+
+.st-item.st-falha .st-res {
+  color: #D7261E
+}
+
+.st-pe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px
+}
+
+.st-pe small,
+.st-nota {
+  color: var(--cinza);
+  font-size: .85rem
+}
+
+@keyframes st-pulsar {
+  50% {
+    opacity: .35
+  }
+}
+
+@media (max-width: 560px) {
+  .st-item {
+    grid-template-columns: auto 1fr
+  }
+
+  .st-res {
+    grid-column: 2;
+    text-align: left
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st-bola {
+    animation: none
+  }
+}
+
+/* ---------- painel ---------- */
+.manut-grade {
+  display: grid;
+  grid-template-columns: minmax(280px, 1fr) 1.4fr;
+  gap: 18px;
+  align-items: start
+}
+
+.manut-grade .painel-bloco {
+  display: grid;
+  gap: 14px
+}
+
+@media (max-width: 1000px) {
+  .manut-grade {
+    grid-template-columns: 1fr
+  }
+}
+
+.manut-erros {
+  margin-top: 18px
+}
+
+.manut-erros-cab {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px
+}
+
+.manut-erros-cab h3 {
+  margin: 0
+}
+
+.manut-acoes {
+  display: flex;
+  gap: 14px;
+  margin-left: auto
+}
+
+.manut-lista {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none
+}
+
+.manut-lista li {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  background: var(--creme)
+}
+
+.manut-txt {
+  display: grid;
+  gap: 3px;
+  min-width: 0
+}
+
+.manut-txt b {
+  font-size: .92rem;
+  overflow-wrap: anywhere
+}
+
+.manut-txt small {
+  color: var(--cinza);
+  font-size: .78rem;
+  overflow-wrap: anywhere
+}
+
+.manut-tipo {
+  justify-self: start;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--preto);
+  color: #fff;
+  font: 800 .64rem var(--texto);
+  letter-spacing: .08em;
+  text-transform: uppercase
+}
+
+.manut-num {
+  display: grid;
+  justify-items: end;
+  text-align: right
+}
+
+.manut-num small {
+  color: var(--cinza);
+  font-size: .76rem;
+  white-space: nowrap
+}
+
+@media (max-width: 640px) {
+  .manut-lista li {
+    grid-template-columns: 1fr auto
+  }
+
+  .manut-lista li .btn-texto {
+    grid-column: 1 / -1;
+    justify-self: start
+  }
+}

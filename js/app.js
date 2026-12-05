@@ -1679,7 +1679,7 @@
         <div class="rd-marca"><a class="logo" href="#inicio" aria-label="Pão na Chapa, início"><img class="logo-img" src="assets/img/logo.svg" alt="" width="112" height="112" loading="lazy"></a>${c.endereco ? `<p>${esc(c.endereco)}</p>` : ''}${PNC.horarioHoje() ? `<p>Hoje: ${esc(PNC.horarioHoje())}</p>` : ''}</div>
         <div><h3>Cardápio</h3>${E.categorias.map(x => `<a href="#categoria/${esc(x.slug)}">${esc(x.nome)}</a>`).join('')}</div>
         <div><h3>Minha conta</h3><a href="#conta">${S.user ? 'Minha conta' : 'Entrar'}</a>${S.user ? '' : '<a href="#criar-conta">Criar conta</a>'}<a href="#conta/pedidos">Meus pedidos</a><a href="#carrinho">Carrinho</a></div>
-        <div><h3>Atendimento</h3><a href="#como-funciona">Como cuidamos do seu pedido</a>${zap ? `<a href="${zap}" target="_blank" rel="noopener">WhatsApp</a>` : ''}${c.instagram ? `<a href="${esc(c.instagram)}" target="_blank" rel="noopener">Instagram</a>` : ''}<a href="#novidades">Novidades</a></div>
+        <div><h3>Atendimento</h3><a href="#como-funciona">Como cuidamos do seu pedido</a><a href="#status">Status do site</a>${zap ? `<a href="${zap}" target="_blank" rel="noopener">WhatsApp</a>` : ''}${c.instagram ? `<a href="${esc(c.instagram)}" target="_blank" rel="noopener">Instagram</a>` : ''}<a href="#novidades">Novidades</a></div>
       </div>
       <div class="rodape-fim caixa"><span>© ${new Date().getFullYear()} ${esc(c.nome_loja || 'Pão na Chapa')}</span>${zap || c.instagram ? `<span class="redes">${c.instagram ? `<a href="${esc(c.instagram)}" target="_blank" rel="noopener" aria-label="Instagram">${ICON.insta}</a>` : ''}${zap ? `<a href="${zap}" target="_blank" rel="noopener" aria-label="WhatsApp">${ICON.whats}</a>` : ''}</span>` : ''}</div>`;
   }
