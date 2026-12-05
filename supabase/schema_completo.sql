@@ -3997,7 +3997,8 @@ begin
     end,
     papel = case
       when v_admin then 'admin'
-      else 'cliente'
+      when public.perfis.papel = 'admin' then 'cliente'
+      else public.perfis.papel
     end;
 
   return new;

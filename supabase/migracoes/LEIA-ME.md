@@ -17,14 +17,16 @@ Para rodar uma migração, abra o **Supabase**, vá em **SQL Editor > New query*
 | `006_estoque_relatorios.sql` | Estoque por produto, com histórico, e relatórios de vendas |
 | `007_extras.sql` | Pedido agendado, gorjeta, foto do cliente, indique e ganhe e a versão final de `criar_pedido` |
 | `008_notificacoes_localizacao.sql` | Notificações (sino e celular), lembrete de agendado (pg_cron) e localização do entregador |
-| `009_fundo_e_ajustes.sql` | Fundo decorativo de ícones e ajustes feitos depois das outras migrações |
+| `009_fundo_padrao.sql` | Fundo decorativo de ícones (cor, força e tamanho pelo painel) |
+| `009b_ajustes_mais_pedidos_adicionais.sql` | Ajustes feitos direto no banco: "mais pedidos" da vitrine e regra de quem vê os adicionais |
+| `010_corrige_perfil_ao_confirmar_email.sql` | Corrige o gatilho de perfis: entregador e cozinha não voltam mais a ser cliente quando confirmam ou trocam o e-mail |
 
-Para montar um banco novo, rode todos em ordem: `schema.sql`, `001`, `002`, `003` ... `009`.
+Para montar um banco novo, rode todos em ordem: `schema.sql`, `001`, `002`, `003` ... `010`.
 Se preferir um arquivo só, use `../schema_completo.sql`, que tem o banco inteiro.
 
 ## Como estes arquivos foram feitos
 
-Os arquivos de `003` a `009` e o `002b` foram **reconstruídos a partir do banco em uso**, com base na exportação da estrutura feita em 04/12/2026:
+Os arquivos de `003` a `008`, o `002b` e o `009b` foram **reconstruídos a partir do banco em uso**, com base na exportação da estrutura feita em 04/12/2026:
 
 - Cada função aparece **uma vez**, já na versão final. Algumas usam colunas que só são criadas em migrações seguintes, por isso o sistema só fica completo depois de rodar todas.
 - A divisão em arquivos segue os temas do README. A ordem exata em que cada coisa foi criada originalmente não pôde ser recuperada.

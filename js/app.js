@@ -85,7 +85,7 @@
 
   if (sb) {
     const erroUrl = new URLSearchParams(location.search).get('error_description');
-    if (erroUrl) setTimeout(() => toast(erroUrl.replace(/\+/g, ' ')), 600);
+    if (erroUrl) setTimeout(() => toast(PNC.traduzErro ? PNC.traduzErro(erroUrl.replace(/\+/g, ' ')) : erroUrl.replace(/\+/g, ' ')), 600);
 
     // [FLUXO 3] O Supabase chama esta função sempre que alguém entra, sai ou o login é renovado
     // (e-mail/senha, Google ou link de recuperação). Aqui o site carrega o perfil, liga as notificações
@@ -491,6 +491,16 @@
 
   const traduzErro = m => {
     m = String(m || '');
+    // limite de segurança do Supabase: um e-mail de login por minuto para cada usuário
+    const espera = m.match(/only request this after (\d+) seconds?/i);
+    if (espera) return `Por segurança, aguarde ${espera[1]} segundos antes de pedir outro e-mail.`;
+    if (/email link is invalid or has expired|otp_expired|token has expired|link is invalid/i.test(m)) return 'Este link expirou ou já foi usado. Peça um novo em "Esqueceu a senha?".';
+    if (/auth session missing/i.test(m)) return 'Abra esta página pelo link que enviamos para o seu e-mail.';
+    if (/should be different from the old password/i.test(m)) return 'A nova senha precisa ser diferente da senha atual.';
+    if (/known to be weak|weak password|pwned/i.test(m)) return 'Essa senha é fraca ou já apareceu em vazamentos de dados. Escolha outra.';
+    if (/unable to validate email|invalid format/i.test(m)) return 'Informe um e-mail válido.';
+    if (/signups not allowed/i.test(m)) return 'Novos cadastros estão desativados no momento.';
+    if (/failed to fetch|networkerror|network request failed/i.test(m)) return 'Sem conexão com o servidor. Verifique a internet e tente de novo.';
     if (/invalid login credentials/i.test(m)) return 'E-mail ou senha incorretos.';
     if (/email not confirmed/i.test(m)) return 'Confirme seu e-mail pelo link que enviamos antes de entrar.';
     if (/already registered|already been registered/i.test(m)) return 'Este e-mail já tem conta. Tente entrar.';
