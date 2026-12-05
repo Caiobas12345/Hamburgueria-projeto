@@ -1,0 +1,506 @@
+/* =====================================================================
+   PÃO NA CHAPA · Cardápio virtual (#menu) e QR do cardápio (painel)
+   Feito primeiro para o celular. Usa as variáveis de cor do site
+   (funciona no tema claro e no escuro).
+===================================================================== */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap
+}
+
+body[data-rota="menu"] main {
+  background-color: var(--branco)
+}
+
+/* ---------- topo ---------- */
+.mn-topo {
+  padding: clamp(28px, 5vw, 56px) 0 20px;
+  background: var(--preto);
+  color: #fff
+}
+
+.mn-topo .caixa {
+  display: flex;
+  align-items: center;
+  gap: 16px
+}
+
+.mn-logo {
+  flex: none;
+  width: 64px;
+  height: 64px
+}
+
+.mn-topo .sobre {
+  margin: 0;
+  color: var(--amarelo)
+}
+
+.mn-topo h1 {
+  margin: 0;
+  font: 800 clamp(2.6rem, 9vw, 4rem)/.95 var(--titulo);
+  text-transform: uppercase
+}
+
+.mn-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0 0;
+  color: #c9c0ad;
+  font: 700 .78rem var(--texto);
+  letter-spacing: .08em;
+  text-transform: uppercase
+}
+
+.mn-status i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--vermelho, #D7261E)
+}
+
+.mn-status.on i {
+  background: #3ddc84
+}
+
+/* ---------- busca e abas ---------- */
+.mn-abas .caixa {
+  display: grid;
+  gap: 10px;
+  padding-top: 12px;
+  padding-bottom: 10px
+}
+
+.mn-busca {
+  position: relative;
+  display: block
+}
+
+.mn-busca svg {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  margin-top: -9px;
+  color: var(--cinza)
+}
+
+.mn-busca input {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px 0 42px;
+  border: 1px solid var(--linha);
+  border-radius: 99px;
+  background: var(--branco);
+  color: var(--tinta);
+  font: 500 .95rem var(--texto)
+}
+
+.mn-busca input:focus {
+  outline: 0;
+  border-color: var(--tinta);
+  box-shadow: 0 0 0 3px rgba(245, 184, 0, .25)
+}
+
+.mn-abas .chips-in {
+  padding: 0
+}
+
+.mn-abas .chip.on {
+  background: var(--preto);
+  border-color: var(--preto);
+  color: #fff
+}
+
+html[data-tema="escuro"] .mn-abas .chip.on {
+  background: var(--amarelo);
+  border-color: var(--amarelo);
+  color: var(--preto)
+}
+
+/* ---------- lista ---------- */
+.mn-corpo {
+  padding-bottom: 60px
+}
+
+.mn-sec {
+  padding-top: 26px;
+  scroll-margin-top: 180px
+}
+
+.mn-sec h2 {
+  margin: 0 0 6px;
+  font: 800 clamp(1.7rem, 6vw, 2.3rem)/1 var(--titulo);
+  text-transform: uppercase
+}
+
+.mn-lista {
+  margin: 0;
+  padding: 0;
+  list-style: none
+}
+
+.mn-item {
+  position: relative;
+  border-bottom: 1px solid var(--linha)
+}
+
+.mn-abrir {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  width: 100%;
+  padding: 16px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer
+}
+
+.mn-abrir:focus-visible {
+  outline: 3px solid var(--amarelo);
+  outline-offset: 2px;
+  border-radius: 10px
+}
+
+.mn-txt {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 5px
+}
+
+.mn-txt strong {
+  font: 800 1.02rem/1.25 var(--texto)
+}
+
+.mn-desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  color: var(--cinza);
+  font-size: .88rem;
+  line-height: 1.45
+}
+
+.mn-preco {
+  font: 800 1rem var(--texto)
+}
+
+.mn-preco small {
+  color: var(--cinza);
+  font-weight: 600;
+  font-size: .78rem
+}
+
+.mn-preco s {
+  color: var(--cinza);
+  font-weight: 500;
+  font-size: .85rem
+}
+
+.mn-preco b {
+  color: #1F8A4C
+}
+
+.mn-selos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px
+}
+
+.mn-selo {
+  padding: 3px 8px;
+  border-radius: 99px;
+  background: var(--amarelo);
+  color: var(--preto);
+  font: 800 .66rem var(--texto);
+  font-style: normal;
+  letter-spacing: .06em;
+  text-transform: uppercase
+}
+
+.mn-selo.promo {
+  background: #D7261E;
+  color: #fff
+}
+
+.mn-selo.off {
+  background: var(--linha);
+  color: var(--cinza)
+}
+
+.mn-foto {
+  flex: none;
+  width: 96px;
+  height: 96px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--creme2)
+}
+
+.mn-foto:empty {
+  display: none
+}
+
+.mn-foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover
+}
+
+.mn-item.off .mn-foto img {
+  filter: grayscale(1);
+  opacity: .6
+}
+
+.mn-add {
+  position: absolute;
+  right: -6px;
+  bottom: 8px;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: 3px solid var(--branco);
+  border-radius: 50%;
+  background: var(--amarelo);
+  color: var(--preto);
+  box-shadow: 0 4px 12px rgba(14, 13, 11, .2);
+  cursor: pointer
+}
+
+.mn-add svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.6
+}
+
+.mn-add:focus-visible {
+  outline: 3px solid var(--tinta);
+  outline-offset: 2px
+}
+
+.mn-item:not(:has(.mn-foto img)) .mn-add {
+  bottom: 50%;
+  margin-bottom: -19px;
+  right: 0
+}
+
+.mn-nada {
+  padding: 40px 0;
+  color: var(--cinza);
+  text-align: center
+}
+
+.mn-rodape {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  margin-top: 40px;
+  padding: 26px 18px;
+  border-radius: 20px;
+  background: var(--creme);
+  text-align: center
+}
+
+.mn-rodape p {
+  margin: 0;
+  color: var(--cinza);
+  font-size: .92rem
+}
+
+@media (min-width: 900px) {
+  .mn-lista {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 40px
+  }
+
+  .mn-corpo,
+  .mn-abas .caixa {
+    max-width: 1100px
+  }
+}
+
+/* =====================================================================
+   PAINEL: QR do cardápio
+===================================================================== */
+.adm-ajuda {
+  max-width: 680px;
+  color: var(--cinza);
+  font-size: .92rem
+}
+
+.qrc-painel {
+  display: grid;
+  grid-template-columns: minmax(260px, 380px) 1fr;
+  gap: 32px;
+  align-items: start;
+  margin-top: 20px
+}
+
+@media (max-width: 800px) {
+  .qrc-painel {
+    grid-template-columns: 1fr
+  }
+}
+
+.qrc-opcoes {
+  display: grid;
+  gap: 18px
+}
+
+.qrc-qtd {
+  border: 0;
+  margin: 0;
+  padding: 0
+}
+
+.qrc-qtd legend {
+  margin-bottom: 8px;
+  font: 600 .74rem var(--texto);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--cinza)
+}
+
+.qrc-qtd .radio {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0;
+  font-size: .95rem
+}
+
+.qrc-botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px
+}
+
+.qrc-cartaz {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 28px 24px 30px;
+  border-radius: 22px;
+  border-bottom: 10px solid #F5B800;
+  background: #0E0D0B;
+  color: #fff;
+  text-align: center
+}
+
+.qrc-logo {
+  width: 74px;
+  height: 74px
+}
+
+.qrc-titulo {
+  margin: 4px 0 0;
+  color: #F5B800;
+  font: 800 3.2rem/.9 var(--titulo);
+  text-transform: uppercase
+}
+
+.qrc-sub {
+  margin: 0 0 10px;
+  font: 700 .95rem var(--texto)
+}
+
+.qrc-qr {
+  width: 100%;
+  max-width: 260px;
+  padding: 8px;
+  border-radius: 14px;
+  background: #fff
+}
+
+.qrc-qr svg {
+  display: block;
+  width: 100%;
+  height: auto
+}
+
+.qrc-url {
+  margin: 8px 0 0;
+  color: #cfc6b6;
+  font: 600 .8rem var(--texto)
+}
+
+.qrc-mesa {
+  margin: 6px 0 0;
+  color: #F5B800;
+  font: 800 1.9rem/1 var(--titulo);
+  text-transform: uppercase
+}
+
+/* impressão: só os cartazes aparecem */
+#qrcImpressao {
+  display: none
+}
+
+@media print {
+  body.imprimindo-qr>*:not(#qrcImpressao) {
+    display: none !important
+  }
+
+  body.imprimindo-qr {
+    background: #fff !important
+  }
+
+  body.imprimindo-qr #qrcImpressao {
+    display: grid;
+    gap: 10mm;
+    justify-content: center
+  }
+
+  #qrcImpressao.um .qrc-cartaz {
+    width: 150mm;
+    margin-top: 12mm
+  }
+
+  #qrcImpressao.um .qrc-qr {
+    max-width: 110mm
+  }
+
+  #qrcImpressao.um .qrc-titulo {
+    font-size: 5rem
+  }
+
+  #qrcImpressao.quatro {
+    grid-template-columns: 90mm 90mm
+  }
+
+  #qrcImpressao.quatro .qrc-cartaz {
+    width: 90mm;
+    padding: 14px 12px 16px;
+    break-inside: avoid
+  }
+
+  #qrcImpressao.quatro .qrc-qr {
+    max-width: 55mm
+  }
+
+  #qrcImpressao.quatro .qrc-titulo {
+    font-size: 2.4rem
+  }
+
+  .qrc-cartaz {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact
+  }
+
+  @page {
+    size: A4;
+    margin: 10mm
+  }
+}

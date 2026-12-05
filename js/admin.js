@@ -27,6 +27,7 @@
     ['estoque', 'Estoque'],
     ['relatorios', 'Relatórios'],
     ['usuarios', 'Usuários'],
+    ['qr', 'QR do cardápio'],
     ['config', 'Configurações']
   ];
 
@@ -48,7 +49,7 @@
       <div class="adm-corpo" id="adm"><p class="carregando">Carregando...</p></div>
     </section>`;
     const alvo = $('#adm');
-    ({ visao, pedidos, produtos, categorias, adicionais, explorar, entrega, cupons, avaliacoes, estoque, relatorios, usuarios, config })[sec](alvo);
+    ({ visao, pedidos, produtos, categorias, adicionais, explorar, entrega, cupons, avaliacoes, estoque, relatorios, usuarios, config, qr: el => PNC.qrCardapio(el) })[sec](alvo);
     contarAndamento();
     contarPendentes();
     contarEstoqueBaixo();
