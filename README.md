@@ -77,7 +77,9 @@ Hamburgueria-projeto/
 | `opcoes.js` | Menu de Opções (no celular é o ☰), páginas de políticas, tema, trocar de conta e a aba Ajustes |
 | `como-funciona.js` | Página "Como cuidamos do seu pedido" (`#como-funciona`), com o vídeo |
 | `menu.js` | Cardápio virtual do QR (`#menu`) e a seção "QR do cardápio" do painel |
-| `acessibilidade.js` | Painel de acessibilidade: texto maior, contraste, parar animações, régua, leitura em voz alta, VLibras |
+| `compartilhar.js` | Compartilhar o carrinho com um amigo (link `#compartilhado/...`) |
+| `chapinha.js` | Chapinha, o assistente do site: respostas prontas com os dados do site, voz e IA de reserva |
+| `acessibilidade.js` | Painel de acessibilidade: texto maior, contraste, parar animações, régua, leitura em voz alta, Fale com o Chapinha, VLibras |
 | `documentacao.js` | Documentação técnica dentro do site (`#docs`, só admin) |
 
 ### `css/` (visual)
@@ -91,6 +93,8 @@ Hamburgueria-projeto/
 | `como-funciona.css` | Página "Como cuidamos do seu pedido" |
 | `menu.css` | Cardápio virtual e cartaz do QR (inclusive para impressão) |
 | `manutencao.css` | Página de status, faixa de manutenção e seção do painel |
+| `compartilhar.css` | Botão e janela de compartilhar o carrinho |
+| `chapinha.css` | Balão de conversa do Chapinha |
 | `acessibilidade.css` | Painel de acessibilidade e os modos (contraste, texto maior...) |
 | `celular.css` | Ajustes finais do celular: menu único, botões flutuantes, "Finalizar" fixo e aba Ajustes |
 
@@ -104,6 +108,8 @@ Hamburgueria-projeto/
 | `img/como-funciona.jpg` | Capa do vídeo demonstrativo |
 | `video/banner.mp4` | Vídeo do banner |
 | `video/como-funciona.mp4` | Vídeo 3D "A vida de um pedido" (versão leve para o site) |
+| `img/chapinha/` | Rosto do Chapinha (boca fechada, aberta e piscando), feito com o mesmo boneco 3D do vídeo |
+| `audio/chapinha/` | Falas fixas do Chapinha gravadas no ElevenLabs (lista em `audio/chapinha/LEIA-ME.md`) |
 
 ### `supabase/`
 
@@ -111,8 +117,9 @@ Hamburgueria-projeto/
 |---|---|
 | `schema.sql` | Banco inicial (cardápio, pedidos, login, RLS e Storage) |
 | `schema_completo.sql` | O banco inteiro num arquivo só (para montar do zero) |
-| `migracoes/001` a `012` | As melhorias do banco, uma por etapa. Veja `migracoes/LEIA-ME.md` |
+| `migracoes/001` a `013` | As melhorias do banco, uma por etapa. Veja `migracoes/LEIA-ME.md` |
 | `functions/enviar-push/index.ts` | Edge Function que envia as notificações para os celulares |
+| `functions/chapinha/index.ts` | Edge Function da IA de reserva do Chapinha (Claude Haiku), com limite de uso |
 
 ### Outras pastas
 
@@ -202,6 +209,7 @@ Cada arquivo de `supabase/migracoes/` só **acrescenta** tabelas, colunas, regra
 | `010` | Correção: perfil não volta a "cliente" ao confirmar o e-mail |
 | `011` | Segurança: caminho de busca fixo em 4 funções |
 | `012` | Manutenção: registro de erros do site, aviso ao admin e modo manutenção |
+| `013` | Chapinha: contador de perguntas para a IA (limite por pessoa e teto por dia) |
 
 Detalhes e ordem completa: **`supabase/migracoes/LEIA-ME.md`**.
 
@@ -233,6 +241,12 @@ Detalhes e ordem completa: **`supabase/migracoes/LEIA-ME.md`**.
 - o admin recebe um aviso, no máximo 1 a cada 30 minutos;
 - o botão **Modo manutenção** mostra uma faixa para os clientes e pausa os pedidos;
 - a página pública `#status` testa banco, login, tempo real, fotos, pedidos e notificações.
+
+**Chapinha** (Acessibilidade → Fale com o Chapinha). O chapeiro do vídeo vira assistente do site:
+- responde por texto e voz, e o cliente pode digitar ou falar pelo microfone;
+- as perguntas comuns (pedido, entrega, horário, combos, promoções, carrinho, cupom, conta...) têm **respostas prontas** com os dados reais do site, de graça;
+- só o que ele não reconhece vai para a **IA de reserva** (Edge Function `chapinha`, Claude Haiku), com limite de 20 perguntas por pessoa e 300 no site por dia. A chave da IA fica só no Supabase (secret `ANTHROPIC_API_KEY`). Sem crédito ou sem chave, o Chapinha continua com as respostas prontas;
+- as falas fixas tocam o MP3 gravado em `assets/audio/chapinha/`; o resto usa a voz do navegador com o tom do Chapinha.
 
 **Tema e acessibilidade.** Tema claro, escuro ou automático (segue o celular), escolhido em Opções → Ajustes ou em Minha conta → Ajustes. O botão azul de acessibilidade tem texto maior, alto contraste, parar animações, régua de leitura, leitura em voz alta e VLibras. Tudo fica salvo no aparelho.
 

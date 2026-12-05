@@ -100,9 +100,12 @@
     const t = textoParaLer();
     if (!t) return;
     const u = new SpeechSynthesisUtterance(t);
-    u.lang = 'pt-BR';
-    const voz = fala.getVoices().find(v => /^pt(-|_)BR/i.test(v.lang));
-    if (voz) u.voice = voz;
+    if (PNC.vozChapinha) PNC.vozChapinha(u);   // lê com o tom do Chapinha (js/chapinha.js)
+    else {
+      u.lang = 'pt-BR';
+      const voz = fala.getVoices().find(v => /^pt(-|_)BR/i.test(v.lang));
+      if (voz) u.voice = voz;
+    }
     u.onend = u.onerror = () => { falando = false; atualizarOuvir(); };
     fala.cancel();
     fala.speak(u);
@@ -140,6 +143,7 @@
         <fieldset class="a11y-tam"><legend>Tamanho do texto</legend>
           <div>${TAMANHOS.map((t, i) => `<button type="button" data-a11y-texto="${i}" aria-pressed="${A.texto === i}"><span style="font-size:${1 + i * .18}em">A</span>${t}</button>`).join('')}</div>
         </fieldset>
+        ${PNC.chapinha ? `<button type="button" class="a11y-chapinha" data-a11y-chapinha><img src="assets/img/chapinha/fechada.webp" alt="" width="46" height="46"><span>Fale com o Chapinha<small>Tire dúvidas sobre o site, por texto ou voz</small></span></button>` : ''}
         ${fala ? `<button type="button" class="a11y-ouvir" data-a11y-ouvir></button><p class="a11y-dica">Lê o texto selecionado ou, se nada estiver selecionado, a página.</p>` : ''}
         <div class="a11y-lista">${OPCOES.map(o => `<button type="button" class="a11y-op" data-a11y="${o[0]}" role="switch" aria-checked="${!!A[o[0]]}">
             <svg viewBox="0 0 24 24" aria-hidden="true">${o[3]}</svg><span><b>${o[1]}</b><small>${o[2]}</small></span><i aria-hidden="true"></i></button>`).join('')}</div>
@@ -181,6 +185,7 @@
     if (t.matches('[data-a11y-fechar]')) return fechar();
     if (t.matches('a.a11y-pol')) return fechar();
     if (t.matches('[data-a11y-ouvir]')) return ouvir();
+    if (t.matches('[data-a11y-chapinha]')) { if (falando && fala) { fala.cancel(); falando = false; } fechar(); return PNC.chapinha.abrir(); }
     if (t.matches('[data-a11y-texto]')) {
       A.texto = Number(t.dataset.a11yTexto);
       painel.querySelectorAll('[data-a11y-texto]').forEach(b => b.setAttribute('aria-pressed', String(b === t)));

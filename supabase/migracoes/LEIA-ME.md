@@ -22,8 +22,9 @@ Para rodar uma migração, abra o **Supabase**, vá em **SQL Editor > New query*
 | `010_corrige_perfil_ao_confirmar_email.sql` | Corrige o gatilho de perfis: entregador e cozinha não voltam mais a ser cliente quando confirmam ou trocam o e-mail |
 | `011_fixa_search_path.sql` | Fixa o caminho de busca de 4 funções (aviso de segurança do Supabase), sem mudar o que elas fazem |
 | `012_manutencao.sql` | Manutenção: tabela `erros_site` com os erros do site, aviso aos admins (sino e celular) e modo manutenção em `configuracoes` |
+| `013_chapinha.sql` | Chapinha: tabela `chapinha_uso` e função `chapinha_contar`, que limitam as perguntas para a IA (só a Edge Function usa) |
 
-Para montar um banco novo, rode todos em ordem: `schema.sql`, `001`, `002`, `003` ... `012`.
+Para montar um banco novo, rode todos em ordem: `schema.sql`, `001`, `002`, `003` ... `013`.
 Se preferir um arquivo só, use `../schema_completo.sql`, que tem o banco inteiro.
 
 ## Como estes arquivos foram feitos

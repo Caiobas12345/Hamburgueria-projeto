@@ -1,0 +1,400 @@
+/* =====================================================================
+   PÃO NA CHAPA · Chapinha (js/chapinha.js)
+   Balão de conversa no mesmo canto do painel de Acessibilidade.
+===================================================================== */
+
+/* botão "Fale com o Chapinha" dentro do painel de Acessibilidade */
+.a11y-chapinha {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 58px;
+  padding: 6px 16px 6px 6px;
+  border: 2px solid #F5B800;
+  border-radius: 14px;
+  background: #FFF6D6;
+  color: var(--tinta);
+  font: 700 .92rem var(--texto);
+  text-align: left
+}
+
+.a11y-chapinha img {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #E9E2FB;
+  object-fit: cover;
+  flex: none
+}
+
+.a11y-chapinha small {
+  display: block;
+  font-weight: 500;
+  font-size: .76rem;
+  color: var(--cinza)
+}
+
+.a11y-chapinha:hover {
+  background: #FFEFB8
+}
+
+/* ---------- painel ---------- */
+.chp {
+  position: fixed;
+  left: 18px;
+  bottom: calc(84px + env(safe-area-inset-bottom));
+  z-index: 95;
+  width: min(400px, calc(100vw - 24px));
+  height: min(600px, calc(100svh - var(--topo-vis) - 110px));
+  display: flex;
+  flex-direction: column;
+  border-radius: 22px;
+  background: #FFFFFF;
+  color: var(--tinta);
+  box-shadow: 0 30px 70px -20px rgba(14, 13, 11, .5), 0 0 0 1px rgba(14, 13, 11, .06);
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(12px) scale(.98);
+  transform-origin: bottom left;
+  transition: opacity .2s, transform .2s
+}
+
+.chp.on {
+  opacity: 1;
+  transform: none
+}
+
+@media (max-width: 900px) {
+  .chp {
+    left: 10px;
+    right: 10px;
+    width: auto;
+    bottom: calc(144px + env(safe-area-inset-bottom));
+    height: calc(100svh - var(--topo-vis) - 170px)
+  }
+}
+
+.chp-topo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 10px 12px 14px;
+  background: #1F2A6B;
+  color: #fff
+}
+
+.chp-rosto {
+  width: 58px;
+  height: 58px;
+  flex: none;
+  border-radius: 50%;
+  background: #E9E2FB;
+  border: 3px solid #F5B800;
+  overflow: hidden
+}
+
+.chp-rosto img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover
+}
+
+.chp.falando .chp-rosto {
+  box-shadow: 0 0 0 4px rgba(245, 184, 0, .35)
+}
+
+.chp-quem {
+  flex: 1;
+  min-width: 0
+}
+
+.chp-quem h2 {
+  font-size: 1.6rem;
+  line-height: 1;
+  color: #fff
+}
+
+.chp-quem p {
+  margin-top: 3px;
+  font-size: .78rem;
+  opacity: .8
+}
+
+.chp-ic {
+  width: 42px;
+  height: 42px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit
+}
+
+.chp-ic svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round
+}
+
+.chp-topo .chp-ic:hover {
+  background: rgba(255, 255, 255, .14)
+}
+
+/* ---------- mensagens ---------- */
+.chp-msgs {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px 14px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: #F6F2EA
+}
+
+.chp-msg {
+  max-width: 86%;
+  padding: 10px 14px;
+  border-radius: 16px;
+  font-size: .92rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere
+}
+
+.chp-msg.eu {
+  align-self: flex-end;
+  border-bottom-right-radius: 4px;
+  background: #1F2A6B;
+  color: #fff
+}
+
+.chp-msg.ele {
+  align-self: flex-start;
+  border-bottom-left-radius: 4px;
+  background: #fff;
+  box-shadow: 0 1px 0 rgba(14, 13, 11, .06)
+}
+
+.chp-ia {
+  display: block;
+  margin-top: 4px;
+  font-size: .7rem;
+  color: var(--cinza)
+}
+
+.chp-botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px
+}
+
+.chp-botoes a,
+.chp-botoes button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1.5px solid #1F2A6B;
+  border-radius: 99px;
+  background: #fff;
+  color: #1F2A6B;
+  font: 700 .8rem var(--texto);
+  text-decoration: none
+}
+
+.chp-botoes a:hover,
+.chp-botoes button:hover {
+  background: #EEF0FA
+}
+
+/* "digitando..." */
+.chp-digitando {
+  display: flex;
+  gap: 5px;
+  padding: 14px 16px
+}
+
+.chp-digitando i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #A39B8F;
+  animation: chpPulo 1s infinite
+}
+
+.chp-digitando i:nth-of-type(2) { animation-delay: .15s }
+.chp-digitando i:nth-of-type(3) { animation-delay: .3s }
+
+@keyframes chpPulo {
+  0%, 60%, 100% { transform: none; opacity: .5 }
+  30% { transform: translateY(-4px); opacity: 1 }
+}
+
+/* perguntas rápidas */
+.chp-rapidas {
+  display: flex;
+  gap: 6px;
+  padding: 8px 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: #F6F2EA;
+  border-top: 1px solid var(--linha)
+}
+
+.chp-rapidas::-webkit-scrollbar { display: none }
+
+.chp-rapidas button {
+  flex: none;
+  min-height: 34px;
+  padding: 6px 12px;
+  border: 1px solid var(--linha);
+  border-radius: 99px;
+  background: #fff;
+  color: var(--tinta);
+  font: 600 .78rem var(--texto);
+  white-space: nowrap
+}
+
+.chp-rapidas button:hover {
+  border-color: #1F2A6B
+}
+
+/* campo de texto */
+.chp-form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 10px 12px 14px;
+  border-top: 1px solid var(--linha);
+  background: #fff
+}
+
+.chp-form input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 14px;
+  border: 1.5px solid var(--linha);
+  border-radius: 99px;
+  background: #fff;
+  color: var(--tinta);
+  font: 500 16px var(--texto)
+}
+
+.chp-form input:focus {
+  outline: none;
+  border-color: #1F2A6B;
+  box-shadow: 0 0 0 3px rgba(31, 42, 107, .18)
+}
+
+.chp-mic {
+  color: #1F2A6B
+}
+
+.chp-mic[aria-pressed="true"] {
+  background: #D7261E;
+  color: #fff;
+  animation: chpOuvindo 1.2s infinite
+}
+
+@keyframes chpOuvindo {
+  50% { box-shadow: 0 0 0 6px rgba(215, 38, 30, .25) }
+}
+
+.chp-enviar {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: #F5B800;
+  color: #1A1714
+}
+
+.chp-enviar svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+  stroke: none
+}
+
+.chp.pensando .chp-enviar {
+  opacity: .5
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chp { transition: opacity .15s }
+  .chp-digitando i,
+  .chp-mic[aria-pressed="true"] { animation: none }
+}
+
+/* ---------- tema escuro ---------- */
+html[data-tema="escuro"] .chp {
+  background: #1B1916;
+  color: #F3EEE6;
+  box-shadow: 0 30px 70px -20px rgba(0, 0, 0, .8), 0 0 0 1px rgba(255, 255, 255, .08)
+}
+
+html[data-tema="escuro"] .chp-msgs,
+html[data-tema="escuro"] .chp-rapidas {
+  background: #12110F;
+  border-color: rgba(255, 255, 255, .1)
+}
+
+html[data-tema="escuro"] .chp-msg.ele,
+html[data-tema="escuro"] .chp-rapidas button,
+html[data-tema="escuro"] .chp-botoes a,
+html[data-tema="escuro"] .chp-botoes button {
+  background: #24211D;
+  color: #F3EEE6;
+  border-color: rgba(255, 255, 255, .14)
+}
+
+html[data-tema="escuro"] .chp-botoes a,
+html[data-tema="escuro"] .chp-botoes button {
+  border-color: #8C98E8;
+  color: #C9D0FF
+}
+
+html[data-tema="escuro"] .chp-msg.eu {
+  background: #3A4BB0
+}
+
+html[data-tema="escuro"] .chp-form {
+  background: #1B1916;
+  border-color: rgba(255, 255, 255, .1)
+}
+
+html[data-tema="escuro"] .chp-form input {
+  background: #12110F;
+  color: #F3EEE6;
+  border-color: rgba(255, 255, 255, .16)
+}
+
+html[data-tema="escuro"] .chp-mic {
+  color: #C9D0FF
+}
+
+html[data-tema="escuro"] .chp-ia {
+  color: #A39B8F
+}
+
+html[data-tema="escuro"] .a11y-chapinha {
+  background: #2A2410;
+  color: #F3EEE6
+}
+
+html[data-tema="escuro"] .a11y-chapinha small {
+  color: #C8BFAF
+}

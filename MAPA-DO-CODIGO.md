@@ -80,10 +80,12 @@ A regra de "qual é o próximo passo" fica no banco (`mudar_status_pedido`), ent
 | Página "Tudo funcionando?" (`#status`), registro de erros e modo manutenção | `js/manutencao.js` | `erros_site`, `registrar_erro_site`, colunas `manutencao` em `configuracoes` (migração 012) |
 | Menu de Opções, políticas, tema e aba Ajustes | `js/opcoes.js`, `js/tema.js` | nenhum |
 | Acessibilidade e VLibras | `js/acessibilidade.js` | nenhum (salvo no aparelho) |
+| Compartilhar o carrinho | `js/compartilhar.js` | nenhum (o carrinho vai no próprio link) |
+| Chapinha (assistente com voz) | `js/chapinha.js`, `supabase/functions/chapinha/index.ts` | `chapinha_uso`, `chapinha_contar` (migração 013); lê o cardápio |
 | Documentação técnica (`#docs`, só admin) | `js/documentacao.js` | nenhum |
 | Restaurante 3D da apresentação | pasta `arquitetura/` | nenhum (dados de exemplo) |
 
 ## Onde está o código do banco
 
-Todas as funções que o site chama estão nos arquivos de `supabase/migracoes/` (de `001` a `012`), cada uma na versão em uso. Para achar uma função, procure o nome com **Ctrl+Shift+F**, por exemplo `function public.mudar_status_pedido`.
+Todas as funções que o site chama estão nos arquivos de `supabase/migracoes/` (de `001` a `013`), cada uma na versão em uso. Para achar uma função, procure o nome com **Ctrl+Shift+F**, por exemplo `function public.mudar_status_pedido`.
 Se preferir ver o banco inteiro num arquivo só, abra `supabase/schema_completo.sql`.
