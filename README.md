@@ -1,155 +1,257 @@
-Pão na Chapa · site de pedidos
+# Pão na Chapa · plataforma de pedidos e gestão de hamburgueria
 
-Site da hamburgueria Pão na Chapa: cardápio com fotos e vídeos, janela de detalhes com adicionais, carrinho, login/cadastro, checkout com entrega ou retirada, acompanhamento do pedido em tempo real e painel administrativo. Feito em HTML, CSS e JavaScript puros (sem instalação), com Supabase.
+Site completo da hamburgueria **Pão na Chapa**: o cliente vê o cardápio, monta o pedido, paga na entrega ou por PIX e acompanha tudo ao vivo. A equipe trabalha em painéis próprios: administração, cozinha e entregador.
 
-Projeto independente da Brands: banco, usuários, produtos e pedidos próprios.
+- **Site no ar:** https://hamburgueria-projeto.vercel.app
+- **Cardápio pelo QR code:** https://hamburgueria-projeto.vercel.app/m
+- **Restaurante 3D (apresentação da arquitetura):** https://hamburgueria-projeto.vercel.app/arquitetura
 
-Estrutura
-index.html                    estrutura do site (cabeçalho, rodapé, barra do celular, janela)
-css/style.css                 todo o visual (preto, creme, amarelo nos botões principais)
-js/config.js                  URL e chave pública do Supabase
-js/dados.js                   leitura do cardápio e regras de preço
-js/carrinho.js                carrinho (salvo no navegador, funciona sem login)
-js/app.js                     páginas, login, conta, checkout, acompanhamento do pedido
-js/admin.js                   painel administrativo (#admin)
-supabase/schema.sql           banco inicial (já rodado): tabelas, segurança (RLS), criar_pedido, Storage
-supabase/migracoes/           melhorias do banco, uma por etapa (rodar em ordem, uma vez cada)
-assets/video/banner.mp4       vídeo do banner
-assets/img/banner.jpg         capa do banner
-assets/img/logo.svg           logo do site (cabeçalho, rodapé e login)
-assets/img/icone.svg          ícone da aba do navegador
-assets/img/icone-*.png        ícone do "Adicionar à tela inicial"
-assets/img/apple-touch-icon.png  ícone na tela inicial do iPhone
-manifest.webmanifest          "Adicionar à tela inicial" no celular
-PROMPT-CHATGPT.md             passo a passo para configurar Supabase + login com Google
-Migrações do banco (melhorias por etapa)
+Feito em **HTML, CSS e JavaScript puros** (sem framework e sem instalação), com **Supabase** como back-end: banco PostgreSQL, login, arquivos, tempo real e uma função de servidor para as notificações. Publicado na **Vercel**, direto do GitHub.
 
-Cada arquivo de supabase/migracoes/ só adiciona tabelas, colunas e regras: não apaga contas, pedidos, endereços nem produtos. Use sempre o mesmo projeto Supabase do site.
+---
 
-Supabase > SQL Editor > New query.
-Cole o conteúdo inteiro do arquivo da migração e clique em Run.
-Confira que apareceu "Success". Pode rodar de novo sem estragar nada.
-Arquivo	O que faz
-001_perfis_usuarios.sql	Perfis cliente, entregador, cozinha e admin; suspensão de contas; histórico de auditoria; funções do painel Usuários
-002_fluxo_pedidos.sql	Novo fluxo de status do pedido, painel da cozinha, cancelamento pelo cliente, histórico com quem mudou cada status, proteção contra pedido duplicado
-002b_troca_entregadores_antigo.sql	Só para quem já tinha rodado um 003 de entregadores antigo. Limpa o sistema antigo e adapta os dados. Rode antes do 003
-003_entregadores.sql	Painel do entregador, código de entrega (com QR), perfil público do entregador (foto, sobre, veículo, cursos)
-004_cupons_fidelidade.sql	Cupons (desconto em %, entrega grátis, só no 1º pedido) e pontos de fidelidade, com o desconto calculado no banco
-005_avaliacoes.sql	Avaliações depois da entrega: nota e comentário do pedido, estrelas por produto e para o entregador, com aprovação no painel
-006_estoque_relatorios.sql	Estoque por produto (baixa no pedido, devolução no cancelamento, histórico) e relatórios de vendas
-007_extras.sql	Pedido agendado, gorjeta para o entregador, foto de perfil do cliente e indique e ganhe
-008_notificacoes_localizacao.sql	Notificações (sino no site e celular) e localização do entregador para o cliente
-Perfis e permissões
-Cliente: perfil de todo cadastro novo. Faz pedidos, salva endereços e favoritos.
-Entregador e Cozinha: o administrador muda no painel (Usuários > Alterar perfil).
-Administrador: só pela tabela admins_autorizados no SQL Editor (nunca pelo painel): insert into admins_autorizados (email) values ('email@exemplo.com'); A pessoa precisa entrar com o e-mail confirmado depois disso.
-Ninguém altera o próprio perfil; o banco confere tudo, não só a tela.
-Conta suspensa continua com todos os dados e pedidos, mas não consegue fazer novos pedidos.
-Toda alteração de perfil e suspensão fica no Histórico de alterações (quem fez, quando e o motivo).
-Fluxo do pedido
-Aguardando confirmação → (PIX: Aguardando pagamento → Pagamento aprovado) → Pedido confirmado
-→ Em preparação → Pedido pronto → (entrega: Aguardando entregador → Saiu para entrega) → Entregue
-O banco só aceita o próximo passo certo: ninguém pula etapa, e pedido entregue ou cancelado não muda mais.
-Administrador: aceita, confirma o PIX recebido, despacha, marca como entregue e cancela (com motivo).
-Cozinha (#cozinha): vê só os pedidos aceitos, com itens, adicionais, retiradas e observações. Não vê telefone, endereço nem valores. Inicia o preparo, marca pronto e entrega as retiradas no balcão.
-Cliente: acompanha cada etapa e pode cancelar enquanto o pedido ainda não foi aceito.
-"Pagamento aprovado" é marcado à mão pela loja depois de conferir o PIX (o site não simula pagamento).
-Entregadores
-Entregador (#entregador): vê os pedidos prontos só com bairro e forma de pagamento. Quem clicar primeiro em Pegar entrega fica com ela. Aí aparecem endereço, primeiro nome e telefone do cliente, só enquanto a entrega está em andamento.
-Código de entrega: o cliente vê 4 números e um QR code na página do pedido. O entregador digita o código (ou lê o QR no Chrome do Android) para marcar como entregue. Depois de 5 códigos errados, só a loja confirma pelo painel.
-Perfil público: o entregador edita foto, "sobre mim" e veículo em Meu perfil. Os cursos só o administrador cadastra, em Usuários → Ver detalhes. O cliente vê foto, primeiro nome, sobre, veículo, cursos e número de entregas. Telefone e e-mail do entregador nunca aparecem. A placa só aparece se o entregador permitir.
-Cupons e pontos
-Cupons (painel → Cupons e pontos): desconto em % (com desconto máximo opcional) ou entrega grátis. Cada cupom pode ter pedido mínimo, limite de usos (total e por cliente), período de validade e a opção "só no primeiro pedido". O cliente digita o código no checkout. Pedido cancelado libera o uso do cupom.
-Pontos de fidelidade: começam desligados. A loja define quantos pontos o cliente ganha por real gasto em produtos (sem a taxa de entrega), quantos pontos formam uma troca e quanto vale cada troca. Os pontos entram quando o pedido é entregue. Pedido cancelado devolve os pontos usados. O cliente vê o saldo e o extrato em Minha conta → Meus pontos.
-O desconto é sempre recalculado e conferido pelo banco ao criar o pedido; o site só mostra uma prévia.
-Avaliações
-Depois que o pedido é entregue, o cliente que fez o pedido avalia uma única vez, na página do pedido: nota geral (obrigatória) com comentário, estrelas para cada produto e estrelas para o entregador (opcionais).
-Os comentários só aparecem no site (seção "O que dizem nossos clientes" na página inicial) depois que a loja aprova em painel → Avaliações. No site aparece só o primeiro nome e a inicial do sobrenome.
-As estrelas dos produtos no cardápio contam só avaliações aprovadas. A nota do entregador aparece no cartão dele.
-A loja não responde avaliações pelo site.
-Estoque e relatórios
-Estoque (painel → Estoque): o controle é ligado produto a produto. A quantidade baixa quando o cliente faz o pedido e volta se o pedido for cancelado. Com estoque zerado o produto aparece como esgotado e o banco não deixa vender. "Entrada" soma o que chegou; "Contagem" corrige para o número contado. Todo movimento fica no histórico. O aviso de estoque baixo (opcional) também mostra "Últimas unidades" no site.
-Relatórios (painel → Relatórios): faturamento por dia/semana/mês, produtos mais vendidos, formas de pagamento e descontos, para hoje, 7 ou 30 dias, este mês, mês passado ou datas escolhidas. Vendas = pedidos entregues. Os dados podem ser baixados em planilha (CSV, abre no Excel).
-Extras (Etapa 8A)
+## O que o sistema faz
 
-Tudo começa desligado.
+| Quem usa | O que faz |
+|---|---|
+| **Cliente** | Cardápio com fotos e vídeos, adicionais e tamanhos, carrinho, cupom e pontos, entrega ou retirada, pedido agendado, gorjeta, acompanhamento ao vivo com mapa do entregador, código/QR de entrega, avaliações, favoritos, endereços, indique e ganhe. |
+| **Cozinha** (`#cozinha`) | Vê só os pedidos aceitos, com itens, adicionais e observações (sem telefone, endereço ou valores). Marca "em preparo" e "pronto". |
+| **Entregador** (`#entregador`) | Pega as entregas prontas, sai para entrega (envia a localização) e confirma com o código de 4 números ou o QR do cliente. |
+| **Admin** (`#admin`) | Pedidos, produtos, categorias, adicionais, campanhas, bairros e taxas, cupons e pontos, avaliações, estoque, relatórios, usuários, QR do cardápio, manutenção e configurações. |
 
-Pedir de novo: em Minha conta → Meus pedidos (e na página de um pedido terminado). Coloca no carrinho os mesmos itens, com os preços de hoje. Itens que saíram do cardápio ficam de fora e o site avisa.
-Pedido agendado (Configurações → Horários → "Aceitar pedidos agendados"): o cliente escolhe dia e horário, de 30 em 30 minutos, com 30 minutos de antecedência e até 7 dias, sempre dentro dos horários de funcionamento. Com a loja fechada, o site ainda deixa agendar. Cozinha e painel mostram "Agendado para ...".
-Gorjeta (Configurações → Pagamento → "Gorjeta para o entregador"): só em pedidos com entrega, valor livre até R$ 200. Entra no total do pedido, aparece para o entregador e fica fora do faturamento nos relatórios.
-Foto de perfil: o cliente troca a própria foto em Minha conta (fica na pasta clientes/<id> do Storage). Ela aparece no topo do site e na conta. O entregador não vê.
-Indique e ganhe (Cupons e pontos → Indique e ganhe): cada cliente tem um código e um link. Quem chega pelo link (ou digita o código antes do 1º pedido) ganha o desconto em % no primeiro pedido (não junta com cupom). Quem indicou ganha os pontos quando esse pedido é entregue. Se o 1º pedido for cancelado, o desconto vale no próximo.
-Notificações e localização (Etapa 8B)
-Sino no topo: o banco cria os avisos sozinho (pedido novo, mudança de etapa, recado da loja, entrega disponível, avaliação para aprovar, lembrete de pedido agendado 30 min antes). Cada conta só vê os seus. Na equipe (admin, cozinha, entregador) toca um som quando chega aviso com o site aberto.
-Celular com o site fechado: no sino, "Ativar notificações neste aparelho". Android: direto no Chrome. iPhone (iOS 16.4+): só com o site instalado (Safari → Compartilhar → Adicionar à Tela de Início). Peças: sw.js (recebe), supabase/functions/enviar-push/index.ts (envia), chave pública em js/config.js. Configuração única no Supabase:
-Gere as chaves em ferramentas/gerar-chaves-push.html (no seu navegador; nada é enviado).
-Chave pública em js/config.js → vapidPublica.
-Edge Functions → Deploy a new function → Via Editor → nome enviar-push → cole o index.ts → Deploy. Nos detalhes da função, desligue Verify JWT (a função confere o próprio segredo).
-Edge Functions → Secrets: VAPID_PUBLICA, VAPID_PRIVADA, VAPID_EMAIL, PUSH_SEGREDO.
-Database → Webhooks → novo: tabela notificacoes, evento Insert, tipo Supabase Edge Functions, função enviar-push, cabeçalho x-pnc-segredo = o mesmo PUSH_SEGREDO. A chave privada e o segredo nunca vão para o site nem para o GitHub.
-Localização do entregador: quando ele toca em "Saí para entrega", o celular pede permissão e passa a enviar a posição a cada 15 s enquanto o painel está aberto. Só o cliente daquele pedido (e o admin) vê, num mapa (OpenStreetMap). O entregador pode parar quando quiser, e a posição é apagada quando o pedido termina.
-Lembrete de agendado: usa a extensão pg_cron (a 008 tenta ligar sozinha). Se não ligar, ative em Database → Extensions → pg_cron e rode a 008 de novo.
-O que fica no painel (nada é inventado no código)
-Pedidos: endereço, telefone, itens, adicionais, troco; mudar status e mandar recado ao cliente. Pedido novo toca um aviso e a lista se atualiza sozinha.
-Produtos: preço, promoção (com data final), tamanhos, ingredientes, o que pode retirar, adicionais permitidos, fotos, disponível/esgotado, destaque, novidade.
-Categorias: foto de capa, vídeo MP4 (computador) e vídeo vertical (celular), fotos extras.
-Adicionais, Explorar (campanhas com foto/vídeo e produtos), Entrega e taxas (bairros).
-Usuários: busca, filtros por perfil e situação, alterar perfil, ver detalhes, suspender/reativar, histórico de alterações.
-Configurações: WhatsApp, horários, formas de pagamento, chave PIX, faixa de avisos, banner.
-Fotos e vídeos
-Envie pelo painel (botão Enviar): vão para o Storage do Supabase (bucket midia, até 50 MB).
-Vídeos: MP4 (H.264), sem áudio, 5 a 15 s em loop, idealmente até ~8 MB.
-Banner e páginas de categoria: horizontal 1920×1080.
-Versão para celular (opcional): vertical 1080×1350 ou 1080×1920.
-Sem vídeo, o site usa a foto de capa. Sem foto, mostra um cartão escuro.
-Campo foco (ex.: 50% 30%): qual parte da imagem fica sempre visível quando o celular corta.
+Para todos: sino de notificações (também no celular, com o site fechado), tema claro, escuro ou automático, painel de acessibilidade com VLibras, e página **"Tudo funcionando?"** (`#status`).
 
-# Pão na Chapa — Plataforma Digital de Pedidos e Gestão de Hamburgueria
+---
 
-O **Pão na Chapa** é uma plataforma web completa, desenvolvida para modernizar a experiência de compra dos clientes e otimizar a administração de uma hamburgueria. O projeto vai além de um cardápio digital: oferece um ecossistema integrado de pedidos, gerenciamento, comunicação e acompanhamento em tempo real.
+## Tecnologias
 
-Desenvolvido com **HTML5, CSS3 e JavaScript**, utilizando o **Supabase** como infraestrutura de back-end e banco de dados, o sistema apresenta uma arquitetura funcional, dinâmica e integrada, sem depender de frameworks front-end.
+| Camada | Tecnologia | Onde está |
+|---|---|---|
+| Telas (front-end) | HTML, CSS e JavaScript puros | `index.html`, `css/`, `js/` |
+| Banco de dados | PostgreSQL no Supabase, com **RLS** (regras de segurança por linha) | `supabase/` |
+| Login | Supabase Auth: e-mail e senha ou conta Google | `js/app.js` |
+| Fotos e vídeos | Supabase Storage (bucket `midia`) | `js/admin.js` |
+| Tempo real | Supabase Realtime: as telas se atualizam sozinhas | `js/app.js`, `js/admin.js`, `js/cozinha.js`, `js/notificacoes.js` |
+| Notificação no celular | Web Push + Edge Function (Deno) chamada por um Webhook do banco | `sw.js`, `supabase/functions/enviar-push/index.ts` |
+| Mapa | OpenStreetMap com Leaflet | `js/app.js` |
+| Hospedagem | Vercel, publicando direto do GitHub | — |
 
-### Principais funcionalidades
+---
 
-- **Cardápio digital interativo:** produtos com fotografias, vídeos, descrições, ingredientes, tamanhos e personalização de adicionais.
-- **Carrinho inteligente:** gerenciamento de produtos, quantidades, observações e valores.
-- **Sistema de autenticação:** cadastro, login, gerenciamento de contas e perfis de usuários.
-- **Checkout completo:** pedidos para entrega ou retirada, seleção de endereço e formas de pagamento.
-- **Acompanhamento em tempo real:** visualização das etapas de preparação e entrega dos pedidos.
-- **Painel administrativo:** gerenciamento de produtos, categorias, preços, promoções, usuários, pedidos e configurações.
-- **Painel da cozinha:** organização dos pedidos aceitos e controle das etapas de preparação.
-- **Painel do entregador:** gerenciamento de entregas, identificação do cliente e confirmação por código ou QR Code.
-- **Cupons e fidelidade:** descontos personalizados, entrega grátis, pontos e sistema de indicação.
-- **Controle de estoque:** atualização automática de quantidades, histórico de movimentações e disponibilidade dos produtos.
-- **Avaliações:** notas e comentários dos clientes sobre pedidos, produtos e entregadores.
-- **Notificações:** avisos automáticos sobre atualizações e movimentações dos pedidos.
-- **Geolocalização:** acompanhamento da localização do entregador durante a entrega.
-- **Relatórios administrativos:** análise de faturamento, vendas, produtos mais vendidos e formas de pagamento.
+## Pastas e arquivos
 
-### Tecnologias e arquitetura
+```
+Hamburgueria-projeto/
+├── index.html              estrutura do site: topo, rodapé, barra do celular, janela e ordem dos scripts
+├── manifest.webmanifest    permite "Adicionar à tela inicial" no celular (nome, ícones, cores)
+├── sw.js                   service worker: recebe as notificações do celular com o site fechado
+├── README.md               este guia
+├── MAPA-DO-CODIGO.md       onde cada passo do pedido aparece no código
+├── js/                     a lógica do site (detalhes abaixo)
+├── css/                    o visual do site (detalhes abaixo)
+├── assets/                 imagens (logo, ícones, banner) e vídeos
+├── m/                      endereço curto /m do QR code do cardápio
+├── supabase/               banco de dados: estrutura, migrações e a função de notificações
+├── ferramentas/            página que gera as chaves das notificações (uso único)
+└── arquitetura/            restaurante 3D que explica o sistema (apresentação)
+```
 
-- **HTML5:** estruturação semântica e organização dos elementos da interface.
-- **CSS3:** identidade visual, responsividade, animações e experiência de usuário.
-- **JavaScript:** lógica de programação, interatividade, manipulação do DOM e integração entre os módulos.
-- **Supabase:** infraestrutura de back-end, autenticação, banco de dados PostgreSQL, armazenamento de arquivos e funções de servidor.
-- **PostgreSQL e SQL:** modelagem de dados, relacionamentos, consultas, funções, regras de segurança e controle de permissões.
-- **Row Level Security (RLS):** proteção dos dados e restrição de acesso conforme os perfis dos usuários.
-- **APIs e integrações:** comunicação entre o front-end, o Supabase, serviços de notificação e recursos de geolocalização.
+### `js/` (lógica)
 
-### Segurança e confiabilidade
+| Arquivo | O que faz |
+|---|---|
+| `config.js` | Endereço do Supabase e a **chave pública** (pode ficar no navegador; quem protege os dados é o RLS) |
+| `padrao.js` | Desenha o fundo de ícones de hamburgueria (carrega antes da página) |
+| `tema.js` | Tema claro, escuro ou automático (carrega antes da página, para não piscar) |
+| `dados.js` | Liga no Supabase e carrega o cardápio, as configurações e as regras de preço e horário |
+| `manutencao.js` | Registra os erros do site, mostra a faixa de manutenção, a página `#status` e a seção Manutenção do painel |
+| `carrinho.js` | Carrinho salvo no navegador (funciona sem login) |
+| `app.js` | O coração do site: páginas, roteador (`#inicio`, `#cardapio`...), login, conta, checkout e acompanhamento do pedido |
+| `admin.js` | Painel administrativo (`#admin`) |
+| `cozinha.js` | Painel da cozinha (`#cozinha`) |
+| `entregador.js` | Painel do entregador (`#entregador`) e o perfil público dele |
+| `qr.js` | Gera QR codes sem biblioteca externa (código de entrega e QR do cardápio) |
+| `notificacoes.js` | Sino de avisos e a ativação das notificações no celular |
+| `animacoes.js` | Animações (entrada dos itens, bolinha voando até a sacola). Respeita "reduzir movimento" |
+| `vitrine-cliente.js` | Mostra o cardápio no fim das telas do cliente |
+| `opcoes.js` | Menu de Opções (no celular é o ☰), páginas de políticas, tema, trocar de conta e a aba Ajustes |
+| `como-funciona.js` | Página "Como cuidamos do seu pedido" (`#como-funciona`), com o vídeo |
+| `menu.js` | Cardápio virtual do QR (`#menu`) e a seção "QR do cardápio" do painel |
+| `acessibilidade.js` | Painel de acessibilidade: texto maior, contraste, parar animações, régua, leitura em voz alta, VLibras |
+| `documentacao.js` | Documentação técnica dentro do site (`#docs`, só admin) |
 
-O sistema possui regras de segurança implementadas diretamente no banco de dados, garantindo que as permissões não dependam exclusivamente da interface. O cálculo dos pedidos é validado no servidor, os usuários possuem níveis de acesso específicos e cada cliente só pode consultar seus próprios dados e pedidos.
+### `css/` (visual)
 
-Também conta com histórico de auditoria para alterações administrativas, controle de permissões e proteção das informações sensíveis.
+| Arquivo | O que faz |
+|---|---|
+| `style.css` | Todo o visual base: cores, fontes, páginas, painéis e versão para celular |
+| `fundo.css` | Fundo de ícones e o botão "voltar ao topo" |
+| `opcoes.css` | Menu de Opções e páginas de políticas |
+| `tema.css` | Cores do tema escuro e o seletor de tema |
+| `como-funciona.css` | Página "Como cuidamos do seu pedido" |
+| `menu.css` | Cardápio virtual e cartaz do QR (inclusive para impressão) |
+| `manutencao.css` | Página de status, faixa de manutenção e seção do painel |
+| `acessibilidade.css` | Painel de acessibilidade e os modos (contraste, texto maior...) |
+| `celular.css` | Ajustes finais do celular: menu único, botões flutuantes, "Finalizar" fixo e aba Ajustes |
 
-### Organização e desenvolvimento
+### `assets/`
 
-O projeto possui uma estrutura modular, com arquivos separados para configuração, carregamento de dados, gerenciamento do carrinho, aplicação principal e administração. O banco de dados é organizado por meio de um esquema inicial e migrações incrementais, permitindo evoluções sem comprometer os dados existentes.
+| Arquivo | O que é |
+|---|---|
+| `img/logo.svg` | Logo do site |
+| `img/icone.svg`, `img/icone-192.png`, `img/icone-512.png`, `img/apple-touch-icon.png` | Ícones da aba e da tela inicial do celular |
+| `img/banner.jpg` | Capa do banner da página inicial |
+| `img/como-funciona.jpg` | Capa do vídeo demonstrativo |
+| `video/banner.mp4` | Vídeo do banner |
+| `video/como-funciona.mp4` | Vídeo 3D "A vida de um pedido" (versão leve para o site) |
 
-**Objetivo final:** entregar uma solução digital completa, profissional e escalável, proporcionando praticidade aos clientes, eficiência operacional à equipe e controle administrativo à hamburgueria.
-Segurança (resumo)
-O preço do pedido é recalculado no banco (função criar_pedido): o navegador não consegue alterar valores.
-Cliente só vê os próprios pedidos e endereços; só administrador edita cardápio e muda status.
-Perfis, suspensões e auditoria só mudam pelas funções admin_* do banco, que conferem se quem pede é administrador.
-No js/config.js vai só a chave publishable/anon. Nunca a service_role/secret.
+### `supabase/`
+
+| Arquivo | O que é |
+|---|---|
+| `schema.sql` | Banco inicial (cardápio, pedidos, login, RLS e Storage) |
+| `schema_completo.sql` | O banco inteiro num arquivo só (para montar do zero) |
+| `migracoes/001` a `012` | As melhorias do banco, uma por etapa. Veja `migracoes/LEIA-ME.md` |
+| `functions/enviar-push/index.ts` | Edge Function que envia as notificações para os celulares |
+
+### Outras pastas
+
+| Pasta | O que é |
+|---|---|
+| `m/` | Só um `index.html` que redireciona para `#menu`. Existe para o QR do cardápio ter um endereço curto (`/m`), porque o gerador de QR do site aceita até 42 caracteres |
+| `ferramentas/` | `gerar-chaves-push.html`: gera as chaves das notificações no próprio navegador (uso único, nada é enviado) |
+| `arquitetura/` | Restaurante 3D (Three.js) que mostra os setores do sistema, o caminho do pedido e as regras de segurança. Tem o próprio `README.md` |
+
+---
+
+## Páginas do site
+
+O site é uma página só (`index.html`). Trocar de página só troca o conteúdo do `<main>`, conforme o `#` do endereço.
+
+| Endereço | Página |
+|---|---|
+| `#inicio` | Página inicial |
+| `#cardapio`, `#categoria/...`, `#novidades`, `#explorar/...` | Cardápio, categorias, novidades e campanhas |
+| `#menu` (ou `/m`) | Cardápio virtual do QR code |
+| `#carrinho`, `#checkout` | Carrinho e finalização |
+| `#pedido/ID` | Acompanhamento do pedido |
+| `#entrar`, `#criar-conta`, `#recuperar-senha`, `#nova-senha` | Login e conta |
+| `#conta/...` | Minha conta: pedidos, pontos, dados, endereços, favoritos e ajustes |
+| `#como-funciona` | Como cuidamos do seu pedido (com o vídeo) |
+| `#status` | Tudo funcionando? |
+| `#politicas/...` | Privacidade, termos, entrega, cancelamento e acessibilidade |
+| `#admin/...`, `#cozinha`, `#entregador`, `#docs` | Áreas da equipe |
+
+---
+
+## Fluxo do pedido
+
+```
+aguardando_confirmacao
+  → (PIX) aguardando_pagamento → pagamento_aprovado   |   (dinheiro/cartão) confirmado
+  → em_preparo → pronto
+  → (entrega) aguardando_entregador → saiu_entrega
+  → entregue          (ou cancelado, nas etapas permitidas)
+```
+
+- O banco só aceita o próximo passo certo (`mudar_status_pedido`): ninguém pula etapa, e pedido entregue ou cancelado não muda mais.
+- **Admin:** aceita, confirma o PIX recebido, despacha, marca como entregue e cancela (com motivo).
+- **Cozinha:** inicia o preparo, marca pronto e entrega as retiradas no balcão.
+- **Entregador:** o primeiro que clica em "Pegar entrega" fica com ela. Endereço, primeiro nome e telefone do cliente só aparecem enquanto a entrega está com ele. Confirma com o código de 4 números ou o QR. Depois de 5 códigos errados, só a loja confirma.
+- **Cliente:** acompanha cada etapa ao vivo e pode cancelar enquanto o pedido não foi aceito.
+
+O passo a passo com arquivo e função de cada etapa está no **`MAPA-DO-CODIGO.md`**.
+
+---
+
+## Perfis e permissões
+
+- **Cliente:** perfil de todo cadastro novo.
+- **Entregador e Cozinha:** o admin muda no painel (Usuários → Alterar perfil).
+- **Admin:** só pela tabela `admins_autorizados`, no SQL Editor do Supabase, nunca pelo painel: `insert into admins_autorizados (email) values ('email@exemplo.com');`
+- Ninguém muda o próprio perfil. Conta suspensa mantém os dados, mas não faz pedidos. Toda alteração de perfil fica no histórico (quem, quando e por quê).
+
+---
+
+## Segurança
+
+1. **O preço não vem do navegador.** O carrinho manda só os IDs e as quantidades. O banco busca os preços e calcula o total, os cupons e os pontos (`criar_pedido`).
+2. **RLS (Row Level Security).** Em cada consulta, o banco confere quem está logado (`auth.uid()`). O cliente só vê os próprios pedidos e endereços. A cozinha não vê dados pessoais. Só o admin edita o cardápio.
+3. **Funções protegidas.** As ações sensíveis passam por funções do banco que conferem o perfil de quem chama (`admin_*`, `entregador_*`, `mudar_status_pedido`).
+4. **Chaves.** Em `js/config.js` vai só a chave **pública** (publishable/anon). A chave secreta, a chave privada das notificações e o segredo do Webhook ficam só no Supabase, nunca no site nem no GitHub.
+5. **Texto seguro.** Todo texto que vem do banco passa por `PNC.esc()` antes de ir para a tela, contra injeção de código (XSS).
+
+---
+
+## Banco de dados e migrações
+
+Cada arquivo de `supabase/migracoes/` só **acrescenta** tabelas, colunas, regras e funções: não apaga contas, pedidos, endereços nem produtos. Para rodar: Supabase → **SQL Editor** → **New query** → cole o arquivo inteiro → **Run**. Todos podem rodar de novo sem estragar nada.
+
+| Arquivo | O que faz |
+|---|---|
+| `001` | Perfis, suspensão de contas e histórico de alterações |
+| `002` | Os 10 status do pedido, cozinha, histórico com autor e proteção contra pedido duplicado |
+| `002b` | Só para bancos com uma 003 antiga: limpa o sistema antigo de entregadores |
+| `003` | Entregadores: painel, código de entrega com QR, perfil público e cursos |
+| `004` | Cupons e pontos de fidelidade |
+| `005` | Avaliações, com aprovação no painel |
+| `006` | Estoque e relatórios |
+| `007` | Pedido agendado, gorjeta, foto do cliente e indique e ganhe |
+| `008` | Notificações (sino e celular), lembrete de agendado e localização do entregador |
+| `009` / `009b` | Fundo de ícones; ajustes de "mais pedidos" e adicionais |
+| `010` | Correção: perfil não volta a "cliente" ao confirmar o e-mail |
+| `011` | Segurança: caminho de busca fixo em 4 funções |
+| `012` | Manutenção: registro de erros do site, aviso ao admin e modo manutenção |
+
+Detalhes e ordem completa: **`supabase/migracoes/LEIA-ME.md`**.
+
+---
+
+## Recursos em detalhe
+
+**Cupons e pontos** (painel → Cupons e pontos). Cupom de desconto em % (com teto opcional) ou entrega grátis, com pedido mínimo, limite de usos, validade e "só no 1º pedido". Os pontos começam desligados: a loja define quantos pontos vale cada real e quanto vale a troca. Os pontos entram quando o pedido é entregue. O banco sempre recalcula o desconto; o site só mostra uma prévia.
+
+**Avaliações.** Depois da entrega, o cliente avalia uma vez: nota geral, estrelas por produto e para o entregador. O comentário só aparece no site depois que a loja aprova, e só com o primeiro nome e a inicial do sobrenome.
+
+**Estoque e relatórios.** O controle de estoque é ligado produto a produto: baixa no pedido, volta no cancelamento, e com zero o produto aparece esgotado. Os relatórios mostram faturamento, mais vendidos e formas de pagamento, e podem ser baixados em planilha (CSV).
+
+**Extras.** Pedir de novo, pedido agendado, gorjeta, foto de perfil e indique e ganhe. Tudo começa desligado no painel.
+
+**Notificações.** O banco cria os avisos sozinho (pedido novo, mudança de etapa, recado, entrega disponível, erro no site...). No celular, com o site fechado: ative em "Ativar notificações neste aparelho". No iPhone (iOS 16.4+), só com o site instalado na tela de início. Configuração única no Supabase:
+1. Gere as chaves em `ferramentas/gerar-chaves-push.html`.
+2. Ponha a chave pública em `js/config.js` → `vapidPublica`.
+3. Publique a Edge Function `enviar-push` com o `index.ts`, com **Verify JWT desligado** (a função confere o próprio segredo).
+4. Em Edge Functions → Secrets, cadastre `VAPID_PUBLICA`, `VAPID_PRIVADA`, `VAPID_EMAIL` e `PUSH_SEGREDO`.
+5. Em Database → Webhooks, crie um webhook na tabela `notificacoes` (evento Insert) para a função `enviar-push`, com o cabeçalho `x-pnc-segredo` igual ao `PUSH_SEGREDO`.
+
+**Localização do entregador.** Depois de "Saí para entrega", o celular dele envia a posição a cada 15 s enquanto o painel está aberto. Só o cliente daquele pedido (e o admin) vê, no mapa. A posição é apagada quando o pedido termina.
+
+**Cardápio virtual com QR** (painel → QR do cardápio). Gera o cartaz com o QR para imprimir (1 ou 4 por folha) ou baixar em PNG. O QR abre `/m`, que leva ao cardápio do celular (`#menu`), com busca e abas por categoria.
+
+**Manutenção** (painel → Manutenção):
+- erros que acontecem no navegador dos clientes ficam guardados, com os iguais agrupados;
+- o admin recebe um aviso, no máximo 1 a cada 30 minutos;
+- o botão **Modo manutenção** mostra uma faixa para os clientes e pausa os pedidos;
+- a página pública `#status` testa banco, login, tempo real, fotos, pedidos e notificações.
+
+**Tema e acessibilidade.** Tema claro, escuro ou automático (segue o celular), escolhido em Opções → Ajustes ou em Minha conta → Ajustes. O botão azul de acessibilidade tem texto maior, alto contraste, parar animações, régua de leitura, leitura em voz alta e VLibras. Tudo fica salvo no aparelho.
+
+---
+
+## Fotos e vídeos
+
+- Envie pelo painel (botão **Enviar**): vão para o Storage do Supabase (bucket `midia`, até 50 MB).
+- Vídeos em MP4 (H.264), sem áudio, de 5 a 15 s em loop, de preferência até 8 MB. Banner e categorias em 1920×1080; versão do celular opcional em 1080×1350 ou 1080×1920.
+- Sem vídeo, o site usa a foto de capa. O campo **foco** (ex.: `50% 30%`) define qual parte da imagem fica visível quando o celular corta.
+
+---
+
+## Como publicar uma alteração
+
+```powershell
+git add <arquivos>
+git commit -m "o que mudou"
+git push
+```
+
+O `git push` envia para os dois repositórios do projeto (o da equipe e o ligado à Vercel). A Vercel publica sozinha em cerca de 1 minuto.

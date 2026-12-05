@@ -71,19 +71,19 @@ A regra de "qual é o próximo passo" fica no banco (`mudar_status_pedido`), ent
 2. **RLS (Row Level Security)**: o banco confere em cada consulta quem está logado (`auth.uid()`). O cliente só enxerga os próprios pedidos, mesmo que tente pelo console.
 3. **A chave em `js/config.js` é pública de propósito**: ela não dá poder nenhum sozinha. A chave secreta fica só no Supabase.
 
-## ⚠️ Pendência importante no repositório
+## Recursos extras (fora do caminho do pedido)
 
-O site chama **45 funções do banco**, mas só **6** estão nos arquivos SQL do GitHub (`criar_pedido`, `mais_pedidos` e as 4 `admin_*` de usuários).
-As migrações `002` a `008` (status novos, cozinha, entregador, cupons, avaliações, estoque, notificações) foram rodadas no Supabase mas **não estão na pasta `supabase/migracoes/`**.
-O `criar_pedido` do `schema.sql` também é a versão antiga (sem cupom, pontos, gorjeta e agendamento).
+| Recurso | Arquivo | Banco |
+|---|---|---|
+| Cardápio virtual do QR (`#menu`, `/m`) e QR do cardápio no painel | `js/menu.js`, `m/index.html`, `js/qr.js` | só leitura do cardápio |
+| Página "Como cuidamos do seu pedido" com o vídeo | `js/como-funciona.js` | nenhum |
+| Página "Tudo funcionando?" (`#status`), registro de erros e modo manutenção | `js/manutencao.js` | `erros_site`, `registrar_erro_site`, colunas `manutencao` em `configuracoes` (migração 012) |
+| Menu de Opções, políticas, tema e aba Ajustes | `js/opcoes.js`, `js/tema.js` | nenhum |
+| Acessibilidade e VLibras | `js/acessibilidade.js` | nenhum (salvo no aparelho) |
+| Documentação técnica (`#docs`, só admin) | `js/documentacao.js` | nenhum |
+| Restaurante 3D da apresentação | pasta `arquitetura/` | nenhum (dados de exemplo) |
 
-Para resolver, exporte as funções que estão no ar. No Supabase, abra **SQL Editor → New query**, cole a consulta abaixo e clique em **Run**:
+## Onde está o código do banco
 
-```sql
-select string_agg(pg_get_functiondef(p.oid), E';\n\n' order by p.proname) as funcoes
-from pg_proc p
-join pg_namespace n on n.oid = p.pronamespace
-where n.nspname = 'public';
-```
-
-Copie o resultado, salve como `supabase/funcoes_em_uso.sql` e suba no GitHub. Assim, se o professor pedir para ver `mudar_status_pedido` ou o cálculo do cupom, vocês conseguem mostrar.
+Todas as funções que o site chama estão nos arquivos de `supabase/migracoes/` (de `001` a `012`), cada uma na versão em uso. Para achar uma função, procure o nome com **Ctrl+Shift+F**, por exemplo `function public.mudar_status_pedido`.
+Se preferir ver o banco inteiro num arquivo só, abra `supabase/schema_completo.sql`.
