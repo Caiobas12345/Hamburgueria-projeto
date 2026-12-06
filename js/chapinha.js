@@ -589,6 +589,27 @@
   }
   PNC.chapinha = { abrir, fechar, perguntar: t => { if (painel.hidden) abrir(); enviar(t); } };
 
+  /* ---------- atalho no topo do site: o rostinho do Chapinha ao lado do logo ---------- */
+  (function botaoTopo() {
+    const logo = document.querySelector('.topo-in .logo');
+    if (!logo) return;
+    const marca = document.createElement('div');
+    marca.className = 'marca';
+    logo.replaceWith(marca);
+    marca.appendChild(logo);
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chp-topo-btn';
+    b.setAttribute('aria-label', 'Fale com o Chapinha');
+    b.setAttribute('aria-controls', 'chapinha');
+    b.title = 'Fale com o Chapinha';
+    b.innerHTML = `<img src="${IMG}fechada.webp" alt="" width="48" height="48"><i aria-hidden="true"></i>`;
+    marca.appendChild(b);
+    b.addEventListener('click', () => {
+      if (painel.hidden) abrir(); else fechar();
+    });
+  })();
+
   painel.querySelector('form').addEventListener('submit', e => { e.preventDefault(); const t = campo.value; campo.value = ''; enviar(t); });
   painel.addEventListener('click', e => {
     const t = e.target.closest('button,a');
