@@ -236,7 +236,8 @@
       if (error || !data) return reserva;
       if (data.limite) return { audio: 'ocupado' };
       if (!data.resposta) return reserva;
-      return { texto: String(data.resposta).slice(0, 700), ia: true };
+      const audio = typeof data.audio === 'string' && data.audio.startsWith('data:audio/mpeg;base64,') ? data.audio : '';
+      return { texto: String(data.resposta).slice(0, 700), ia: true, audioUrl: audio };
     } catch (e) { return reserva; }
   }
 
@@ -269,9 +270,9 @@
     if (fala) fala.cancel();
     boca(false);
   }
-  function tocarMp3(nome, id) {
+  function tocarMp3(nome, id, url) {
     return new Promise(ok => {
-      const a = new Audio(AUDIO + nome + '.mp3');
+      const a = new Audio(url || AUDIO + nome + '.mp3');
       audioAtual = a;
       let foi = false;
       const fim = tocou => { if (foi) return; foi = true; if (audioAtual === a) audioAtual = null; ok(tocou); };
@@ -301,6 +302,12 @@
       if (!tocou) await falarTexto(FRASES[r.audio], id);
     }
     if (id !== filaFala) return;
+    // resposta da IA com a voz do Nikolas (gerada no servidor); se não tocar, voz do navegador
+    if (!r.audio && r.audioUrl) {
+      const tocou = await tocarMp3('', id, r.audioUrl);
+      if (id !== filaFala) return;
+      if (tocou) { boca(false); return; }
+    }
     const resto = r.audio ? r.extra : (r.texto || '');
     if (resto) await falarTexto(resto, id);
     if (id === filaFala) { boca(false); if (r.danca) dancar(); }

@@ -5,6 +5,10 @@
 //
 // Secret necessário (Edge Functions > Secrets):
 //   ANTHROPIC_API_KEY   chave da Claude API (SEGREDO: só aqui, nunca no site)
+// Opcionais (voz do Nikolas nas respostas da IA, via ElevenLabs):
+//   ELEVENLABS_API_KEY  chave da API do ElevenLabs (SEGREDO). Ponha um limite de créditos nela lá no ElevenLabs.
+//   ELEVENLABS_VOZ      Voice ID do Nikolas (o mesmo das falas gravadas)
+//   Sem esses dois, ou se o crédito acabar, o site usa a voz do navegador.
 // SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY já existem automaticamente.
 //
 // Proteções:
@@ -18,6 +22,8 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const CHAVE_IA = Deno.env.get("ANTHROPIC_API_KEY") ?? "";
+const CHAVE_VOZ = Deno.env.get("ELEVENLABS_API_KEY") ?? "";
+const VOZ_ID = (Deno.env.get("ELEVENLABS_VOZ") ?? "").trim();
 
 const MODELO = "claude-haiku-5-5";
 const MAX_TOKENS = 300;
@@ -33,6 +39,32 @@ const resposta = (status: number, corpo: unknown) =>
   new Response(JSON.stringify(corpo), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 
 type Msg = { quem: string; texto: string };
+
+// gera o áudio da resposta com a voz do Nikolas (mesmo modelo e ajustes das falas gravadas).
+// Qualquer falha devolve "" e o site fala com a voz do navegador.
+async function vozNikolas(texto: string): Promise<string> {
+  if (!CHAVE_VOZ || !/^[A-Za-z0-9]{10,40}$/.test(VOZ_ID)) return "";
+  try {
+    const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${VOZ_ID}?output_format=mp3_44100_64`, {
+      method: "POST",
+      headers: { "xi-api-key": CHAVE_VOZ, "content-type": "application/json", accept: "audio/mpeg" },
+      body: JSON.stringify({ text: texto.slice(0, 500), model_id: "eleven_v4", voice_settings: { stability: 0.5, similarity_boost: 0.75 } }),
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!r.ok) {
+      console.error("chapinha: voz respondeu", r.status, (await r.text()).slice(0, 200));
+      return "";
+    }
+    const bytes = new Uint8Array(await r.arrayBuffer());
+    if (bytes.length > 600_000) return "";
+    let bin = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return "data:audio/mpeg;base64," + btoa(bin);
+  } catch (e) {
+    console.error("chapinha: falha na voz", String(e).slice(0, 200));
+    return "";
+  }
+}
 
 const brl = (v: unknown) => "R$ " + Number(v ?? 0).toFixed(2).replace(".", ",");
 const DIAS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
@@ -170,7 +202,9 @@ Deno.serve(async (req) => {
       ? j.content.filter((c: { type: string }) => c.type === "text").map((c: { text: string }) => c.text).join(" ").trim()
       : "";
     if (!texto) return resposta(200, { erro: "sem_resposta" });
-    return resposta(200, { resposta: texto.slice(0, 700) });
+    const final = texto.slice(0, 700);
+    const audio = await vozNikolas(final);
+    return resposta(200, audio ? { resposta: final, audio } : { resposta: final });
   } catch (e) {
     console.error("chapinha: falha ao chamar a IA", String(e).slice(0, 200));
     return resposta(200, { erro: "ia_indisponivel" });
