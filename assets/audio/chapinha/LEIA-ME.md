@@ -28,6 +28,8 @@ Enquanto um arquivo não existir, o Chapinha fala essa frase com a voz do navega
 | `piada3.mp3` | O que o pão falou pro hambúrguer? Fica tranquilo, que eu te dou cobertura! |
 | `danca.mp3` | Solta o som! Hora de dançar na chapa! |
 
-`festa-musica.mp3` é a música da festa (128 BPM, no ritmo do vídeo `assets/video/chapinha-festa.mp4`) e `danca-musica.mp3` a da dança antiga: as duas são originais, feitas por código (sem direitos autorais de terceiros).
+`festa-musica.mp3` é a música da festa: trecho de 1:03 a 1:19 da "Ready" (música para gincana, baixada do YouTube), escolhida pelo Rafael. Se precisar trocar por uma sem direitos de terceiros, renomeie `festa-musica-original.mp3` (original, feita por código, 128 BPM no ritmo do vídeo) para `festa-musica.mp3`.
 
-Músicas de outros artistas **não** entram nesta pasta: para usar uma na apresentação, escolha em Chapinha → ⚙ → Música da festa → Escolher do meu aparelho.
+`danca-musica.mp3` é a música da dança antiga: original, feita por código.
+
+Nas configurações do Chapinha (⚙ → Música da festa) também dá para escolher outra música só no próprio aparelho.
