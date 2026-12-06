@@ -43,7 +43,11 @@
     obrigado: 'Tamo junto! Qualquer coisa, é só chamar o Chapinha.',
     tchau: 'Valeu, até a próxima! Bom apetite!',
     nao_sei: 'Essa eu não sei de cabeça. Tenta perguntar de outro jeito, ou fala com a gente.',
-    ocupado: 'Tô na chapa agora, cheio de pedido! Tenta de novo mais tarde.'
+    ocupado: 'Tô na chapa agora, cheio de pedido! Tenta de novo mais tarde.',
+    piada1: 'Sabe qual é o hambúrguer mais educado? O X-Licença!',
+    piada2: 'Por que o chapeiro é o melhor da festa? Porque ele sabe virar a noite... e o hambúrguer também!',
+    piada3: 'O que o pão falou pro hambúrguer? Fica tranquilo, que eu te dou cobertura!',
+    danca: 'Solta o som! Hora de dançar na chapa!'
   };
   PNC.CHAPINHA_FRASES = FRASES;
 
@@ -69,7 +73,10 @@
      Cada assunto tem palavras-chave (regex em texto sem acento) e uma
      função que monta a resposta: { audio, texto, extra, botoes }
      - audio: nome da fala fixa (toca o MP3);   extra: texto falado pela voz do navegador depois */
+  let proxPiada = Math.floor(Math.random() * 3);
   const ASSUNTOS = [
+    { id: 'danca', re: /\b(danc|danca|dancar|rebol|bota (um )?som|solta o som|toca (uma )?musica|musica)/, r: () => ({ audio: 'danca', danca: true }) },
+    { id: 'piada', re: /\b(piada|piadas|engracad|me faz rir|me faca rir|conta (uma|algo)|anedota|charada)/, r: () => ({ audio: 'piada' + (proxPiada++ % 3 + 1) }) },
     { id: 'tchau', re: /\b(tchau|ate mais|ate logo|falou|flw)\b/, r: () => ({ audio: 'tchau' }) },
     { id: 'obrigado', re: /\b(obrigad|valeu|vlw|brigad|show|top demais)/, r: () => ({ audio: 'obrigado' }) },
     { id: 'quem', re: /\b(quem e voce|quem e vc|seu nome|voce e quem|chapinha)\b/, r: () => ({ audio: 'quem_sou' }) },
@@ -257,6 +264,7 @@
 
   function pararVoz() {
     filaFala++;
+    pararDanca();
     if (audioAtual) { audioAtual.pause(); audioAtual = null; }
     if (fala) fala.cancel();
     boca(false);
@@ -277,13 +285,15 @@
       if (!fala || !texto || id !== filaFala) return ok();
       const u = PNC.vozChapinha(new SpeechSynthesisUtterance(texto));
       u.onstart = () => boca(true);
-      u.onend = u.onerror = () => ok();
+      // alguns navegadores esquecem de avisar o fim da fala: depois do tempo estimado, segue mesmo assim
+      const limite = setTimeout(ok, 2500 + texto.length * 95);
+      u.onend = u.onerror = () => { clearTimeout(limite); ok(); };
       fala.speak(u);
     });
   }
   async function falar(r) {
     pararVoz();
-    if (mudo) return;
+    if (mudo) { if (r.danca) dancar(); return; }
     const id = filaFala;
     if (r.audio) {
       const tocou = await tocarMp3(r.audio, id);
@@ -293,31 +303,89 @@
     if (id !== filaFala) return;
     const resto = r.audio ? r.extra : (r.texto || '');
     if (resto) await falarTexto(resto, id);
-    if (id === filaFala) boca(false);
+    if (id === filaFala) { boca(false); if (r.danca) dancar(); }
   }
 
   /* boca mexendo enquanto fala (troca a imagem de boca fechada/aberta) */
   let timerBoca = null, timerPiscar = null;
+  /* rosto (topo) e corpo (modo visual) trocam juntos: fechada, aberta ou piscando */
+  function rostos(estado) {
+    if (!painel) return;
+    const r = painel.querySelector('.chp-rosto img'), c = painel.querySelector('.chp-corpo');
+    if (r) r.src = IMG + estado + '.webp';
+    if (c) c.src = IMG + 'corpo-' + estado + '.webp';
+  }
   function boca(on) {
-    const img = painel && painel.querySelector('.chp-rosto img');
-    if (!img) return;
+    if (!painel) return;
     clearInterval(timerBoca);
     painel.classList.toggle('falando', on);
-    if (!on || reduzMov.matches) { img.src = IMG + 'fechada.webp'; return; }
+    if (!on || reduzMov.matches) { rostos('fechada'); return; }
     let aberta = false;
-    timerBoca = setInterval(() => { aberta = !aberta && Math.random() > .2; img.src = IMG + (aberta ? 'aberta' : 'fechada') + '.webp'; }, 120);
+    timerBoca = setInterval(() => { aberta = !aberta && Math.random() > .2; rostos(aberta ? 'aberta' : 'fechada'); }, 120);
   }
   function piscar() {
     clearTimeout(timerPiscar);
     if (reduzMov.matches) return;
     timerPiscar = setTimeout(() => {
-      const img = painel && !painel.hidden && !painel.classList.contains('falando') && painel.querySelector('.chp-rosto img');
-      if (img) { img.src = IMG + 'piscando.webp'; setTimeout(() => { if (!painel.classList.contains('falando')) img.src = IMG + 'fechada.webp'; }, 140); }
+      if (painel && !painel.hidden && !painel.classList.contains('falando')) {
+        rostos('piscando');
+        setTimeout(() => { if (!painel.classList.contains('falando')) rostos('fechada'); }, 140);
+      }
       piscar();
     }, 2600 + Math.random() * 2600);
   }
   /* pré-carrega as imagens para a troca não piscar */
-  ['aberta', 'piscando'].forEach(n => { const i = new Image(); i.src = IMG + n + '.webp'; });
+  ['aberta', 'piscando', 'corpo-fechada', 'corpo-aberta', 'corpo-piscando'].forEach(n => { const i = new Image(); i.src = IMG + n + '.webp'; });
+
+  /* ---------- animações em "folha" (aceno: 12 quadros; dança: 24 quadros, 24 por segundo) ---------- */
+  const FOLHAS = { aceno: { n: 12, fps: 16 }, danca: { n: 24, fps: 24 } };
+  const folhaImg = {};
+  function carregarFolha(nome) {
+    if (!folhaImg[nome]) { folhaImg[nome] = new Image(); folhaImg[nome].src = IMG + nome + '.webp'; }
+    return folhaImg[nome];
+  }
+  let timerFolha = null;
+  function tocarFolha(nome, duracao) {
+    pararFolha();
+    const tela = painel.querySelector('.chp-tela');
+    const img = carregarFolha(nome), f = FOLHAS[nome];
+    const ctx = tela.getContext('2d');
+    let k = 0;
+    const desenha = () => {
+      if (!img.complete || !img.naturalWidth) return;
+      const w = img.naturalWidth / f.n, h = img.naturalHeight;
+      ctx.clearRect(0, 0, tela.width, tela.height);
+      ctx.drawImage(img, k * w, 0, w, h, 0, 0, tela.width, tela.height);
+    };
+    painel.classList.add('folha');
+    desenha();
+    if (reduzMov.matches) { k = nome === 'danca' ? 3 : 2; img.onload = desenha; desenha(); }
+    else timerFolha = setInterval(() => { k = (k + 1) % f.n; desenha(); }, 1000 / f.fps);
+    if (duracao) setTimeout(() => { if (timerFolha || reduzMov.matches) pararFolha(); }, duracao);
+  }
+  function pararFolha() {
+    clearInterval(timerFolha); timerFolha = null;
+    if (painel) painel.classList.remove('folha');
+  }
+
+  /* ---------- dança: óculos escuros + música + 16 segundos dançando ---------- */
+  let musica = null;
+  function dancar() {
+    pararDanca();
+    painel.classList.add('dancando');
+    carregarFolha('danca');
+    tocarFolha('danca');
+    if (!mudo) {
+      musica = new Audio(AUDIO + 'danca-musica.mp3');
+      musica.volume = .7;
+      musica.addEventListener('ended', pararDanca);
+      musica.play().catch(() => setTimeout(pararDanca, 8000));
+    } else setTimeout(pararDanca, 8000);
+  }
+  function pararDanca() {
+    if (musica) { musica.pause(); musica = null; }
+    if (painel && painel.classList.contains('dancando')) { painel.classList.remove('dancando'); pararFolha(); }
+  }
 
   /* =====================================================================
      PAINEL DE CONVERSA
@@ -326,8 +394,13 @@
   try { conversa = JSON.parse(sessionStorage.getItem('pnc_chapinha') || '[]'); } catch (e) { conversa = []; }
   const guardar = () => { try { sessionStorage.setItem('pnc_chapinha', JSON.stringify(conversa.slice(-30))); } catch (e) { /* cheio */ } };
 
-  const RAPIDAS = ['Como faço um pedido?', 'Cadê meu pedido?', 'O que você recomenda?', 'Tem promoção?', 'Vocês entregam?', 'Tá aberto agora?'];
+  const RAPIDAS = ['Como faço um pedido?', 'Cadê meu pedido?', 'O que você recomenda?', 'Tem promoção?', 'Conta uma piada!', 'Dança aí, Chapinha!', 'Vocês entregam?', 'Tá aberto agora?'];
   const Reconhecer = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const SVG_MIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21M8.5 21h7"/></svg>';
+
+  /* modo: "chat" (mensagens) ou "visual" (Chapinha de corpo inteiro + microfone). Fica salvo no aparelho. */
+  let modo = 'chat';
+  try { modo = localStorage.getItem('pnc_chapinha_modo') === 'visual' ? 'visual' : 'chat'; } catch (e) { /* sem armazenamento */ }
 
   const painel = document.createElement('section');
   painel.className = 'chp';
@@ -340,20 +413,55 @@
     <header class="chp-topo">
       <div class="chp-rosto"><img src="${IMG}fechada.webp" alt="" width="64" height="64"></div>
       <div class="chp-quem"><h2 id="chpNome">Chapinha</h2><p>chapeiro do Pão na Chapa</p></div>
+      <button type="button" class="chp-ic" data-chp-config aria-label="Configurações do Chapinha" aria-expanded="false" aria-controls="chpConfig"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg></button>
       <button type="button" class="chp-ic" data-chp-mudo></button>
       <button type="button" class="chp-ic" data-chp-fechar aria-label="Fechar o Chapinha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </header>
-    <div class="chp-msgs" role="log" aria-live="polite" aria-label="Conversa com o Chapinha" tabindex="0"></div>
+    <div class="chp-meio">
+      <div class="chp-palco">
+        <img class="chp-corpo" src="${IMG}corpo-fechada.webp" alt="" width="360" height="540">
+        <canvas class="chp-tela" width="360" height="540" aria-hidden="true"></canvas>
+        <button type="button" class="chp-parar" data-chp-parar>Parar a dança</button>
+      </div>
+      <div class="chp-legenda" aria-live="polite">
+        <p class="chp-voce"></p>
+        <p class="chp-fala"></p>
+        <div class="chp-leg-botoes"></div>
+      </div>
+      <div class="chp-msgs" role="log" aria-live="polite" aria-label="Conversa com o Chapinha" tabindex="0"></div>
+    </div>
     <div class="chp-rapidas" aria-label="Perguntas rápidas">${RAPIDAS.map(q => `<button type="button" data-chp-pergunta="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+    <div class="chp-controles">
+      ${Reconhecer ? `<button type="button" class="chp-mic-grande" data-chp-mic aria-label="Falar com o Chapinha" aria-pressed="false">${SVG_MIC}<span>Toque e fale</span></button>` : ''}
+      <button type="button" class="chp-ic chp-teclado" data-chp-teclado aria-label="Digitar a pergunta" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M9 10h.01M12 10h.01M15 10h.01M18 10h.01M7 14h10"/></svg></button>
+    </div>
     <form class="chp-form" autocomplete="off">
       <label class="sr-only" for="chpTexto">Escreva sua pergunta para o Chapinha</label>
       <input id="chpTexto" type="text" maxlength="300" placeholder="Pergunte pro Chapinha..." enterkeyhint="send">
-      ${Reconhecer ? '<button type="button" class="chp-ic chp-mic" data-chp-mic aria-label="Falar a pergunta" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21M8.5 21h7"/></svg></button>' : ''}
+      ${Reconhecer ? `<button type="button" class="chp-ic chp-mic" data-chp-mic aria-label="Falar a pergunta" aria-pressed="false">${SVG_MIC}</button>` : ''}
       <button type="submit" class="chp-enviar" aria-label="Enviar pergunta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg></button>
-    </form>`;
+    </form>
+    <div class="chp-config" id="chpConfig" hidden>
+      <h3>Configurações do Chapinha</h3>
+      <fieldset class="chp-modos"><legend>Como você quer falar com ele?</legend>
+        <label><input type="radio" name="chpModo" value="chat"><span><b>Chapinha chat</b><small>Conversa por mensagens, com histórico</small></span></label>
+        <label><input type="radio" name="chpModo" value="visual"><span><b>Chapinha visual</b><small>Ele aparece inteiro e você fala pelo microfone</small></span></label>
+      </fieldset>
+      <label class="chp-voz-op"><input type="checkbox" data-chp-voz-op><span><b>Voz do Chapinha</b><small>Ele fala as respostas em voz alta</small></span></label>
+      <button type="button" class="chp-apagar" data-chp-apagar>Apagar a conversa</button>
+      <button type="button" class="chp-ok" data-chp-config-ok>Pronto</button>
+    </div>`;
   document.body.appendChild(painel);
   const msgs = painel.querySelector('.chp-msgs');
   const campo = painel.querySelector('#chpTexto');
+  const config = painel.querySelector('.chp-config');
+
+  function aplicarModo() {
+    painel.classList.toggle('visual', modo === 'visual');
+    painel.classList.toggle('sem-mic', !Reconhecer);
+    painel.querySelectorAll('[name="chpModo"]').forEach(r => { r.checked = r.value === modo; });
+  }
+  aplicarModo();
 
   function atualizarMudo() {
     const b = painel.querySelector('[data-chp-mudo]');
@@ -362,8 +470,16 @@
     b.innerHTML = mudo
       ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6"/></svg>'
       : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg>';
+    const op = painel.querySelector('[data-chp-voz-op]');
+    if (op) op.checked = !mudo;
   }
   atualizarMudo();
+  function definirMudo(v) {
+    mudo = v;
+    try { localStorage.setItem('pnc_chapinha_mudo', mudo ? '1' : '0'); } catch (er) { /* sem armazenamento */ }
+    if (mudo) pararVoz();
+    atualizarMudo();
+  }
 
   function botoesHtml(bs) {
     if (!bs || !bs.length) return '';
@@ -379,21 +495,32 @@
       ? `<p class="chp-msg eu"><span class="sr-only">Você: </span>${esc(m.texto)}</p>`
       : `<div class="chp-msg ele"><p><span class="sr-only">Chapinha: </span>${esc(m.texto)}</p>${m.ia ? '<small class="chp-ia">resposta com IA</small>' : ''}${botoesHtml(m.botoes)}</div>`).join('');
     msgs.scrollTop = msgs.scrollHeight;
+    // legenda do modo visual: a última pergunta e a última resposta
+    let ultChp = -1;
+    for (let i = conversa.length - 1; i >= 0; i--) if (conversa[i].quem === 'chapinha') { ultChp = i; break; }
+    const ch = conversa[ultChp], eu = ultChp > 0 && conversa[ultChp - 1].quem === 'cliente' ? conversa[ultChp - 1] : null;
+    painel.querySelector('.chp-voce').textContent = eu ? 'Você: ' + eu.texto : '';
+    painel.querySelector('.chp-fala').textContent = ch ? ch.texto : '';
+    painel.querySelector('.chp-leg-botoes').innerHTML = ch ? botoesHtml(ch.botoes) : '';
   }
   function addChapinha(r, sem_voz) {
     const texto = r.audio ? FRASES[r.audio] + (r.extra ? ' ' + r.extra : '') : r.texto;
     conversa.push({ quem: 'chapinha', texto, botoes: r.botoes || [], ia: !!r.ia });
     guardar(); desenhar();
+    if (r.audio === 'ola' && modo === 'visual') tocarFolha('aceno', 3200);
     if (!sem_voz) falar(r);
   }
   let pensando = false;
   async function enviar(texto) {
     texto = String(texto || '').trim().slice(0, 300);
     if (!texto || pensando) return;
+    pararVoz();
     conversa.push({ quem: 'cliente', texto });
     guardar(); desenhar();
     pensando = true;
     painel.classList.add('pensando');
+    painel.querySelector('.chp-fala').textContent = 'Hmm, deixa eu ver...';
+    painel.querySelector('.chp-leg-botoes').innerHTML = '';
     const digitando = document.createElement('p');
     digitando.className = 'chp-msg ele chp-digitando';
     digitando.innerHTML = '<span class="sr-only">Chapinha está pensando</span><i></i><i></i><i></i>';
@@ -407,22 +534,46 @@
     addChapinha(r || { audio: 'nao_sei' });
   }
 
+  /* ---------- configurações ---------- */
+  function abrirConfig(abre) {
+    config.hidden = !abre;
+    painel.classList.toggle('config-on', abre);
+    painel.querySelector('[data-chp-config]').setAttribute('aria-expanded', String(abre));
+    if (abre) { aplicarModo(); atualizarMudo(); const r = config.querySelector('[name="chpModo"]:checked'); if (r) r.focus(); }
+    else painel.querySelector('[data-chp-config]').focus();
+  }
+  config.addEventListener('change', e => {
+    if (e.target.name === 'chpModo') {
+      modo = e.target.value === 'visual' ? 'visual' : 'chat';
+      try { localStorage.setItem('pnc_chapinha_modo', modo); } catch (er) { /* sem armazenamento */ }
+      painel.classList.remove('teclado');
+      aplicarModo(); desenhar();
+    }
+    if (e.target.matches('[data-chp-voz-op]')) definirMudo(!e.target.checked);
+  });
+
   /* ---------- abrir / fechar ---------- */
   let voltarFoco = null;
+  function focoInicial() {
+    const alvo = modo === 'visual' && Reconhecer ? painel.querySelector('.chp-mic-grande') : campo;
+    if (alvo) alvo.focus({ preventScroll: true });
+  }
   function abrir() {
     voltarFoco = document.activeElement;
     painel.hidden = false;
+    aplicarModo();
     requestAnimationFrame(() => painel.classList.add('on'));
     if (!conversa.length) addChapinha({ audio: 'ola' });
     else desenhar();
     piscar();
-    setTimeout(() => campo.focus({ preventScroll: true }), 60);
+    setTimeout(focoInicial, 60);
   }
   function fechar() {
     if (painel.hidden) return;
     pararVoz();
     if (ouvindo) ouvindo.stop();
     clearTimeout(timerPiscar);
+    abrirConfig(false);
     painel.classList.remove('on');
     setTimeout(() => { painel.hidden = true; }, 200);
     const a11y = document.getElementById('a11yBotao');
@@ -436,11 +587,21 @@
     const t = e.target.closest('button,a');
     if (!t) return;
     if (t.matches('[data-chp-fechar]')) return fechar();
-    if (t.matches('[data-chp-mudo]')) {
-      mudo = !mudo;
-      try { localStorage.setItem('pnc_chapinha_mudo', mudo ? '1' : '0'); } catch (er) { /* sem armazenamento */ }
-      if (mudo) pararVoz();
-      return atualizarMudo();
+    if (t.matches('[data-chp-config]')) return abrirConfig(config.hidden);
+    if (t.matches('[data-chp-config-ok]')) return abrirConfig(false);
+    if (t.matches('[data-chp-apagar]')) {
+      pararVoz(); conversa = []; guardar(); abrirConfig(false);
+      addChapinha({ audio: 'ola' });
+      return;
+    }
+    if (t.matches('[data-chp-mudo]')) return definirMudo(!mudo);
+    if (t.matches('[data-chp-parar]')) return pararDanca();
+    if (t.matches('[data-chp-teclado]')) {
+      const on = !painel.classList.contains('teclado');
+      painel.classList.toggle('teclado', on);
+      t.setAttribute('aria-pressed', String(on));
+      if (on) campo.focus();
+      return;
     }
     if (t.matches('[data-chp-pergunta]')) return enviar(t.dataset.chpPergunta);
     if (t.matches('[data-chp-mic]')) return microfone(t);
@@ -449,7 +610,10 @@
     // no celular o painel cobre a tela: ao navegar ou abrir um produto, ele sai da frente
     if ((t.matches('[data-chp-ir]') || t.matches('[data-produto]')) && innerWidth <= 900) fechar();
   });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !painel.hidden && painel.contains(document.activeElement)) fechar(); });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || painel.hidden || !painel.contains(document.activeElement)) return;
+    if (!config.hidden) abrirConfig(false); else fechar();
+  });
 
   /* ---------- microfone (falar a pergunta) ---------- */
   let ouvindo = null;
@@ -464,10 +628,14 @@
     b.setAttribute('aria-pressed', 'true');
     painel.classList.add('ouvindo');
     campo.placeholder = 'Pode falar, tô ouvindo...';
+    const rot = painel.querySelector('.chp-mic-grande span');
+    if (rot) rot.textContent = 'Tô ouvindo...';
+    const voce = painel.querySelector('.chp-voce');
     let final = '';
     rec.onresult = ev => {
       const r = Array.from(ev.results);
       campo.value = r.map(x => x[0].transcript).join('');
+      voce.textContent = 'Você: ' + campo.value;
       if (r.length && r[r.length - 1].isFinal) final = campo.value;
     };
     rec.onend = () => {
@@ -475,7 +643,9 @@
       b.setAttribute('aria-pressed', 'false');
       painel.classList.remove('ouvindo');
       campo.placeholder = 'Pergunte pro Chapinha...';
+      if (rot) rot.textContent = 'Toque e fale';
       if (final) { campo.value = ''; enviar(final); }
+      else desenhar();
     };
     rec.onerror = () => { try { rec.stop(); } catch (e) { /* já parou */ } };
     try { rec.start(); } catch (e) { rec.onend(); }

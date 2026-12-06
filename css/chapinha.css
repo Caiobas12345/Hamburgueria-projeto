@@ -64,6 +64,11 @@
   transform: none
 }
 
+/* no modo visual o balão fica mais alto, para o Chapinha aparecer grande */
+.chp.visual {
+  height: min(700px, calc(100svh - var(--topo-vis) - 110px))
+}
+
 @media (max-width: 900px) {
   .chp {
     left: 10px;
@@ -116,6 +121,9 @@
 }
 
 .chp-quem p {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   margin-top: 3px;
   font-size: .78rem;
   opacity: .8
@@ -145,6 +153,248 @@
 
 .chp-topo .chp-ic:hover {
   background: rgba(255, 255, 255, .14)
+}
+
+/* ---------- área do meio (mensagens ou palco) ---------- */
+
+.chp-meio {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #F6F2EA
+}
+
+/* palco: o Chapinha de corpo inteiro (modo visual e na hora da dança) */
+.chp-palco {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  padding-top: 8px;
+  background: radial-gradient(ellipse 60% 16% at 50% 94%, rgba(59, 47, 102, .18), transparent 70%), linear-gradient(#E9E2FB, #F6F2EA 85%)
+}
+
+.chp-corpo,
+.chp-tela {
+  height: 100%;
+  max-height: 340px;
+  width: auto;
+  aspect-ratio: 2 / 3;
+  object-fit: contain
+}
+
+.chp-corpo {
+  transform-origin: 50% 100%;
+  animation: chpRespira 3.2s ease-in-out infinite
+}
+
+@keyframes chpRespira {
+  50% { transform: scaleY(1.012) }
+}
+
+.chp-tela { display: none }
+.chp.folha .chp-tela { display: block }
+.chp.folha .chp-corpo { display: none }
+
+.chp-parar {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: none;
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 99px;
+  background: #1A1714;
+  color: #fff;
+  font: 700 .8rem var(--texto)
+}
+
+.chp.dancando .chp-parar { display: block }
+
+/* legenda do modo visual */
+.chp-legenda {
+  display: none;
+  padding: 10px 16px 6px;
+  text-align: center
+}
+
+.chp-voce {
+  font-size: .78rem;
+  color: var(--cinza);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap
+}
+
+.chp-voce:empty { display: none }
+
+.chp-fala {
+  margin-top: 4px;
+  font-size: .95rem;
+  font-weight: 600;
+  line-height: 1.4;
+  max-height: 5.6em;
+  overflow-y: auto
+}
+
+.chp-leg-botoes .chp-botoes { justify-content: center }
+
+/* microfone grande do modo visual */
+.chp-controles {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 10px 12px 14px;
+  background: #fff;
+  border-top: 1px solid var(--linha)
+}
+
+.chp-mic-grande {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 60px;
+  padding: 0 26px 0 20px;
+  border: 0;
+  border-radius: 99px;
+  background: #1F2A6B;
+  color: #fff;
+  font: 700 1rem var(--texto)
+}
+
+.chp-mic-grande svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round
+}
+
+.chp-mic-grande[aria-pressed="true"] {
+  background: #D7261E;
+  animation: chpOuvindo 1.2s infinite
+}
+
+.chp-teclado {
+  color: #1F2A6B;
+  border: 1.5px solid var(--linha)
+}
+
+.chp-teclado[aria-pressed="true"] {
+  background: #EEF0FA;
+  border-color: #1F2A6B
+}
+
+/* ---------- modo visual ---------- */
+.chp.visual .chp-palco,
+.chp.visual .chp-legenda { display: flex }
+.chp.visual .chp-legenda { display: block }
+.chp.visual .chp-msgs { display: none }
+.chp.visual .chp-controles { display: flex }
+.chp.visual .chp-form { display: none }
+.chp.visual.teclado .chp-form,
+.chp.visual.sem-mic .chp-form { display: flex }
+.chp.visual.sem-mic .chp-controles { display: none }
+.chp.visual .chp-rapidas { border-top: 0 }
+
+/* modo chat: na hora da dança o palco aparece por cima das mensagens */
+.chp:not(.visual).dancando .chp-palco {
+  display: flex;
+  position: absolute;
+  inset: 0;
+  z-index: 2
+}
+
+/* ---------- configurações ---------- */
+.chp-config {
+  position: absolute;
+  inset: 82px 0 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 16px;
+  overflow-y: auto;
+  background: #fff
+}
+
+.chp-config[hidden] { display: none }
+
+.chp-config h3 {
+  font-size: 1.4rem
+}
+
+.chp-modos {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: grid;
+  gap: 8px
+}
+
+.chp-modos legend {
+  margin-bottom: 8px;
+  font: 700 .72rem var(--texto);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--cinza)
+}
+
+.chp-modos label,
+.chp-voz-op {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 2px solid var(--linha);
+  border-radius: 14px;
+  cursor: pointer
+}
+
+.chp-modos label:has(input:checked) {
+  border-color: #1F2A6B;
+  background: #EEF0FA
+}
+
+.chp-modos input,
+.chp-voz-op input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  accent-color: #1F2A6B
+}
+
+.chp-modos b,
+.chp-voz-op b { display: block; font-size: .92rem }
+
+.chp-modos small,
+.chp-voz-op small { display: block; font-size: .78rem; color: var(--cinza) }
+
+.chp-apagar,
+.chp-ok {
+  min-height: 46px;
+  border-radius: 12px;
+  font: 700 .9rem var(--texto)
+}
+
+.chp-apagar {
+  border: 1.5px solid #D7261E;
+  background: #fff;
+  color: #B3201A
+}
+
+.chp-ok {
+  margin-top: auto;
+  border: 0;
+  background: #1F2A6B;
+  color: #fff
 }
 
 /* ---------- mensagens ---------- */
@@ -336,6 +586,8 @@
 @media (prefers-reduced-motion: reduce) {
   .chp { transition: opacity .15s }
   .chp-digitando i,
+  .chp-corpo,
+  .chp-mic-grande[aria-pressed="true"],
   .chp-mic[aria-pressed="true"] { animation: none }
 }
 
@@ -397,4 +649,44 @@ html[data-tema="escuro"] .a11y-chapinha {
 
 html[data-tema="escuro"] .a11y-chapinha small {
   color: #C8BFAF
+}
+
+html[data-tema="escuro"] .chp-meio,
+html[data-tema="escuro"] .chp-config {
+  background: #12110F
+}
+
+html[data-tema="escuro"] .chp-palco {
+  background: radial-gradient(ellipse 60% 16% at 50% 94%, rgba(0, 0, 0, .45), transparent 70%), linear-gradient(#2A2540, #12110F 85%)
+}
+
+html[data-tema="escuro"] .chp-controles {
+  background: #1B1916;
+  border-color: rgba(255, 255, 255, .1)
+}
+
+html[data-tema="escuro"] .chp-teclado {
+  color: #C9D0FF;
+  border-color: rgba(255, 255, 255, .16)
+}
+
+html[data-tema="escuro"] .chp-modos label,
+html[data-tema="escuro"] .chp-voz-op {
+  border-color: rgba(255, 255, 255, .14)
+}
+
+html[data-tema="escuro"] .chp-modos label:has(input:checked) {
+  border-color: #8C98E8;
+  background: #1E2240
+}
+
+html[data-tema="escuro"] .chp-modos small,
+html[data-tema="escuro"] .chp-voz-op small,
+html[data-tema="escuro"] .chp-voce {
+  color: #A39B8F
+}
+
+html[data-tema="escuro"] .chp-apagar {
+  background: transparent;
+  color: #FF8A84
 }

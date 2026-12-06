@@ -1,9 +1,9 @@
 # Falas do Chapinha (ElevenLabs)
 
-Grave cada frase no ElevenLabs com **a mesma voz do Chapinha no vídeo**, baixe em MP3 e salve nesta pasta com o nome indicado.
+Grave cada frase no ElevenLabs com **a mesma voz do Chapinha no vídeo** (Nikolas), baixe em MP3 e salve nesta pasta com o nome indicado.
 O texto precisa ser **igual** ao da tabela (é o que aparece escrito na conversa).
 
-Enquanto um arquivo não existir, o Chapinha fala essa frase com a voz do navegador. Pode gravar aos poucos.
+Enquanto um arquivo não existir, o Chapinha fala essa frase com a voz do navegador.
 
 | Arquivo | Fala |
 |---|---|
@@ -23,3 +23,9 @@ Enquanto um arquivo não existir, o Chapinha fala essa frase com a voz do navega
 | `tchau.mp3` | Valeu, até a próxima! Bom apetite! |
 | `nao_sei.mp3` | Essa eu não sei de cabeça. Tenta perguntar de outro jeito, ou fala com a gente. |
 | `ocupado.mp3` | Tô na chapa agora, cheio de pedido! Tenta de novo mais tarde. |
+| `piada1.mp3` | Sabe qual é o hambúrguer mais educado? O X-Licença! |
+| `piada2.mp3` | Por que o chapeiro é o melhor da festa? Porque ele sabe virar a noite... e o hambúrguer também! |
+| `piada3.mp3` | O que o pão falou pro hambúrguer? Fica tranquilo, que eu te dou cobertura! |
+| `danca.mp3` | Solta o som! Hora de dançar na chapa! |
+
+`danca-musica.mp3` é a música da dança: original, feita por código (sem direitos autorais de terceiros).

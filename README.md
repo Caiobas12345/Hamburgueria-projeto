@@ -247,6 +247,8 @@ Detalhes e ordem completa: **`supabase/migracoes/LEIA-ME.md`**.
 - as perguntas comuns (pedido, entrega, horário, combos, promoções, carrinho, cupom, conta...) têm **respostas prontas** com os dados reais do site, de graça;
 - só o que ele não reconhece vai para a **IA de reserva** (Edge Function `chapinha`, Claude Haiku), com limite de 20 perguntas por pessoa e 300 no site por dia. A chave da IA fica só no Supabase (secret `ANTHROPIC_API_KEY`). Sem crédito ou sem chave, o Chapinha continua com as respostas prontas;
 - as falas fixas tocam o MP3 gravado em `assets/audio/chapinha/`; o resto usa a voz do navegador com o tom do Chapinha.
+- dois modos, escolhidos nas configurações dele (⚙): **chat** (mensagens) e **visual** (ele aparece inteiro, acena, mexe a boca e você fala pelo microfone, com legenda);
+- conta 3 piadas e, se pedirem pra dançar, coloca óculos escuros e dança com música (original, feita por código).
 
 **Tema e acessibilidade.** Tema claro, escuro ou automático (segue o celular), escolhido em Opções → Ajustes ou em Minha conta → Ajustes. O botão azul de acessibilidade tem texto maior, alto contraste, parar animações, régua de leitura, leitura em voz alta e VLibras. Tudo fica salvo no aparelho.
 
