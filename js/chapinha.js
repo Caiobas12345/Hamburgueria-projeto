@@ -375,23 +375,83 @@
     if (painel) painel.classList.remove('folha');
   }
 
-  /* ---------- dança: óculos escuros + música + 16 segundos dançando ---------- */
-  let musica = null;
-  function dancar() {
+  /* ---------- festa: o cenário monta, o Chapinha vira DJ e a turma dança (16 s) ----------
+     Vídeo: assets/video/chapinha-festa.mp4 (feito com os bonecos 3D do vídeo, sem som)
+     Música: a do site (assets/audio/chapinha/festa-musica.mp3, original) ou, se a pessoa
+     escolheu nas configurações, uma música guardada SÓ neste aparelho (nunca vai para o site). */
+  const VIDEO_FESTA = 'assets/video/chapinha-festa.mp4';
+  const MUSICA_FESTA = AUDIO + 'festa-musica.mp3';
+  let musica = null, urlMusicaLocal = '', timerFesta = null;
+
+  /* música da festa guardada no aparelho (IndexedDB) */
+  const BD = { nome: 'pnc-chapinha', loja: 'arquivos' };
+  function abrirBD() {
+    return new Promise((ok, erro) => {
+      if (!window.indexedDB) return erro(new Error('sem IndexedDB'));
+      const r = indexedDB.open(BD.nome, 1);
+      r.onupgradeneeded = () => r.result.createObjectStore(BD.loja);
+      r.onsuccess = () => ok(r.result);
+      r.onerror = () => erro(r.error);
+    });
+  }
+  async function bdUsar(modo, fn) {
+    const db = await abrirBD();
+    return new Promise((ok, erro) => {
+      const tx = db.transaction(BD.loja, modo), st = tx.objectStore(BD.loja);
+      const r = fn(st);
+      tx.oncomplete = () => { ok(r && r.result); db.close(); };
+      tx.onerror = () => { erro(tx.error); db.close(); };
+    });
+  }
+  const musicaLocal = {
+    async pegar() { try { return await bdUsar('readonly', st => st.get('musica-festa')); } catch (e) { return null; } },
+    async guardar(arq) { await bdUsar('readwrite', st => st.put({ blob: arq, nome: arq.name }, 'musica-festa')); },
+    async apagar() { try { await bdUsar('readwrite', st => st.delete('musica-festa')); } catch (e) { /* nada */ } }
+  };
+  async function fonteMusica() {
+    const m = await musicaLocal.pegar();
+    if (m && m.blob) {
+      if (urlMusicaLocal) URL.revokeObjectURL(urlMusicaLocal);
+      urlMusicaLocal = URL.createObjectURL(m.blob);
+      return urlMusicaLocal;
+    }
+    return MUSICA_FESTA;
+  }
+
+  async function dancar() {
     pararDanca();
     painel.classList.add('dancando');
-    carregarFolha('danca');
-    tocarFolha('danca');
+    const video = painel.querySelector('.chp-festa');
+    let duracao = 16000;
+    if (reduzMov.matches) {
+      video.removeAttribute('src');               // sem animação: fica a imagem da festa parada
+    } else {
+      video.src = VIDEO_FESTA;
+      video.currentTime = 0;
+      video.play().catch(() => { painel.classList.add('sem-video'); tocarFolha('danca'); });
+    }
     if (!mudo) {
-      musica = new Audio(AUDIO + 'danca-musica.mp3');
-      musica.volume = .7;
-      musica.addEventListener('ended', pararDanca);
-      musica.play().catch(() => setTimeout(pararDanca, 8000));
-    } else setTimeout(pararDanca, 8000);
+      musica = new Audio(await fonteMusica());
+      musica.volume = .8;
+      musica.addEventListener('loadedmetadata', () => {
+        if (musica && isFinite(musica.duration)) duracao = Math.min(30000, Math.max(8000, musica.duration * 1000));
+      });
+      musica.play().catch(() => { /* sem som: a festa segue */ });
+    }
+    // termina quando o vídeo acaba (ou depois do tempo da música, se ela for mais longa/curta)
+    video.onended = () => { if (!musica || musica.ended || musica.paused) pararDanca(); else video.play().catch(() => {}); };
+    if (musica) musica.addEventListener('ended', pararDanca);
+    clearTimeout(timerFesta);
+    timerFesta = setTimeout(() => { if (painel.classList.contains('dancando')) pararDanca(); }, mudo || reduzMov.matches ? 16000 : 31000);
   }
   function pararDanca() {
+    clearTimeout(timerFesta);
     if (musica) { musica.pause(); musica = null; }
-    if (painel && painel.classList.contains('dancando')) { painel.classList.remove('dancando'); pararFolha(); }
+    if (!painel || !painel.classList.contains('dancando')) return;
+    const video = painel.querySelector('.chp-festa');
+    if (video) { video.onended = null; video.pause(); }
+    painel.classList.remove('dancando', 'sem-video');
+    pararFolha();
   }
 
   /* =====================================================================
@@ -428,6 +488,7 @@
       <div class="chp-palco">
         <img class="chp-corpo" src="${IMG}corpo-fechada.webp" alt="" width="360" height="540">
         <canvas class="chp-tela" width="360" height="540" aria-hidden="true"></canvas>
+        <video class="chp-festa" muted playsinline preload="none" poster="${IMG}festa-poster.webp" aria-label="O Chapinha de DJ e a turma dançando"></video>
         <button type="button" class="chp-parar" data-chp-parar>Parar a dança</button>
       </div>
       <div class="chp-legenda" aria-live="polite">
@@ -455,6 +516,15 @@
         <label><input type="radio" name="chpModo" value="visual"><span><b>Chapinha visual</b><small>Ele aparece inteiro e você fala pelo microfone</small></span></label>
       </fieldset>
       <label class="chp-voz-op"><input type="checkbox" data-chp-voz-op><span><b>Voz do Chapinha</b><small>Ele fala as respostas em voz alta</small></span></label>
+      <div class="chp-musica-op">
+        <b>Música da festa</b>
+        <small data-chp-musica-nome>Música do site</small>
+        <div class="chp-musica-botoes">
+          <label class="chp-btn-sec">Escolher do meu aparelho<input type="file" accept="audio/*" data-chp-musica-arq class="sr-only"></label>
+          <button type="button" class="chp-btn-sec" data-chp-musica-padrao hidden>Voltar para a do site</button>
+        </div>
+        <small class="chp-musica-aviso">Fica guardada só neste navegador. Não vai para o site.</small>
+      </div>
       <button type="button" class="chp-apagar" data-chp-apagar>Apagar a conversa</button>
       <button type="button" class="chp-ok" data-chp-config-ok>Pronto</button>
     </div>`;
@@ -546,10 +616,25 @@
     config.hidden = !abre;
     painel.classList.toggle('config-on', abre);
     painel.querySelector('[data-chp-config]').setAttribute('aria-expanded', String(abre));
-    if (abre) { aplicarModo(); atualizarMudo(); const r = config.querySelector('[name="chpModo"]:checked'); if (r) r.focus(); }
+    if (abre) { aplicarModo(); atualizarMudo(); mostrarMusica(); const r = config.querySelector('[name="chpModo"]:checked'); if (r) r.focus(); }
     else painel.querySelector('[data-chp-config]').focus();
   }
-  config.addEventListener('change', e => {
+  async function mostrarMusica() {
+    const m = await musicaLocal.pegar();
+    const nome = config.querySelector('[data-chp-musica-nome]');
+    nome.textContent = m && m.blob ? 'Do aparelho: ' + (m.nome || 'música escolhida') : 'Música do site';
+    config.querySelector('[data-chp-musica-padrao]').hidden = !(m && m.blob);
+  }
+  config.addEventListener('change', async e => {
+    if (e.target.matches('[data-chp-musica-arq]')) {
+      const arq = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!arq) return;
+      if (!/^audio\//.test(arq.type) || arq.size > 25 * 1024 * 1024) { if (PNC.toast) PNC.toast('Escolha um arquivo de áudio de até 25 MB.'); return; }
+      try { await musicaLocal.guardar(arq); if (PNC.toast) PNC.toast('Música da festa trocada neste aparelho.'); }
+      catch (er) { if (PNC.toast) PNC.toast('Não deu para guardar a música neste navegador.'); }
+      return mostrarMusica();
+    }
     if (e.target.name === 'chpModo') {
       modo = e.target.value === 'visual' ? 'visual' : 'chat';
       try { localStorage.setItem('pnc_chapinha_modo', modo); } catch (er) { /* sem armazenamento */ }
@@ -617,6 +702,7 @@
     if (t.matches('[data-chp-fechar]')) return fechar();
     if (t.matches('[data-chp-config]')) return abrirConfig(config.hidden);
     if (t.matches('[data-chp-config-ok]')) return abrirConfig(false);
+    if (t.matches('[data-chp-musica-padrao]')) { musicaLocal.apagar().then(mostrarMusica); return; }
     if (t.matches('[data-chp-apagar]')) {
       pararVoz(); conversa = []; guardar(); abrirConfig(false);
       addChapinha({ audio: 'ola' });

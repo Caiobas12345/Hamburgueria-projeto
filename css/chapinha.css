@@ -271,6 +271,25 @@
 
 .chp.dancando .chp-parar { display: block }
 
+/* festa: vídeo do Chapinha DJ com a turma, ocupando o palco inteiro */
+.chp-festa {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+  object-fit: cover;
+  background: #0d0820
+}
+
+.chp.dancando .chp-festa { display: block }
+.chp.dancando .chp-corpo,
+.chp.dancando .chp-tela { display: none }
+.chp.dancando.sem-video .chp-festa { display: none }
+.chp.dancando.sem-video .chp-tela { display: block }
+.chp.dancando .chp-palco { padding-top: 0 }
+.chp-parar { z-index: 3 }
+
 /* legenda do modo visual */
 .chp-legenda {
   display: none;
@@ -451,6 +470,47 @@
   background: #1F2A6B;
   color: #fff
 }
+
+/* música da festa nas configurações */
+.chp-musica-op {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 2px solid var(--linha);
+  border-radius: 14px
+}
+
+.chp-musica-op b { font-size: .92rem }
+.chp-musica-op small { font-size: .78rem; color: var(--cinza) }
+.chp-musica-op .chp-musica-aviso { font-size: .72rem }
+
+.chp-musica-botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px
+}
+
+.chp-btn-sec {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 6px 12px;
+  border: 1.5px solid #1F2A6B;
+  border-radius: 99px;
+  background: #fff;
+  color: #1F2A6B;
+  font: 700 .8rem var(--texto);
+  cursor: pointer
+}
+
+.chp-btn-sec:focus-within {
+  outline: 3px solid rgba(31, 42, 107, .35);
+  outline-offset: 2px
+}
+
+html[data-tema="escuro"] .chp-musica-op { border-color: rgba(255, 255, 255, .14) }
+html[data-tema="escuro"] .chp-musica-op small { color: #A39B8F }
+html[data-tema="escuro"] .chp-btn-sec { background: transparent; border-color: #8C98E8; color: #C9D0FF }
 
 /* ---------- mensagens ---------- */
 .chp-msgs {
