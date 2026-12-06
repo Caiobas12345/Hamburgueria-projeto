@@ -131,3 +131,25 @@
   stroke: currentColor;
   stroke-width: 1.8
 }
+
+/* ---------- celulares pequenos (até 400px): títulos e cabeçalho do cardápio do QR não passam da tela ---------- */
+@media (max-width: 400px) {
+  .titulo-pag h1 {
+    font-size: clamp(1.9rem, 9.5vw, 2.8rem);
+    overflow-wrap: break-word
+  }
+
+  .mn-topo .caixa > div {
+    flex: 1;
+    min-width: 0
+  }
+
+  .mn-topo h1 {
+    font-size: clamp(2.1rem, 11vw, 2.6rem)
+  }
+
+  .mn-status {
+    flex-wrap: wrap;
+    letter-spacing: .04em
+  }
+}

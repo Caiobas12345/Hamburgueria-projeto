@@ -745,3 +745,20 @@ html[data-tema="escuro"] .chp-apagar {
   background: transparent;
   color: #FF8A84
 }
+
+/* celular pequeno: topo do balão mais compacto, para os botões não encostarem no nome */
+@media (max-width: 420px) {
+  .chp-topo { gap: 6px; padding: 10px 6px 10px 10px }
+  .chp-rosto { width: 46px; height: 46px; border-width: 2px }
+  .chp-quem h2 { font-size: 1.3rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+  .chp-quem p { font-size: .72rem }
+  .chp-ic { width: 38px; height: 38px }
+  .chp-config { inset: 66px 0 0 }
+}
+
+
+@media (max-width: 340px) {
+  .chp-rosto { width: 38px; height: 38px }
+  .chp-quem h2 { font-size: 1.15rem }
+  .chp-ic { width: 34px; height: 34px }
+}
