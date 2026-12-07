@@ -59,7 +59,7 @@
     (fav.data || []).forEach(f => S.favs.add(Number(f.produto_id)));
   }
 
-  /* depois do login volta para onde a pessoa estava (ex.: checkout) */
+  /* deepois do login volta para onde a pessoa estava (ex.: checkout) */
   function pedirLogin(msg, volta) {
     try { sessionStorage.setItem('pnc_volta', volta || location.hash || '#inicio'); } catch (e) { }
     S.aviso = msg || '';

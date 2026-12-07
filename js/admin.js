@@ -186,6 +186,7 @@
   }
 
   function ligarForm(form, pasta) {
+    if (!form) return;   // a tela mudou enquanto carregava (ex.: trocou de aba no painel): nada a ligar
     form.addEventListener('change', async e => {
       const inp = e.target;
       if (inp.type !== 'file' || !inp.files.length) return;
@@ -1439,7 +1440,9 @@
       <form id="formCfg" novalidate>${grupos.map(g => `<section class="painel-bloco"><h3>${g[0]}</h3><div class="grid-end">${g[1].map(f => campo(f, cfg[f.k])).join('')}</div>${g[0] === 'Fundo do site' ? '<div class="fundo-previa" id="fundoPrevia"><span>Assim fica o fundo das telas claras</span></div><button type="button" class="btn-texto" data-fundo-reset>Voltar ao padrão (vermelho)</button>' : ''}</section>`).join('')}
         ${'fundo_cor' in cfg ? '' : '<section class="painel-bloco"><h3>Fundo do site</h3><p class="sm">Para escolher a cor do fundo de ícones, rode no Supabase a migração <b>009_fundo_padrao.sql</b> (SQL Editor) e abra esta tela de novo.</p></section>'}
         <div class="salvar-fixo"><button class="btn amarelo" type="submit">Salvar configurações</button></div></form>`;
-    const form = $('#formCfg');
+    // se o admin trocou de aba enquanto as configurações carregavam, esta tela já saiu da página
+    if (!el.isConnected) return;
+    const form = $('#formCfg', el);
     ligarForm(form, 'banner');
     const todos = grupos.flatMap(g => g[1]);
 

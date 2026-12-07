@@ -23,12 +23,14 @@
   const enviados = new Set();
   let total = 0;
   const IGNORAR = /ResizeObserver loop|^Script error\.?$|extension:\/\/|Load failed$|AbortError|The user aborted|NotAllowedError/i;
+  // serviços de fora que falham sozinhos (ex.: VLibras, o tradutor de Libras do governo): não são erros do nosso código
+  const DE_FORA = /vlibras|spbgovbr|traduzir o texto|Nenhum dado recebido do servidor/i;
 
   function registrar(tipo, mensagem, origem) {
     const sb = PNC.sb;
     const msg = String(mensagem || '').trim().slice(0, 500);
     const org = String(origem || '').replace(location.origin, '').slice(0, 300);
-    if (!sb || !msg || IGNORAR.test(msg) || IGNORAR.test(org)) return Promise.resolve(false);
+    if (!sb || !msg || IGNORAR.test(msg) || IGNORAR.test(org) || DE_FORA.test(msg) || DE_FORA.test(org)) return Promise.resolve(false);
     const chave = tipo + '|' + msg + '|' + org;
     if (enviados.has(chave) || total >= 8) return Promise.resolve(false); // no máximo 8 por visita
     enviados.add(chave); total++;
@@ -45,18 +47,19 @@
       registrar('recurso', 'Arquivo não carregou: ' + (alvo.src || alvo.href || alvo.tagName), '');
       return;
     }
-    if (e.message) registrar('js', e.message, (e.filename || '') + (e.lineno ? ':' + e.lineno + ':' + e.colno : ''));
+    if (e.message && !DE_FORA.test((e.filename || '') + ' ' + (e.error && e.error.stack || ''))) registrar('js', e.message, (e.filename || '') + (e.lineno ? ':' + e.lineno + ':' + e.colno : ''));
   }, true);
   window.addEventListener('unhandledrejection', e => {
     const r = e.reason;
     const msg = r && (r.message || (typeof r === 'string' ? r : ''));
-    if (msg) registrar('promessa', msg, r && r.stack ? String(r.stack).split('\n')[1] || '' : '');
+    if (msg && !DE_FORA.test(String(r && r.stack || ''))) registrar('promessa', msg, r && r.stack ? String(r.stack).split('\n')[1] || '' : '');
   });
   // erros que o próprio site já trata e mostra no console (ex.: "Erro ao carregar o cardápio")
   const consoleErro = console.error.bind(console);
   console.error = function (...args) {
     consoleErro(...args);
     try {
+      if (DE_FORA.test(String(new Error().stack || ''))) return;   // quem chamou foi o VLibras
       const txt = args.map(a => (a && a.message) ? a.message : (typeof a === 'string' ? a : '')).filter(Boolean).join(' ');
       if (txt) registrar('outro', txt, '');
     } catch (e) { /* nunca quebra o site por causa do registro */ }
