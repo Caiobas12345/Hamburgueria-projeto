@@ -13,8 +13,10 @@
    Como ele fala:
    - Falas fixas tocam um MP3 gravado (assets/audio/chapinha/<nome>.mp3).
      Se o arquivo não existir, usa a voz do navegador.
-   - Textos que mudam (preços, nomes, respostas da IA) usam a voz do
-     navegador com o tom do Chapinha (PNC.vozChapinha).
+   - Textos que mudam (preços, nomes, status do pedido) e as respostas da IA
+     são falados com a voz do Nikolas gerada na hora (Edge Function "chapinha",
+     modo "falar", via ElevenLabs). O Chapinha NUNCA usa a voz do navegador:
+     se a voz falhar, ele só escreve.
 ===================================================================== */
 (function () {
   'use strict';
@@ -281,28 +283,38 @@
       a.play().then(() => { if (id === filaFala) boca(true); }).catch(() => fim(false));
     });
   }
-  function falarTexto(texto, id) {
-    return new Promise(ok => {
-      if (!fala || !texto || id !== filaFala) return ok();
-      const u = PNC.vozChapinha(new SpeechSynthesisUtterance(texto));
-      u.onstart = () => boca(true);
-      // alguns navegadores esquecem de avisar o fim da fala: depois do tempo estimado, segue mesmo assim
-      const limite = setTimeout(ok, 2500 + texto.length * 95);
-      u.onend = u.onerror = () => { clearTimeout(limite); ok(); };
-      fala.speak(u);
-    });
+  /* voz do Nikolas para um texto que muda: pede ao servidor (com limite) e guarda na memória
+     para não gerar de novo a mesma frase. Sem voz → só o texto aparece. */
+  const vozCache = new Map();
+  async function vozDoServidor(texto) {
+    texto = String(texto || '').replace(/\s+/g, ' ').trim().slice(0, 240);
+    if (!texto || !PNC.sb || !PNC.sb.functions) return '';
+    if (vozCache.has(texto)) return vozCache.get(texto);
+    try {
+      const { data, error } = await PNC.sb.functions.invoke('chapinha', { body: { falar: texto } });
+      const url = !error && data && typeof data.audio === 'string' && data.audio.startsWith('data:audio/mpeg;base64,') ? data.audio : '';
+      if (url) { vozCache.set(texto, url); if (vozCache.size > 40) vozCache.delete(vozCache.keys().next().value); }
+      return url;
+    } catch (e) { return ''; }
+  }
+  async function falarTexto(texto, id) {
+    if (!texto || id !== filaFala) return;
+    const url = await vozDoServidor(texto);
+    if (!url || id !== filaFala) return;
+    await tocarMp3('', id, url);
   }
   async function falar(r) {
     pararVoz();
     if (mudo) { if (r.danca) dancar(); return; }
     const id = filaFala;
+    if (r.audio && r.extra) vozDoServidor(r.extra);   // já vai gerando a segunda parte enquanto a primeira toca
     if (r.audio) {
       const tocou = await tocarMp3(r.audio, id);
       if (id !== filaFala) return;
       if (!tocou) await falarTexto(FRASES[r.audio], id);
     }
     if (id !== filaFala) return;
-    // resposta da IA com a voz do Nikolas (gerada no servidor); se não tocar, voz do navegador
+    // resposta da IA com a voz do Nikolas (gerada junto com a resposta); se não vier, pede a voz de novo
     if (!r.audio && r.audioUrl) {
       const tocou = await tocarMp3('', id, r.audioUrl);
       if (id !== filaFala) return;
@@ -345,7 +357,7 @@
   ['aberta', 'piscando', 'corpo-fechada', 'corpo-aberta', 'corpo-piscando'].forEach(n => { const i = new Image(); i.src = IMG + n + '.webp'; });
 
   /* ---------- animações em "folha" (aceno: 12 quadros; dança: 24 quadros, 24 por segundo) ---------- */
-  const FOLHAS = { aceno: { n: 12, fps: 16 }, danca: { n: 24, fps: 24 } };
+  const FOLHAS = { aceno: { n: 12, fps: 16 }, danca: { n: 24, fps: 24 }, olhar: { n: 18, fps: 12 }, joinha: { n: 14, fps: 12 }, pulo: { n: 14, fps: 14 }, chapeu: { n: 16, fps: 12 } };
   const folhaImg = {};
   function carregarFolha(nome) {
     if (!folhaImg[nome]) { folhaImg[nome] = new Image(); folhaImg[nome].src = IMG + nome + '.webp'; }
@@ -592,6 +604,7 @@
     texto = String(texto || '').trim().slice(0, 300);
     if (!texto || pensando) return;
     pararVoz();
+    if (!painel.classList.contains('dancando')) pararFolha();
     conversa.push({ quem: 'cliente', texto });
     guardar(); desenhar();
     pensando = true;
@@ -658,6 +671,9 @@
     if (!conversa.length) addChapinha({ audio: 'ola' });
     else desenhar();
     piscar();
+    ultimaAcao = Date.now(); puxadas = 0; proxMov = Date.now() + 8000;
+    ['olhar', 'joinha', 'pulo', 'chapeu'].forEach(carregarFolha);
+    vida();
     setTimeout(focoInicial, 60);
   }
   function fechar() {
@@ -665,6 +681,7 @@
     pararVoz();
     if (ouvindo) ouvindo.stop();
     clearTimeout(timerPiscar);
+    clearTimeout(timerVida);
     abrirConfig(false);
     painel.classList.remove('on');
     setTimeout(() => { painel.hidden = true; }, 200);
@@ -673,6 +690,43 @@
     if (alvo) alvo.focus({ preventScroll: true });
   }
   PNC.chapinha = { abrir, fechar, perguntar: t => { if (painel.hidden) abrir(); enviar(t); } };
+
+  /* ---------- vida própria: movimentos de vez em quando e puxar conversa ----------
+     - modo visual: a cada 10 a 20 s parado, faz um movimento sorteado
+     - qualquer modo: depois de ~45 s sem ninguém mexer, ele puxa conversa (no máximo 2 vezes por abertura)
+     - nada disso acontece com "parar animações" (os movimentos) ou com a voz desligada (só o texto aparece) */
+  const MOVIMENTOS = ['olhar', 'joinha', 'pulo', 'chapeu', 'aceno'];
+  const PUXAR = [
+    { texto: 'Ei, você ainda tá aí? Se precisar de mim, é só chamar!' },
+    { texto: 'Psiu! Quer uma dica do chapeiro? Me pergunta o que eu recomendo!', botoes: [{ rotulo: 'O que você recomenda?', pergunta: 'O que você recomenda?' }] },
+    { texto: 'Tô sentindo cheiro de fome daqui... bora dar uma olhada no cardápio?', botoes: [{ rotulo: 'Abrir o cardápio', href: '#cardapio' }] },
+    { texto: 'Se quiser animar, é só pedir: Chapinha, dança aí!', botoes: [{ rotulo: 'Dança aí, Chapinha!', pergunta: 'Dança aí, Chapinha!' }] }
+  ];
+  let ultimaAcao = Date.now(), puxadas = 0, proxPuxar = Math.floor(Math.random() * PUXAR.length), timerVida = null, proxMov = 0;
+  const mexeu = () => { ultimaAcao = Date.now(); };
+  ['pointerdown', 'keydown', 'input', 'focusin'].forEach(ev => painel.addEventListener(ev, mexeu, true));
+  const ocupado = () => painel.hidden || pensando || ouvindo || !config.hidden || document.hidden
+    || painel.classList.contains('falando') || painel.classList.contains('dancando') || painel.classList.contains('folha');
+  function vida() {
+    clearTimeout(timerVida);
+    timerVida = setTimeout(vida, 1000);
+    if (ocupado()) return;
+    const parado = Date.now() - ultimaAcao;
+    if (parado > 45000 && puxadas < 2 && !campo.value.trim()) {
+      puxadas++; ultimaAcao = Date.now();
+      const r = PUXAR[proxPuxar++ % PUXAR.length];
+      addChapinha({ texto: r.texto, botoes: r.botoes || [] });
+      if (modo === 'visual' && !reduzMov.matches) tocarFolha('aceno', 1500);
+      return;
+    }
+    if (modo === 'visual' && !reduzMov.matches && Date.now() > proxMov) {
+      if (proxMov) {
+        const nome = MOVIMENTOS[Math.floor(Math.random() * MOVIMENTOS.length)], f = FOLHAS[nome];
+        tocarFolha(nome, Math.round(f.n / f.fps * 1000));
+      }
+      proxMov = Date.now() + 10000 + Math.random() * 10000;
+    }
+  }
 
   /* ---------- atalho no topo do site: o rostinho do Chapinha ao lado do logo ---------- */
   (function botaoTopo() {
@@ -693,6 +747,17 @@
     b.addEventListener('click', () => {
       if (painel.hidden) abrir(); else fechar();
     });
+    const img = b.querySelector('img');
+    (function mexer() {
+      setTimeout(() => {
+        if (!reduzMov.matches && !document.hidden && painel.hidden) {
+          b.classList.remove('mexe'); void b.offsetWidth; b.classList.add('mexe');
+          img.src = IMG + 'piscando.webp';
+          setTimeout(() => { img.src = IMG + 'fechada.webp'; }, 160);
+        }
+        mexer();
+      }, 15000 + Math.random() * 15000);
+    })();
   })();
 
   painel.querySelector('form').addEventListener('submit', e => { e.preventDefault(); const t = campo.value; campo.value = ''; enviar(t); });

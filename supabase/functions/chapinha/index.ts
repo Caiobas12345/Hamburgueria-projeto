@@ -8,7 +8,7 @@
 // Opcionais (voz do Nikolas nas respostas da IA, via ElevenLabs):
 //   ELEVENLABS_API_KEY  chave da API do ElevenLabs (SEGREDO). Ponha um limite de créditos nela lá no ElevenLabs.
 //   ELEVENLABS_VOZ      Voice ID do Nikolas (o mesmo das falas gravadas)
-//   Sem esses dois, ou se o crédito acabar, o site usa a voz do navegador.
+//   Sem esses dois, ou se o crédito acabar, o Chapinha só escreve (não usa a voz do navegador).
 // SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY já existem automaticamente.
 //
 // Proteções:
@@ -29,6 +29,8 @@ const MODELO = "claude-haiku-5-5";
 const MAX_TOKENS = 300;
 const LIMITE_PESSOA = 20;   // perguntas para a IA por pessoa por dia
 const TETO_DIA = 300;       // perguntas para a IA no site inteiro por dia
+const LIMITE_VOZ = 60;      // falas geradas (respostas com dados do site) por pessoa por dia
+const TETO_VOZ = 800;       // falas geradas + perguntas para a IA no site inteiro por dia
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -41,7 +43,7 @@ const resposta = (status: number, corpo: unknown) =>
 type Msg = { quem: string; texto: string };
 
 // gera o áudio da resposta com a voz do Nikolas (mesmo modelo e ajustes das falas gravadas).
-// Qualquer falha devolve "" e o site fala com a voz do navegador.
+// Qualquer falha devolve "" e o site só mostra o texto.
 async function vozNikolas(texto: string): Promise<string> {
   if (!CHAVE_VOZ || !/^[A-Za-z0-9]{10,40}$/.test(VOZ_ID)) return "";
   try {
@@ -140,11 +142,27 @@ async function chaveDaPessoa(req: Request, sb: ReturnType<typeof createClient>) 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return resposta(405, { erro: "Método não permitido" });
-  if (!CHAVE_IA || !SERVICE_KEY) return resposta(200, { erro: "ia_desligada" });
+  if (!SERVICE_KEY) return resposta(200, { erro: "ia_desligada" });
 
   // ---- entrada (valida tudo, não confia no navegador) ----
-  let corpo: { pergunta?: unknown; historico?: unknown } = {};
+  let corpo: { pergunta?: unknown; historico?: unknown; falar?: unknown } = {};
   try { corpo = await req.json(); } catch { return resposta(400, { erro: "Corpo inválido" }); }
+
+  // ---- modo "falar": só gera a voz do Nikolas para uma resposta curta do próprio site ----
+  // (respostas com dados, como "seu pedido 44 tá entregue"). Tem limite próprio por pessoa.
+  if (typeof corpo.falar === "string") {
+    const texto = corpo.falar.replace(/\s+/g, " ").trim().slice(0, 240);
+    if (!texto) return resposta(400, { erro: "Texto vazio" });
+    const sbv = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false } });
+    const chaveV = "v:" + (await chaveDaPessoa(req, sbv)).slice(0, 70);
+    const { data: sit, error: erroV } = await sbv.rpc("chapinha_contar", { p_chave: chaveV, p_limite: LIMITE_VOZ, p_teto: TETO_VOZ });
+    if (erroV) return resposta(200, { erro: "limite_indisponivel" });
+    if (sit !== "ok") return resposta(200, { limite: sit });
+    const audio = await vozNikolas(texto);
+    return resposta(200, audio ? { audio } : { erro: "voz_indisponivel" });
+  }
+
+  if (!CHAVE_IA) return resposta(200, { erro: "ia_desligada" });
   const pergunta = typeof corpo.pergunta === "string" ? corpo.pergunta.trim().slice(0, 300) : "";
   if (!pergunta) return resposta(400, { erro: "Pergunta vazia" });
   const historico: Msg[] = Array.isArray(corpo.historico)

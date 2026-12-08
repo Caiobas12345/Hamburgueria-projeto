@@ -100,12 +100,9 @@
     const t = textoParaLer();
     if (!t) return;
     const u = new SpeechSynthesisUtterance(t);
-    if (PNC.vozChapinha) PNC.vozChapinha(u);   // lê com o tom do Chapinha (js/chapinha.js)
-    else {
-      u.lang = 'pt-BR';
-      const voz = fala.getVoices().find(v => /^pt(-|_)BR/i.test(v.lang));
-      if (voz) u.voice = voz;
-    }
+    u.lang = 'pt-BR';
+    const voz = fala.getVoices().find(v => /^pt(-|_)BR/i.test(v.lang));
+    if (voz) u.voice = voz;
     u.onend = u.onerror = () => { falando = false; atualizarOuvir(); };
     fala.cancel();
     fala.speak(u);
