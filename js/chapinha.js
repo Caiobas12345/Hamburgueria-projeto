@@ -912,7 +912,7 @@
       if (window.Chapinha3D) return Promise.resolve(window.Chapinha3D);
       if (!carregando) carregando = new Promise((ok, erro) => {
         const s = document.createElement('script');
-        s.src = 'js/chapinha3d.js?v=5';
+        s.src = 'js/chapinha3d.js?v=6';
         s.onload = () => (window.Chapinha3D ? ok(window.Chapinha3D) : erro(new Error('sem Chapinha3D')));
         s.onerror = () => { carregando = null; erro(new Error('não carregou')); };
         document.head.appendChild(s);

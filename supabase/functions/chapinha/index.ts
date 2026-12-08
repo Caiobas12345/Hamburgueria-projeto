@@ -16,7 +16,7 @@
 //   - pergunta e histórico com tamanho máximo
 //   - o cardápio e os dados da loja são lidos do banco aqui, não vêm do navegador
 //   - resposta curta (MAX_TOKENS), modelo mais barato (Claude Haiku)
-//   - voz com o modelo Flash do ElevenLabs (o mais rápido)
+//   - voz animada com o Eleven v4 (o mesmo das falas gravadas); Flash de reserva
 // =====================================================================
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -47,18 +47,20 @@ type Msg = { quem: string; texto: string };
 // Qualquer falha devolve "" e o site só mostra o texto.
 async function vozNikolas(texto: string): Promise<string> {
   if (!CHAVE_VOZ || !/^[A-Za-z0-9]{10,40}$/.test(VOZ_ID)) return "";
-  // 1º Flash v2.5 (o mais rápido do ElevenLabs, ~75 ms) falando 10% mais rápido;
-  // se ele recusar por algum motivo, tenta o modelo de antes para não ficar sem voz
+  // Animado como nas falas gravadas: mesmo modelo delas (Eleven v4, o expressivo), estabilidade mais baixa
+  // (mais emoção) e a marcação [excited] no começo, que o v4 entende como "fale empolgado".
+  // Se o v4 recusar, tenta o Flash (mais rápido, mas mais neutro) para não ficar sem voz.
+  const limpo = texto.slice(0, 480);
   const tentativas = [
-    { model_id: "eleven_flash_v2_5", voice_settings: { stability: 0.5, similarity_boost: 0.75, speed: 1.1 } },
-    { model_id: "eleven_v4", voice_settings: { stability: 0.5, similarity_boost: 0.75 } },
+    { model_id: "eleven_v4", text: "[excited] " + limpo, voice_settings: { stability: 0.3, similarity_boost: 0.8, style: 0.45, use_speaker_boost: true, speed: 1.0 } },
+    { model_id: "eleven_flash_v2_5", text: limpo, voice_settings: { stability: 0.35, similarity_boost: 0.8, speed: 1.0 } },
   ];
   for (const t of tentativas) {
     try {
       const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${VOZ_ID}?output_format=mp3_44100_64`, {
         method: "POST",
         headers: { "xi-api-key": CHAVE_VOZ, "content-type": "application/json", accept: "audio/mpeg" },
-        body: JSON.stringify({ text: texto.slice(0, 500), ...t }),
+        body: JSON.stringify(t),
         signal: AbortSignal.timeout(15000),
       });
       if (!r.ok) {
@@ -141,7 +143,7 @@ function montarContexto(cfg: Record<string, unknown>, cats: Record<string, unkno
 }
 
 const REGRAS = `Você é o Chapinha, o chapeiro (mascote) da hamburgueria Pão na Chapa. Você conversa no site com clientes.
-Jeito de falar: português do Brasil, simpático, informal e animado, como um chapeiro gente boa. Frases curtas.
+Jeito de falar: português do Brasil, simpático, informal e MUITO animado, como um chapeiro gente boa que ama o que faz. Frases curtas, com energia e exclamações (ex.: "Opa!", "Bora!", "Fica uma delícia!"). Sua resposta vira voz, então escreva do jeito que se fala.
 Regras:
 1. Antes de responder, leia a pergunta inteira e entenda o que a pessoa quer de verdade (ex.: "vocês são seguros com minha senha?" é sobre segurança, não sobre como criar conta). Responda exatamente isso, com a informação mais útil primeiro.
 2. No máximo 4 frases curtas (até 80 palavras). Sem markdown, sem listas, no máximo 1 emoji. Se fizer sentido, termine dizendo onde clicar no site.

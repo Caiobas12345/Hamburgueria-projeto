@@ -910,15 +910,15 @@ new MutationObserver(() => {
 
 /* acompanhar o pedido: muda de papel conforme o status */
 const PAPEL_STATUS = {
-  aguardando_confirmacao: ['espera', 'Tô esperando a loja confirmar seu pedido...'],
-  aguardando_pagamento: ['espera', 'Tô esperando o pagamento ser confirmado...'],
-  pagamento_aprovado: [null, 'Pagamento aprovado! Já já vai pra chapa.', 'joinha'],
-  confirmado: [null, 'Pedido confirmado! Já já vai pra chapa.', 'joinha'],
-  em_preparo: ['chapa', 'Tô preparando seu pedido na chapa!'],
-  pronto: ['sacola', 'Seu pedido tá prontinho!'],
-  aguardando_entregador: ['sacola', 'Pronto! Só esperando o entregador.'],
-  saiu_entrega: ['moto', 'Saí pra entrega! Já tô a caminho!'],
-  entregue: [null, 'Entregue! Bom apetite!', 'comemorar'],
+  aguardando_confirmacao: ['espera', 'Opa, seu pedido chegou aqui na loja! Já já a gente confirma!'],
+  aguardando_pagamento: ['espera', 'Assim que o pagamento cair, eu já esquento a chapa!'],
+  pagamento_aprovado: [null, 'Pagamento aprovado! Bora pra chapa!', 'joinha'],
+  confirmado: [null, 'Pedido confirmado! Bora pra chapa!', 'joinha'],
+  em_preparo: ['chapa', 'Olha o barulhinho da chapa! Tô preparando seu pedido!'],
+  pronto: ['sacola', 'Prontinho! Seu pedido tá saindo quentinho!'],
+  aguardando_entregador: ['sacola', 'Tá pronto! O entregador já tá vindo buscar!'],
+  saiu_entrega: ['moto', 'Vrum vrum! Saí pra entrega, já tô a caminho!'],
+  entregue: [null, 'Chegou! Bom apetite, aproveita!', 'comemorar'],
   cancelado: ['triste', 'Poxa, esse pedido foi cancelado.']
 };
 let pedidoVisto = '';
