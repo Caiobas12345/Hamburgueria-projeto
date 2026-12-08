@@ -47,27 +47,35 @@ type Msg = { quem: string; texto: string };
 // Qualquer falha devolve "" e o site só mostra o texto.
 async function vozNikolas(texto: string): Promise<string> {
   if (!CHAVE_VOZ || !/^[A-Za-z0-9]{10,40}$/.test(VOZ_ID)) return "";
-  try {
-    const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${VOZ_ID}?output_format=mp3_44100_64`, {
-      method: "POST",
-      headers: { "xi-api-key": CHAVE_VOZ, "content-type": "application/json", accept: "audio/mpeg" },
-      // Flash v2.5: o modelo mais rápido do ElevenLabs (~75 ms), mesma voz do Nikolas; speed 1.1 = fala um pouco mais rápido
-      body: JSON.stringify({ text: texto.slice(0, 500), model_id: "eleven_flash_v2_5", voice_settings: { stability: 0.5, similarity_boost: 0.75, speed: 1.1 } }),
-      signal: AbortSignal.timeout(15000),
-    });
-    if (!r.ok) {
-      console.error("chapinha: voz respondeu", r.status, (await r.text()).slice(0, 200));
-      return "";
+  // 1º Flash v2.5 (o mais rápido do ElevenLabs, ~75 ms) falando 10% mais rápido;
+  // se ele recusar por algum motivo, tenta o modelo de antes para não ficar sem voz
+  const tentativas = [
+    { model_id: "eleven_flash_v2_5", voice_settings: { stability: 0.5, similarity_boost: 0.75, speed: 1.1 } },
+    { model_id: "eleven_v4", voice_settings: { stability: 0.5, similarity_boost: 0.75 } },
+  ];
+  for (const t of tentativas) {
+    try {
+      const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${VOZ_ID}?output_format=mp3_44100_64`, {
+        method: "POST",
+        headers: { "xi-api-key": CHAVE_VOZ, "content-type": "application/json", accept: "audio/mpeg" },
+        body: JSON.stringify({ text: texto.slice(0, 500), ...t }),
+        signal: AbortSignal.timeout(15000),
+      });
+      if (!r.ok) {
+        console.error("chapinha: voz respondeu", t.model_id, r.status, (await r.text()).slice(0, 200));
+        if (r.status === 401 || r.status === 429) return "";   // chave ou créditos: não adianta tentar outro modelo
+        continue;
+      }
+      const bytes = new Uint8Array(await r.arrayBuffer());
+      if (bytes.length > 600_000) return "";
+      let bin = "";
+      for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      return "data:audio/mpeg;base64," + btoa(bin);
+    } catch (e) {
+      console.error("chapinha: falha na voz", t.model_id, String(e).slice(0, 200));
     }
-    const bytes = new Uint8Array(await r.arrayBuffer());
-    if (bytes.length > 600_000) return "";
-    let bin = "";
-    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-    return "data:audio/mpeg;base64," + btoa(bin);
-  } catch (e) {
-    console.error("chapinha: falha na voz", String(e).slice(0, 200));
-    return "";
   }
+  return "";
 }
 
 const brl = (v: unknown) => "R$ " + Number(v ?? 0).toFixed(2).replace(".", ",");
