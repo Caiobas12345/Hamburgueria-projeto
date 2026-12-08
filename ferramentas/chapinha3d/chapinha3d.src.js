@@ -1108,25 +1108,17 @@ document.addEventListener('pnc:janela-fechada', () => {
 });
 
 /* ---------------------------------------------------------------------
-   DATAS ESPECIAIS (ele mesmo lê a data do aparelho)
-   Para mudar: ANIVERSARIO_LOJA = 'MM-DD' e JOGOS_DO_BRASIL = ['AAAA-MM-DD', ...]
+   ROUPA ESPECIAL: só quando a pessoa escolhe (configurações do Chapinha ou
+   "Chapinha, modo Natal"). '' = chapeiro, 'natal' = gorro de Papai Noel,
+   'festa' = chapéu de festa, 'brasil' = camisa amarela e verde.
 --------------------------------------------------------------------- */
-const ANIVERSARIO_LOJA = '';             // ex.: '03-15' → chapéu de festa nesse dia
-const JOGOS_DO_BRASIL = [];              // ex.: ['2027-06-20'] → camisa do Brasil nesses dias
-function dataEspecial(d = new Date()) {
-  const md = String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  const ymd = d.getFullYear() + '-' + md;
-  if (JOGOS_DO_BRASIL.includes(ymd)) return 'brasil';
-  if (ANIVERSARIO_LOJA && md === ANIVERSARIO_LOJA) return 'festa';
-  if (d.getMonth() === 11 && d.getDate() <= 25) return 'natal';
-  if ((d.getMonth() === 11 && d.getDate() >= 26) || md === '01-01') return 'festa';
-  return '';
-}
-const FRASE_DATA = {
-  natal: 'Ho ho ho! Feliz Natal do Pão na Chapa!',
-  festa: ANIVERSARIO_LOJA ? 'Hoje é dia de festa no Pão na Chapa!' : 'Feliz Ano Novo! Bora começar com um lanchão?',
-  brasil: 'Hoje tem jogo do Brasil! Bora torcer com um lanche?'
-};
+let roupaAtual = '';
+try { roupaAtual = localStorage.getItem('pnc_c3_roupa') || ''; } catch (e) { /* sem armazenamento */ }
+document.addEventListener('chapinha:roupa', e => {
+  roupaAtual = e.detail || '';
+  if (E.modo === 'canto' && roupaAtual) gesto(roupaAtual === 'natal' ? 'acenar' : 'comemorar', 1800);
+});
+const dataEspecial = () => roupaAtual;
 
 /* ---------------------------------------------------------------------
    CHUVA: previsão do tempo da cidade da loja (Open-Meteo, grátis, sem chave)
@@ -1163,9 +1155,7 @@ async function aoChegar() {
   if (E.modo !== 'canto') return;
   const hoje = new Date().toDateString();
   const jaHoje = localStorage.getItem('pnc_c3_saudou') === hoje;
-  const data = dataEspecial();
-  if (!jaHoje && data) { try { localStorage.setItem('pnc_c3_saudou', hoje); } catch (e) { /* */ } gesto('acenar', 1800, FRASE_DATA[data]); await espera(4200); }
-  else if (!jaHoje && E.chuva) { try { localStorage.setItem('pnc_c3_saudou', hoje); } catch (e) { /* */ } gesto('joinha', 1500, 'Dia de chuva pede hambúrguer em casa!'); await espera(4200); }
+  if (!jaHoje && E.chuva) { try { localStorage.setItem('pnc_c3_saudou', hoje); } catch (e) { /* */ } gesto('joinha', 1500, 'Dia de chuva pede hambúrguer em casa!'); await espera(4200); }
   // carrinho esperando: tem item e a última visita foi há mais de 20 minutos
   const qtd = PNC.carrinho && PNC.carrinho.itens ? PNC.carrinho.itens().length : 0;
   if (qtd && ultima && Date.now() - ultima > 20 * 60000 && E.modo === 'canto' && !E.papel) {

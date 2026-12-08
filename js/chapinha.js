@@ -87,6 +87,11 @@
     { id: 'aparecer', re: /\b((aparece|apareca|aparecer|vem|fica) (ai|aqui|na tela|no site|pra mim|no canto|no cantinho)|vem pro site|quero te ver|sai do chat)\b/, r: () => ({ texto: 'Opa, tô aqui no cantinho da tela! Toca em mim quando precisar.', acao3d: 'aparecer' }) },
     { id: 'voltar', re: /\b(volta pro (seu )?(canto|cantinho|lugar)|pode voltar|para de passear|chega de passear|volta pra (la|ca))\b/, r: () => ({ texto: 'Beleza, tô voltando pro meu cantinho!', acao3d: 'voltar' }) },
     { id: 'sumir', re: /\b(some|sumir|suma|se esconde|esconde|sai da tela|guarda o chapinha|desaparece|desaparecer)\b/, r: () => ({ texto: 'Tá bom, vou me esconder. Quando quiser, é só falar: Chapinha, aparece aqui!', acao3d: 'sumir' }) },
+    { id: 'roupa', re: /\b(modo (natal|festa|brasil|copa|normal)|roupa (de natal|de festa|normal)|gorro|papai noel|chapeu de festa|camisa do brasil|tira (o gorro|o chapeu|a fantasia|a roupa)|volta (pro|ao) normal)\b/, r: t => {
+      const qual = /natal|gorro|papai noel/.test(t) && !/tira/.test(t) ? 'natal' : /festa/.test(t) && !/tira/.test(t) ? 'festa' : /brasil|copa/.test(t) && !/tira/.test(t) ? 'brasil' : '';
+      PNC.chap3d.roupa(qual);
+      return { texto: { natal: 'Ho ho ho! Modo Natal ligado!', festa: 'Chapéu de festa na cabeça! Bora comemorar!', brasil: 'Camisa do Brasil vestida! Bora torcer!', '': 'Pronto, voltei pra minha roupa de chapeiro!' }[qual], acao3d: 'aparecer' };
+    } },
     { id: 'quem', re: /\b(quem e voce|quem e vc|quem voce e|seu nome|voce e quem|quem e o chapinha|o que voce faz|voce e um robo|voce e uma ia)\b/, r: () => ({ audio: 'quem_sou' }) },
     { id: 'cancelar', re: /\b(cancel|desist|desfazer o pedido|mudar (o|meu) pedido|trocar (o|meu) pedido|alterar (o|meu) pedido)/, r: () => ({ audio: 'cancelar', botoes: [{ rotulo: 'Meus pedidos', href: '#conta/pedidos' }].concat(botaoZap()) }) },
     { id: 'meu_pedido', re: /\b(meu pedido|meus pedidos|ultimo pedido|status do pedido|acompanh|cade|onde (esta|ta) (o )?(meu|minha)|chegando|demorando|ja saiu|saiu (pra|para) entrega|vai chegar|quando chega)/, r: meuPedido },
@@ -241,7 +246,7 @@
     return perguntarIA(pergunta);
   }
   // assuntos que sempre usam a resposta do próprio site (ações ou dados que a IA não vê)
-  const SEMPRE_LOCAL = ['danca', 'piada', 'meu_pedido', 'ola', 'tchau', 'obrigado', 'passeio', 'aparecer', 'voltar', 'sumir'];
+  const SEMPRE_LOCAL = ['danca', 'piada', 'meu_pedido', 'ola', 'tchau', 'obrigado', 'passeio', 'aparecer', 'voltar', 'sumir', 'roupa'];
   const PEDE_RACIOCINIO = /\b(segur|seguranca|privacidade|confiave|confiar|confio|hacker|hackea|vaza|roub|golpe|criptograf|protegid|protege|lgpd|meus dados|guarda(m)? (o |meu |os |minha )|salva(m)? (o |meu |minha )|por ?que|porque|pq|diferenca|explica|vale a pena|compensa|opiniao|e se\b|mesmo se\b|ao inves|em vez|ou entao|comparad|qual a vantagem|serve pra que)/;
   function pensarComIA(t, c) {
     if (!c.assunto && !c.produto) return false;          // já vai pra IA de qualquer jeito
@@ -308,8 +313,6 @@
   function tocarMp3(nome, id, url) {
     return new Promise(ok => {
       const a = new Audio(url || AUDIO + nome + '.mp3');
-      a.preservesPitch = true;
-      a.defaultPlaybackRate = a.playbackRate = 1.1;   // fala um pouquinho mais rápido (sem mudar o tom da voz)
       audioAtual = a;
       let foi = false;
       const fim = tocou => { if (foi) return; foi = true; if (audioAtual === a) audioAtual = null; ok(tocou); };
@@ -562,6 +565,12 @@
         <label><input type="radio" name="chpModo" value="chat"><span><b>Chapinha chat</b><small>Conversa por mensagens, com histórico</small></span></label>
         <label><input type="radio" name="chpModo" value="visual"><span><b>Chapinha visual</b><small>Ele aparece inteiro e você fala pelo microfone</small></span></label>
       </fieldset>
+      <fieldset class="chp-modos chp-roupas"><legend>Roupa do Chapinha</legend>
+        <label><input type="radio" name="chpRoupa" value=""><span><b>Chapeiro</b><small>A roupa de sempre</small></span></label>
+        <label><input type="radio" name="chpRoupa" value="natal"><span><b>Modo Natal</b><small>Gorro de Papai Noel</small></span></label>
+        <label><input type="radio" name="chpRoupa" value="festa"><span><b>Modo festa</b><small>Chapéu de festa (aniversário, Ano Novo)</small></span></label>
+        <label><input type="radio" name="chpRoupa" value="brasil"><span><b>Modo Brasil</b><small>Camisa amarela e verde em dia de jogo</small></span></label>
+      </fieldset>
       <label class="chp-voz-op"><input type="checkbox" data-chp-3d-op><span><b>Chapinha no site</b><small>Ele fica num cantinho da tela, olhando pra onde você mexe</small></span></label>
       <label class="chp-voz-op"><input type="checkbox" data-chp-voz-op><span><b>Voz do Chapinha</b><small>Ele fala as respostas em voz alta</small></span></label>
       <div class="chp-musica-op">
@@ -673,7 +682,7 @@
     config.hidden = !abre;
     painel.classList.toggle('config-on', abre);
     painel.querySelector('[data-chp-config]').setAttribute('aria-expanded', String(abre));
-    if (abre) { aplicarModo(); atualizarMudo(); mostrarMusica(); config.querySelector('[data-chp-3d-op]').checked = PNC.chap3d.ligado(); const r = config.querySelector('[name="chpModo"]:checked'); if (r) r.focus(); }
+    if (abre) { aplicarModo(); atualizarMudo(); mostrarMusica(); config.querySelector('[data-chp-3d-op]').checked = PNC.chap3d.ligado(); config.querySelectorAll('[name="chpRoupa"]').forEach(r => { r.checked = r.value === PNC.chap3d.roupa(); }); const r = config.querySelector('[name="chpModo"]:checked'); if (r) r.focus(); }
     else painel.querySelector('[data-chp-config]').focus();
   }
   async function mostrarMusica() {
@@ -700,6 +709,7 @@
     }
     if (e.target.matches('[data-chp-voz-op]')) definirMudo(!e.target.checked);
     if (e.target.matches('[data-chp-3d-op]')) PNC.chap3d.acao(e.target.checked ? 'aparecer' : 'sumir');
+    if (e.target.name === 'chpRoupa') { PNC.chap3d.roupa(e.target.value); if (e.target.value) PNC.chap3d.acao('aparecer'); }
   });
 
   /* ---------- abrir / fechar ---------- */
@@ -902,7 +912,7 @@
       if (window.Chapinha3D) return Promise.resolve(window.Chapinha3D);
       if (!carregando) carregando = new Promise((ok, erro) => {
         const s = document.createElement('script');
-        s.src = 'js/chapinha3d.js?v=4';
+        s.src = 'js/chapinha3d.js?v=5';
         s.onload = () => (window.Chapinha3D ? ok(window.Chapinha3D) : erro(new Error('sem Chapinha3D')));
         s.onerror = () => { carregando = null; erro(new Error('não carregou')); };
         document.head.appendChild(s);
@@ -923,6 +933,13 @@
     // esconde-esconde: se colocar aqui o código de um cupom que existe no painel (ex.: 'ACHEI5'),
     // quem achar o Chapinha escondido ganha esse cupom. Vazio = só um elogio.
     const cupomEsconde = '';
-    return { acao, ligado, cupomEsconde };
+    // roupa especial (só quando a pessoa escolhe): '' chapeiro, 'natal', 'festa' ou 'brasil'
+    function roupa(qual) {
+      if (qual === undefined) { try { return localStorage.getItem('pnc_c3_roupa') || ''; } catch (e) { return ''; } }
+      try { localStorage.setItem('pnc_c3_roupa', qual || ''); } catch (e) { /* sem armazenamento */ }
+      document.dispatchEvent(new CustomEvent('chapinha:roupa', { detail: qual || '' }));
+      return qual || '';
+    }
+    return { acao, ligado, cupomEsconde, roupa };
   })();
 })();
