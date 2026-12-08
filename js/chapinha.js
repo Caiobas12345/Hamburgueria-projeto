@@ -76,31 +76,35 @@
      função que monta a resposta: { audio, texto, extra, botoes }
      - audio: nome da fala fixa (toca o MP3);   extra: texto falado pela voz do navegador depois */
   let proxPiada = Math.floor(Math.random() * 3);
+  /* A ORDEM IMPORTA: o primeiro assunto que combinar responde.
+     Primeiro os assuntos bem específicos (login, cupom, cancelar...), depois os gerais
+     ("como faço um pedido", cardápio) e por último cumprimentos. Teste novas frases em
+     PNC.chapinha.assunto('sua pergunta') no console do navegador. */
   const ASSUNTOS = [
-    { id: 'danca', re: /\b(danc|danca|dancar|rebol|bota (um )?som|solta o som|toca (uma )?musica|musica)/, r: () => ({ audio: 'danca', danca: true }) },
-    { id: 'piada', re: /\b(piada|piadas|engracad|me faz rir|me faca rir|conta (uma|algo)|anedota|charada)/, r: () => ({ audio: 'piada' + (proxPiada++ % 3 + 1) }) },
-    { id: 'tchau', re: /\b(tchau|ate mais|ate logo|falou|flw)\b/, r: () => ({ audio: 'tchau' }) },
-    { id: 'obrigado', re: /\b(obrigad|valeu|vlw|brigad|show|top demais)/, r: () => ({ audio: 'obrigado' }) },
-    { id: 'quem', re: /\b(quem e voce|quem e vc|seu nome|voce e quem|chapinha)\b/, r: () => ({ audio: 'quem_sou' }) },
-    { id: 'meu_pedido', re: /\b(meu pedido|meus pedidos|status|acompanh|cade|onde (esta|ta)|chegando|demor|ja saiu|saiu pra entrega)/, r: meuPedido },
-    { id: 'cancelar', re: /\b(cancel|desist|mudar o pedido|trocar o pedido|alterar o pedido)/, r: () => ({ audio: 'cancelar', botoes: [{ rotulo: 'Meus pedidos', href: '#conta/pedidos' }].concat(botaoZap()) }) },
-    { id: 'fazer_pedido', re: /\b(como (eu )?(faco|faz|fazer|peco|pedir|compro|comprar)|fazer (um )?pedido|quero pedir|quero comprar|como funciona)/, r: () => ({ audio: 'fazer_pedido', botoes: [{ rotulo: 'Abrir o cardápio', href: '#cardapio' }, { rotulo: 'Ver o carrinho', href: '#carrinho' }] }) },
-    { id: 'compartilhar', re: /\b(compartilh|mandar (o |meu )?carrinho|enviar (o |meu )?carrinho|amigo)/, r: () => ({ audio: 'compartilhar', botoes: [{ rotulo: 'Abrir o carrinho', href: '#carrinho' }] }) },
-    { id: 'carrinho', re: /\b(carrinho|sacola|cesta)\b/, r: carrinho },
-    { id: 'cupom', re: /\b(cupom|cupons|codigo de desconto|voucher)\b/, r: () => ({ audio: 'cupom', botoes: [{ rotulo: 'Ir pro carrinho', href: '#carrinho' }] }) },
+    { id: 'danca', re: /\b(danc|rebol|bota (um )?som|solta o som|toca (uma )?musica|coloca (uma )?musica)/, r: () => ({ audio: 'danca', danca: true }) },
+    { id: 'piada', re: /\b(piada|piadas|engracad|me faz rir|me faca rir|conta (uma|algo) (piada|engracad)|conta uma|anedota|charada)/, r: () => ({ audio: 'piada' + (proxPiada++ % 3 + 1) }) },
+    { id: 'quem', re: /\b(quem e voce|quem e vc|quem voce e|seu nome|voce e quem|quem e o chapinha|o que voce faz|voce e um robo|voce e uma ia)\b/, r: () => ({ audio: 'quem_sou' }) },
+    { id: 'cancelar', re: /\b(cancel|desist|desfazer o pedido|mudar (o|meu) pedido|trocar (o|meu) pedido|alterar (o|meu) pedido)/, r: () => ({ audio: 'cancelar', botoes: [{ rotulo: 'Meus pedidos', href: '#conta/pedidos' }].concat(botaoZap()) }) },
+    { id: 'meu_pedido', re: /\b(meu pedido|meus pedidos|ultimo pedido|status do pedido|acompanh|cade|onde (esta|ta) (o )?(meu|minha)|chegando|demorando|ja saiu|saiu (pra|para) entrega|vai chegar|quando chega)/, r: meuPedido },
+    { id: 'conta', re: /\b(login|logar|loga|entrar|entro|cadastr|senha|registr|cri(o|ar) (uma |minha )?conta|abrir (uma )?conta|minha conta|fazer (uma )?conta|perfil|meu endereco|meus enderecos|mudar (o |meu )?endereco|trocar (o |meu )?endereco|sair da conta|trocar de conta|google)/, r: () => ({ audio: 'conta', botoes: [PNC.sessao && PNC.sessao.user ? { rotulo: 'Minha conta', href: '#conta' } : { rotulo: 'Entrar', href: '#entrar' }] }) },
+    { id: 'cupom', re: /\b(cupom|cupons|codigo de desconto|codigo promocional|voucher)\b/, r: () => ({ audio: 'cupom', botoes: [{ rotulo: 'Ir pro carrinho', href: '#carrinho' }] }) },
+    { id: 'compartilhar', re: /\b(compartilh|mandar (o |meu )?carrinho|enviar (o |meu )?carrinho|carrinho (pra|para) (um |meu )?amig)/, r: () => ({ audio: 'compartilhar', botoes: [{ rotulo: 'Abrir o carrinho', href: '#carrinho' }] }) },
+    { id: 'tema', re: /\b(tema|modo escuro|modo noturno|dark mode|modo claro|tela escura|fundo escuro|site escuro|(deixar|deixo|fica|ficar) (o site )?escuro|cor do site)\b/, r: () => ({ audio: 'tema', botoes: [{ rotulo: 'Trocar o tema agora', acao: 'tema' }] }) },
+    { id: 'acessibilidade', re: /\b(acessib|letra maior|aument(o|ar) (a )?letra|tamanho da letra|fonte maior|texto maior|contraste|ler a pagina|leitura|voz alta|enxergo|nao enxergo|cego|daltonism|libras|surdo)/, r: () => ({ audio: 'acessibilidade', botoes: [{ rotulo: 'Abrir a acessibilidade', acao: 'a11y' }] }) },
+    { id: 'pagamento', re: /\b(pag(a|o|ar|amento|amentos)|pix|cartao|credito|debito|dinheiro|troco|maquininha|vale refeicao)\b/, r: pagamento },
+    { id: 'minimo', re: /\b(pedido minimo|valor minimo|minimo)\b/, r: minimo },
+    { id: 'entrega', re: /\b(entrega|entregam|entregar|frete|taxa|bairro|delivery|motoboy|retira|retirada|buscar (ai|no local|na loja)|tempo de entrega|quanto tempo)/, r: entrega },
+    { id: 'horario', re: /\b(horario|aberto|aberta|abre|abrem|fecha que|que horas fecha|fecham|fechado|funcionando|que horas|funciona hoje|funcionam)/, r: horario },
+    { id: 'contato', re: /\b(whatsapp|whats|zap|telefone|contato|atendente|falar com (alguem|uma pessoa|humano|o dono|a loja)|endereco da loja|onde fica|onde voces ficam|localizacao|instagram)/, r: contato },
     { id: 'promocoes', re: /\b(promo|promocao|promocoes|desconto|oferta|barganha)/, r: promocoes },
     { id: 'combos', re: /\bcombo/, r: combos },
     { id: 'barato', re: /\b(barat|mais em conta|economic|menor preco|pouco dinheiro)/, r: barato },
-    { id: 'recomenda', re: /\b(recomenda|sugest|sugere|indica|mais pedid|mais vendid|melhor|famos|carro chefe|o que eu peco)/, r: recomenda },
-    { id: 'horario', re: /\b(horario|aberto|aberta|abre|fecha|funcionando|que horas|hoje tem)/, r: horario },
-    { id: 'entrega', re: /\b(entrega|entregam|frete|taxa|bairro|delivery|retira|retirada|buscar no local|tempo de entrega|quanto tempo)/, r: entrega },
-    { id: 'pagamento', re: /\b(pag(a|o|ar|amento)|pix|cartao|credito|debito|dinheiro|troco)\b/, r: pagamento },
-    { id: 'minimo', re: /\b(pedido minimo|valor minimo|minimo)\b/, r: minimo },
-    { id: 'contato', re: /\b(whatsapp|whats|zap|telefone|contato|atendente|falar com (alguem|uma pessoa|humano)|endereco|onde fica|localizacao|instagram)/, r: contato },
-    { id: 'conta', re: /\b(conta|login|logar|entrar|cadastr|senha|registr|perfil)\b/, r: () => ({ audio: 'conta', botoes: [PNC.sessao && PNC.sessao.user ? { rotulo: 'Minha conta', href: '#conta' } : { rotulo: 'Entrar', href: '#entrar' }] }) },
-    { id: 'tema', re: /\b(tema|escuro|noturno|dark|claro|cor do site)\b/, r: () => ({ audio: 'tema', botoes: [{ rotulo: 'Trocar o tema agora', acao: 'tema' }] }) },
-    { id: 'acessibilidade', re: /\b(acessib|letra|fonte|texto maior|aumentar|contraste|ler a pagina|leitura|voz alta|enxergo|cego|daltonism)/, r: () => ({ audio: 'acessibilidade', botoes: [{ rotulo: 'Abrir a acessibilidade', acao: 'a11y' }] }) },
-    { id: 'cardapio', re: /\b(cardapio|menu|lanche|lanches|o que tem|o que voces tem|opcoes|hamburguer|hamburgueres|burger)\b/, r: () => ({ audio: 'cardapio', extra: categoriasTexto(), botoes: [{ rotulo: 'Abrir o cardápio', href: '#cardapio' }] }) },
+    { id: 'recomenda', re: /\b(recomenda|sugest|sugere|indica (um|algum)|me indica|mais pedid|mais vendid|o melhor|qual (e )?o melhor|famos|carro chefe|o que eu peco|o que pedir|o que voce pediria)/, r: recomenda },
+    { id: 'carrinho', re: /\b(carrinho|sacola|cesta)\b/, r: carrinho },
+    { id: 'fazer_pedido', re: /\b(como (eu )?(faco|faz|fazer|consigo fazer|consigo) (um |o |meu )?(pedido|pedir|compra)|como (eu )?(peco|pedir|compro|comprar|encomendo)|fazer (um )?pedido|(pra|para) pedir|quero pedir|quero comprar|quero fazer um pedido|como funciona o site|como (eu )?uso o site)/, r: () => ({ audio: 'fazer_pedido', botoes: [{ rotulo: 'Abrir o cardápio', href: '#cardapio' }, { rotulo: 'Ver o carrinho', href: '#carrinho' }] }) },
+    { id: 'cardapio', re: /\b(cardapio|menu|o que (voces )?tem|o que tem (pra|para) comer|quais (sao os )?lanches|opcoes de lanche|lista de lanches)/, r: () => ({ audio: 'cardapio', extra: categoriasTexto(), botoes: [{ rotulo: 'Abrir o cardápio', href: '#cardapio' }] }) },
+    { id: 'obrigado', re: /\b(obrigad|valeu|vlw|brigad|agradeco)/, r: () => ({ audio: 'obrigado' }) },
+    { id: 'tchau', re: /\b(tchau|ate mais|ate logo|ate a proxima|falou|flw)\b/, r: () => ({ audio: 'tchau' }) },
     { id: 'ola', re: /^(oi+|ola|opa|eai|e ai|eae|salve|bom dia|boa tarde|boa noite|hey|hello|fala)\b/, r: () => ({ audio: 'ola' }) }
   ];
 
@@ -207,6 +211,7 @@
       }
       if (s > nota) { nota = s; melhor = p; }
     }
+    if (melhor) melhor = Object.assign(Object.create(melhor), { _forte: nota >= 10 });
     return nota >= 3 ? melhor : null;
   }
   function respostaProduto(p) {
@@ -219,13 +224,21 @@
   async function responder(pergunta) {
     const t = norm(pergunta);
     if (!t) return null;
+    const c = classificar(t);
+    if (c.produto) return respostaProduto(c.produto);
+    if (c.assunto) return c.assunto.r(t);
+    return perguntarIA(pergunta);
+  }
+  // decide o assunto sem responder (também usado para testar: PNC.chapinha.assunto('pergunta'))
+  const GERAIS = ['cardapio', 'ola', 'barato', 'recomenda', 'pagamento', 'obrigado', 'tchau', 'fazer_pedido'];
+  function classificar(t) {
     const prod = produtoNaPergunta(t);
     const assunto = ASSUNTOS.find(a => a.re.test(t));
-    // "quanto custa o X?" ou "tem X?" → produto ganha de assuntos genéricos
-    if (prod && (!assunto || ['cardapio', 'ola', 'barato', 'recomenda', 'pagamento'].includes(assunto.id))) return respostaProduto(prod);
-    if (assunto) return assunto.r(t);
-    if (prod) return respostaProduto(prod);
-    return perguntarIA(pergunta);
+    // "quanto custa o X?" ou "tem X?" → o produto ganha dos assuntos gerais
+    if (prod && (!assunto || GERAIS.includes(assunto.id) || (prod._forte && ['combos', 'promocoes'].includes(assunto.id)))) return { produto: prod };
+    if (assunto) return { assunto };
+    if (prod) return { produto: prod };
+    return {};
   }
 
   /* ---------- IA de reserva (Edge Function "chapinha") ---------- */
@@ -689,7 +702,11 @@
     const alvo = voltarFoco && voltarFoco.isConnected && voltarFoco.focus ? voltarFoco : a11y;
     if (alvo) alvo.focus({ preventScroll: true });
   }
-  PNC.chapinha = { abrir, fechar, perguntar: t => { if (painel.hidden) abrir(); enviar(t); } };
+  PNC.chapinha = {
+    abrir, fechar, perguntar: t => { if (painel.hidden) abrir(); enviar(t); },
+    // para testar no console: PNC.chapinha.assunto('como faço login') → "conta"
+    assunto: p => { const c = classificar(norm(p)); return c.produto ? 'produto: ' + c.produto.nome : c.assunto ? c.assunto.id : 'IA' }
+  };
 
   /* ---------- vida própria: movimentos de vez em quando e puxar conversa ----------
      - modo visual: a cada 10 a 20 s parado, faz um movimento sorteado
