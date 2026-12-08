@@ -1,7 +1,7 @@
 // =====================================================================
 // PÃO NA CHAPA · Edge Function "chapinha"
-// IA de reserva do Chapinha (js/chapinha.js): só é chamada quando as
-// respostas prontas do site não reconhecem a pergunta.
+// IA do Chapinha (js/chapinha.js): é chamada quando as respostas prontas do
+// site não reconhecem a pergunta, ou quando ela pede raciocínio (segurança, "por quê", frase longa).
 //
 // Secret necessário (Edge Functions > Secrets):
 //   ANTHROPIC_API_KEY   chave da Claude API (SEGREDO: só aqui, nunca no site)
@@ -16,6 +16,7 @@
 //   - pergunta e histórico com tamanho máximo
 //   - o cardápio e os dados da loja são lidos do banco aqui, não vêm do navegador
 //   - resposta curta (MAX_TOKENS), modelo mais barato (Claude Haiku)
+//   - voz com o modelo Flash do ElevenLabs (o mais rápido)
 // =====================================================================
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -26,7 +27,7 @@ const CHAVE_VOZ = Deno.env.get("ELEVENLABS_API_KEY") ?? "";
 const VOZ_ID = (Deno.env.get("ELEVENLABS_VOZ") ?? "").trim();
 
 const MODELO = "claude-haiku-5-5";
-const MAX_TOKENS = 300;
+const MAX_TOKENS = 220;   // respostas curtas saem mais rápido
 const LIMITE_PESSOA = 20;   // perguntas para a IA por pessoa por dia
 const TETO_DIA = 300;       // perguntas para a IA no site inteiro por dia
 const LIMITE_VOZ = 60;      // falas geradas (respostas com dados do site) por pessoa por dia
@@ -50,7 +51,8 @@ async function vozNikolas(texto: string): Promise<string> {
     const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${VOZ_ID}?output_format=mp3_44100_64`, {
       method: "POST",
       headers: { "xi-api-key": CHAVE_VOZ, "content-type": "application/json", accept: "audio/mpeg" },
-      body: JSON.stringify({ text: texto.slice(0, 500), model_id: "eleven_v4", voice_settings: { stability: 0.5, similarity_boost: 0.75 } }),
+      // Flash v2.5: o modelo mais rápido do ElevenLabs (~75 ms), mesma voz do Nikolas; speed 1.1 = fala um pouco mais rápido
+      body: JSON.stringify({ text: texto.slice(0, 500), model_id: "eleven_flash_v2_5", voice_settings: { stability: 0.5, similarity_boost: 0.75, speed: 1.1 } }),
       signal: AbortSignal.timeout(15000),
     });
     if (!r.ok) {
@@ -158,7 +160,7 @@ Deno.serve(async (req) => {
   if (!SERVICE_KEY) return resposta(200, { erro: "ia_desligada" });
 
   // ---- entrada (valida tudo, não confia no navegador) ----
-  let corpo: { pergunta?: unknown; historico?: unknown; falar?: unknown } = {};
+  let corpo: { pergunta?: unknown; historico?: unknown; falar?: unknown; semVoz?: unknown } = {};
   try { corpo = await req.json(); } catch { return resposta(400, { erro: "Corpo inválido" }); }
 
   // ---- modo "falar": só gera a voz do Nikolas para uma resposta curta do próprio site ----
@@ -234,6 +236,8 @@ Deno.serve(async (req) => {
       : "";
     if (!texto) return resposta(200, { erro: "sem_resposta" });
     const final = texto.slice(0, 700);
+    // semVoz: o site mostra o texto na hora e pede a voz logo depois (fica mais rápido pra quem lê)
+    if (corpo.semVoz === true) return resposta(200, { resposta: final });
     const audio = await vozNikolas(final);
     return resposta(200, audio ? { resposta: final, audio } : { resposta: final });
   } catch (e) {

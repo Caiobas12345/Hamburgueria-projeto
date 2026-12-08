@@ -266,7 +266,8 @@
     if (!PNC.sb || !PNC.sb.functions) return reserva;
     try {
       const historico = conversa.slice(-7, -1).map(m => ({ quem: m.quem, texto: String(m.texto).slice(0, 400) }));
-      const { data, error } = await PNC.sb.functions.invoke('chapinha', { body: { pergunta: pergunta.slice(0, 300), historico, pagina: location.hash.slice(0, 60) } });
+      const { data, error } = await PNC.sb.functions.invoke('chapinha', { body: { pergunta: pergunta.slice(0, 300), historico, pagina: location.hash.slice(0, 60), semVoz: true } });
+      // semVoz: o texto da IA chega antes; a voz é pedida logo depois (falar → falarTexto)
       if (error || !data) return reserva;
       if (data.limite) return { audio: 'ocupado' };
       if (!data.resposta) return reserva;
@@ -307,6 +308,8 @@
   function tocarMp3(nome, id, url) {
     return new Promise(ok => {
       const a = new Audio(url || AUDIO + nome + '.mp3');
+      a.preservesPitch = true;
+      a.defaultPlaybackRate = a.playbackRate = 1.1;   // fala um pouquinho mais rápido (sem mudar o tom da voz)
       audioAtual = a;
       let foi = false;
       const fim = tocou => { if (foi) return; foi = true; if (audioAtual === a) audioAtual = null; ok(tocou); };
@@ -659,7 +662,6 @@
     msgs.appendChild(digitando); msgs.scrollTop = msgs.scrollHeight;
     let r;
     try { r = await responder(texto); } catch (e) { r = null; }
-    await new Promise(ok => setTimeout(ok, 250));
     digitando.remove();
     pensando = false;
     painel.classList.remove('pensando');
@@ -900,7 +902,7 @@
       if (window.Chapinha3D) return Promise.resolve(window.Chapinha3D);
       if (!carregando) carregando = new Promise((ok, erro) => {
         const s = document.createElement('script');
-        s.src = 'js/chapinha3d.js?v=2';
+        s.src = 'js/chapinha3d.js?v=3';
         s.onload = () => (window.Chapinha3D ? ok(window.Chapinha3D) : erro(new Error('sem Chapinha3D')));
         s.onerror = () => { carregando = null; erro(new Error('não carregou')); };
         document.head.appendChild(s);

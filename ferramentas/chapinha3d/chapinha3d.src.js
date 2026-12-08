@@ -11,7 +11,7 @@
 import {
   WebGLRenderer, Scene, PerspectiveCamera, HemisphereLight, DirectionalLight, Group, Mesh,
   MeshStandardMaterial, MeshBasicMaterial, SphereGeometry, CylinderGeometry, CapsuleGeometry,
-  CircleGeometry, ACESFilmicToneMapping, SRGBColorSpace
+  CircleGeometry, TorusGeometry, ACESFilmicToneMapping, SRGBColorSpace
 } from '../lib/three.module.js';
 import { RoundedBoxGeometry } from '../lib/RoundedBoxGeometry.js';
 
@@ -82,10 +82,18 @@ function montarChapinha() {
   malha(cil(.36, .36, .18), M('#ffffff', { roughness: .7 }), chapeu, 0, .36, 0);
   [[-.18, .58, 0], [.18, .58, 0], [0, .62, .14], [0, .62, -.14], [0, .72, 0]].forEach(p => malha(esfera(.24), M('#ffffff', { roughness: .7 }), chapeu, ...p));
   // touca de dormir (tema escuro)
-  const touca = grupo(cabeca, 0, .28, -.02);
-  malha(cil(.43, .45, .14), M('#ffffff', { roughness: .9 }), touca, 0, 0, 0);
-  const cone = malha(cil(.02, .4, .75, 24), M('#3b5bdb', { roughness: .8 }), touca, .12, .4, 0); cone.rotation.z = -.55;
-  malha(esfera(.1), M('#ffffff', { roughness: .9 }), touca, .46, .66, 0);
+  // touca de dormir: cobre o alto da cabeça, faixa branca e a ponta caída pro lado com pompom
+  const touca = grupo(cabeca);
+  const azul = M('#3b5bdb', { roughness: .85 }), branco = M('#ffffff', { roughness: .95 });
+  const domo = malha(new SphereGeometry(.47, 40, 20, 0, Math.PI * 2, 0, Math.PI * .5), azul, touca, 0, .1, -.01);
+  domo.rotation.x = -.18; domo.scale.set(1, 1.05, 1);
+  const faixa = malha(new TorusGeometry(.455, .065, 12, 48), branco, touca, 0, .12, -.01); faixa.rotation.x = Math.PI / 2 - .18;
+  const ponta = grupo(touca, .05, .5, -.06);
+  const p1 = grupo(ponta); p1.rotation.z = -.55;
+  malha(cil(.12, .3, .34, 24), azul, p1, 0, .15, 0);
+  const p2 = grupo(p1, 0, .3, 0); p2.rotation.z = -1.55;
+  malha(cil(.04, .12, .36, 20), azul, p2, 0, .17, 0);
+  malha(esfera(.09), branco, p2, 0, .38, 0);
   touca.visible = false;
   // capacete (entrega)
   const capacete = grupo(cabeca, 0, .04, 0);
@@ -476,13 +484,13 @@ function mover(tipo, x1, y1, velOuDur) {
    FALA (balão + voz do Nikolas pelo chapinha.js)
 --------------------------------------------------------------------- */
 let timerFala = 0, idFala = 0;
-async function dizer(texto, { voz = true, min = 2600 } = {}) {
+async function dizer(texto, { voz = true, min = 2000 } = {}) {
   const id = ++idFala;
   clearTimeout(timerFala);
   falaEl.textContent = texto;
   falaEl.hidden = false;
   E.falando = true;
-  const ler = Math.max(min, texto.length * 65);
+  const ler = Math.max(min, texto.length * 52);
   const fim = espera(ler);
   const fala = voz && PNC.chapinha && PNC.chapinha.dizer ? PNC.chapinha.dizer(texto).catch(() => {}) : Promise.resolve();
   // a boca mexe enquanto a voz toca (ou pelo tempo de leitura, se estiver mudo)
