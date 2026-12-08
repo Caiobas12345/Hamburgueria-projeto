@@ -225,9 +225,24 @@
     const t = norm(pergunta);
     if (!t) return null;
     const c = classificar(t);
+    // pergunta elaborada (segurança, "por quê", frase longa...) → a IA pensa e responde o que foi perguntado de fato.
+    // A resposta pronta fica de reserva se a IA estiver fora ou no limite do dia.
+    if (pensarComIA(t, c)) {
+      const r = await perguntarIA(pergunta);
+      if (r && (r.ia || !c.assunto && !c.produto)) return r;
+      return c.produto ? respostaProduto(c.produto) : c.assunto ? c.assunto.r(t) : r;
+    }
     if (c.produto) return respostaProduto(c.produto);
     if (c.assunto) return c.assunto.r(t);
     return perguntarIA(pergunta);
+  }
+  // assuntos que sempre usam a resposta do próprio site (ações ou dados que a IA não vê)
+  const SEMPRE_LOCAL = ['danca', 'piada', 'meu_pedido', 'ola', 'tchau', 'obrigado'];
+  const PEDE_RACIOCINIO = /\b(segur|seguranca|privacidade|confiave|confiar|confio|hacker|hackea|vaza|roub|golpe|criptograf|protegid|protege|lgpd|meus dados|guarda(m)? (o |meu |os |minha )|salva(m)? (o |meu |minha )|por ?que|porque|pq|diferenca|explica|vale a pena|compensa|opiniao|e se\b|mesmo se\b|ao inves|em vez|ou entao|comparad|qual a vantagem|serve pra que)/;
+  function pensarComIA(t, c) {
+    if (!c.assunto && !c.produto) return false;          // já vai pra IA de qualquer jeito
+    if (c.assunto && SEMPRE_LOCAL.includes(c.assunto.id)) return false;
+    return PEDE_RACIOCINIO.test(t) || t.split(' ').length > 9;
   }
   // decide o assunto sem responder (também usado para testar: PNC.chapinha.assunto('pergunta'))
   const GERAIS = ['cardapio', 'ola', 'barato', 'recomenda', 'pagamento', 'obrigado', 'tchau', 'fazer_pedido'];
@@ -705,7 +720,7 @@
   PNC.chapinha = {
     abrir, fechar, perguntar: t => { if (painel.hidden) abrir(); enviar(t); },
     // para testar no console: PNC.chapinha.assunto('como faço login') → "conta"
-    assunto: p => { const c = classificar(norm(p)); return c.produto ? 'produto: ' + c.produto.nome : c.assunto ? c.assunto.id : 'IA' }
+    assunto: p => { const t = norm(p), c = classificar(t); return pensarComIA(t, c) || (!c.produto && !c.assunto) ? 'IA' : c.produto ? 'produto: ' + c.produto.nome : c.assunto.id }
   };
 
   /* ---------- vida própria: movimentos de vez em quando e puxar conversa ----------
