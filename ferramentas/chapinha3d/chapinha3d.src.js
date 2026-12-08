@@ -609,7 +609,9 @@ async function vidaCanto() {
     }
     if (reduz.matches || E.papel || E.naJanela || arrastando) { if (E.papel === 'moto' && !mov && !reduz.matches) await passearDeMoto(gen); continue; }
     const t = agora();
-    if (t > proxApontar && apontadas < 4 && t - ultPonteiro > 1500) {
+    // no pedido e no checkout ele não aponta nem se esconde (a pessoa está acompanhando/finalizando)
+    const rotaCalma = /^(pedido|checkout)$/.test(document.body.dataset.rota || '');
+    if (t > proxApontar && apontadas < 4 && t - ultPonteiro > 1500 && !rotaCalma) {
       const lista = alvosParaApontar().filter(a => a.id !== ultimoAlvo);
       proxApontar = t + 90000 + Math.random() * 60000;
       if (lista.length) {
@@ -620,7 +622,7 @@ async function vidaCanto() {
       }
     }
     if (!proxEsconde) proxEsconde = t + 70000 + Math.random() * 40000;
-    if (t > proxEsconde && esconderijos < 2 && !posLivre && t - ultPonteiro > 2500) {
+    if (t > proxEsconde && esconderijos < 2 && !posLivre && t - ultPonteiro > 2500 && !rotaCalma) {
       proxEsconde = t + 240000 + Math.random() * 120000;
       if (await esconder(gen)) continue;
     }

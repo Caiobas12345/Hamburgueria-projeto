@@ -30,7 +30,7 @@ const MODELO = "claude-haiku-5-5";
 const MAX_TOKENS = 220;   // respostas curtas saem mais rápido
 const LIMITE_PESSOA = 20;   // perguntas para a IA por pessoa por dia
 const TETO_DIA = 300;       // perguntas para a IA no site inteiro por dia
-const LIMITE_VOZ = 60;      // falas geradas (respostas com dados do site) por pessoa por dia
+const LIMITE_VOZ = 150;     // falas geradas por pessoa por dia (as repetidas ficam guardadas no aparelho e não contam de novo)
 const TETO_VOZ = 800;       // falas geradas + perguntas para a IA no site inteiro por dia
 
 const CORS = {

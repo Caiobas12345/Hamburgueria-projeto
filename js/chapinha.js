@@ -328,13 +328,29 @@
     texto = String(texto || '').replace(/\s+/g, ' ').trim().slice(0, 240);
     if (!texto || !PNC.sb || !PNC.sb.functions) return '';
     if (vozCache.has(texto)) return vozCache.get(texto);
+    // já gerada numa visita anterior? fica guardada no aparelho (não gasta crédito de voz de novo)
+    const guardada = await vozGuardada.pegar(texto);
+    if (guardada) { vozCache.set(texto, guardada); return guardada; }
     try {
       const { data, error } = await PNC.sb.functions.invoke('chapinha', { body: { falar: texto } });
       const url = !error && data && typeof data.audio === 'string' && data.audio.startsWith('data:audio/mpeg;base64,') ? data.audio : '';
-      if (url) { vozCache.set(texto, url); if (vozCache.size > 40) vozCache.delete(vozCache.keys().next().value); }
+      if (url) { vozCache.set(texto, url); if (vozCache.size > 40) vozCache.delete(vozCache.keys().next().value); vozGuardada.guardar(texto, url); }
       return url;
     } catch (e) { return ''; }
   }
+  /* vozes geradas guardadas no aparelho (IndexedDB), no máximo 80 frases; as mais antigas saem */
+  const vozGuardada = {
+    lista() { try { return JSON.parse(localStorage.getItem('pnc_vozes') || '[]'); } catch (e) { return []; } },
+    async pegar(texto) { try { return (await bdUsar('readonly', st => st.get('voz:' + texto))) || ''; } catch (e) { return ''; } },
+    async guardar(texto, url) {
+      try {
+        await bdUsar('readwrite', st => st.put(url, 'voz:' + texto));
+        const l = this.lista().filter(t => t !== texto).concat(texto);
+        while (l.length > 80) { const velha = l.shift(); bdUsar('readwrite', st => st.delete('voz:' + velha)).catch(() => {}); }
+        localStorage.setItem('pnc_vozes', JSON.stringify(l));
+      } catch (e) { /* sem espaço: tudo bem, só não guarda */ }
+    }
+  };
   async function falarTexto(texto, id) {
     if (!texto || id !== filaFala) return;
     const url = await vozDoServidor(texto);
@@ -912,7 +928,7 @@
       if (window.Chapinha3D) return Promise.resolve(window.Chapinha3D);
       if (!carregando) carregando = new Promise((ok, erro) => {
         const s = document.createElement('script');
-        s.src = 'js/chapinha3d.js?v=6';
+        s.src = 'js/chapinha3d.js?v=7';
         s.onload = () => (window.Chapinha3D ? ok(window.Chapinha3D) : erro(new Error('sem Chapinha3D')));
         s.onerror = () => { carregando = null; erro(new Error('não carregou')); };
         document.head.appendChild(s);
