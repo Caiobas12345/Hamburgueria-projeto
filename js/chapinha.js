@@ -83,6 +83,10 @@
   const ASSUNTOS = [
     { id: 'danca', re: /\b(danc|rebol|bota (um )?som|solta o som|toca (uma )?musica|coloca (uma )?musica)/, r: () => ({ audio: 'danca', danca: true }) },
     { id: 'piada', re: /\b(piada|piadas|engracad|me faz rir|me faca rir|conta (uma|algo) (piada|engracad)|conta uma|anedota|charada)/, r: () => ({ audio: 'piada' + (proxPiada++ % 3 + 1) }) },
+    { id: 'passeio', re: /\b(da(r)? uma volta|vamos passear|bora passear|vai passear|passear|passeia|passeio|anda pelo site|corre pelo site|da um role(zinho)?)\b/, r: () => ({ texto: 'Bora dar uma volta! Rola a página que eu vou junto.', acao3d: 'passeio' }) },
+    { id: 'aparecer', re: /\b((aparece|apareca|aparecer|vem|fica) (ai|aqui|na tela|no site|pra mim|no canto|no cantinho)|vem pro site|quero te ver|sai do chat)\b/, r: () => ({ texto: 'Opa, tô aqui no cantinho da tela! Toca em mim quando precisar.', acao3d: 'aparecer' }) },
+    { id: 'voltar', re: /\b(volta pro (seu )?(canto|cantinho|lugar)|pode voltar|para de passear|chega de passear|volta pra (la|ca))\b/, r: () => ({ texto: 'Beleza, tô voltando pro meu cantinho!', acao3d: 'voltar' }) },
+    { id: 'sumir', re: /\b(some|sumir|suma|se esconde|esconde|sai da tela|guarda o chapinha|desaparece|desaparecer)\b/, r: () => ({ texto: 'Tá bom, vou me esconder. Quando quiser, é só falar: Chapinha, aparece aqui!', acao3d: 'sumir' }) },
     { id: 'quem', re: /\b(quem e voce|quem e vc|quem voce e|seu nome|voce e quem|quem e o chapinha|o que voce faz|voce e um robo|voce e uma ia)\b/, r: () => ({ audio: 'quem_sou' }) },
     { id: 'cancelar', re: /\b(cancel|desist|desfazer o pedido|mudar (o|meu) pedido|trocar (o|meu) pedido|alterar (o|meu) pedido)/, r: () => ({ audio: 'cancelar', botoes: [{ rotulo: 'Meus pedidos', href: '#conta/pedidos' }].concat(botaoZap()) }) },
     { id: 'meu_pedido', re: /\b(meu pedido|meus pedidos|ultimo pedido|status do pedido|acompanh|cade|onde (esta|ta) (o )?(meu|minha)|chegando|demorando|ja saiu|saiu (pra|para) entrega|vai chegar|quando chega)/, r: meuPedido },
@@ -237,7 +241,7 @@
     return perguntarIA(pergunta);
   }
   // assuntos que sempre usam a resposta do próprio site (ações ou dados que a IA não vê)
-  const SEMPRE_LOCAL = ['danca', 'piada', 'meu_pedido', 'ola', 'tchau', 'obrigado'];
+  const SEMPRE_LOCAL = ['danca', 'piada', 'meu_pedido', 'ola', 'tchau', 'obrigado', 'passeio', 'aparecer', 'voltar', 'sumir'];
   const PEDE_RACIOCINIO = /\b(segur|seguranca|privacidade|confiave|confiar|confio|hacker|hackea|vaza|roub|golpe|criptograf|protegid|protege|lgpd|meus dados|guarda(m)? (o |meu |os |minha )|salva(m)? (o |meu |minha )|por ?que|porque|pq|diferenca|explica|vale a pena|compensa|opiniao|e se\b|mesmo se\b|ao inves|em vez|ou entao|comparad|qual a vantagem|serve pra que)/;
   function pensarComIA(t, c) {
     if (!c.assunto && !c.produto) return false;          // já vai pra IA de qualquer jeito
@@ -501,7 +505,7 @@
   try { conversa = JSON.parse(sessionStorage.getItem('pnc_chapinha') || '[]'); } catch (e) { conversa = []; }
   const guardar = () => { try { sessionStorage.setItem('pnc_chapinha', JSON.stringify(conversa.slice(-30))); } catch (e) { /* cheio */ } };
 
-  const RAPIDAS = ['Como faço um pedido?', 'Cadê meu pedido?', 'O que você recomenda?', 'Tem promoção?', 'Conta uma piada!', 'Dança aí, Chapinha!', 'Vocês entregam?', 'Tá aberto agora?'];
+  const RAPIDAS = ['Como faço um pedido?', 'Cadê meu pedido?', 'O que você recomenda?', 'Tem promoção?', 'Conta uma piada!', 'Dança aí, Chapinha!', 'Aparece aqui, Chapinha!', 'Vamos dar uma volta?', 'Vocês entregam?', 'Tá aberto agora?'];
   const Reconhecer = window.SpeechRecognition || window.webkitSpeechRecognition;
   const SVG_MIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21M8.5 21h7"/></svg>';
 
@@ -555,6 +559,7 @@
         <label><input type="radio" name="chpModo" value="chat"><span><b>Chapinha chat</b><small>Conversa por mensagens, com histórico</small></span></label>
         <label><input type="radio" name="chpModo" value="visual"><span><b>Chapinha visual</b><small>Ele aparece inteiro e você fala pelo microfone</small></span></label>
       </fieldset>
+      <label class="chp-voz-op"><input type="checkbox" data-chp-3d-op><span><b>Chapinha no site</b><small>Ele fica num cantinho da tela, olhando pra onde você mexe</small></span></label>
       <label class="chp-voz-op"><input type="checkbox" data-chp-voz-op><span><b>Voz do Chapinha</b><small>Ele fala as respostas em voz alta</small></span></label>
       <div class="chp-musica-op">
         <b>Música da festa</b>
@@ -625,6 +630,15 @@
     conversa.push({ quem: 'chapinha', texto, botoes: r.botoes || [], ia: !!r.ia });
     guardar(); desenhar();
     if (r.audio === 'ola' && modo === 'visual') tocarFolha('aceno', 3200);
+    if (r.acao3d) {
+      // o Chapinha 3D faz a ação e fala ele mesmo, já fora do painel
+      const a = r.acao3d;
+      setTimeout(() => {
+        if (a !== 'sumir') fechar();
+        PNC.chap3d.acao(a, { texto: r.texto });
+      }, a === 'sumir' ? 0 : 700);
+      return;
+    }
     if (!sem_voz) falar(r);
   }
   let pensando = false;
@@ -657,7 +671,7 @@
     config.hidden = !abre;
     painel.classList.toggle('config-on', abre);
     painel.querySelector('[data-chp-config]').setAttribute('aria-expanded', String(abre));
-    if (abre) { aplicarModo(); atualizarMudo(); mostrarMusica(); const r = config.querySelector('[name="chpModo"]:checked'); if (r) r.focus(); }
+    if (abre) { aplicarModo(); atualizarMudo(); mostrarMusica(); config.querySelector('[data-chp-3d-op]').checked = PNC.chap3d.ligado(); const r = config.querySelector('[name="chpModo"]:checked'); if (r) r.focus(); }
     else painel.querySelector('[data-chp-config]').focus();
   }
   async function mostrarMusica() {
@@ -683,6 +697,7 @@
       aplicarModo(); desenhar();
     }
     if (e.target.matches('[data-chp-voz-op]')) definirMudo(!e.target.checked);
+    if (e.target.matches('[data-chp-3d-op]')) PNC.chap3d.acao(e.target.checked ? 'aparecer' : 'sumir');
   });
 
   /* ---------- abrir / fechar ---------- */
@@ -703,6 +718,7 @@
     ['olhar', 'joinha', 'pulo', 'chapeu'].forEach(carregarFolha);
     vida();
     setTimeout(focoInicial, 60);
+    document.dispatchEvent(new CustomEvent('chapinha:painel', { detail: true }));
   }
   function fechar() {
     if (painel.hidden) return;
@@ -713,12 +729,23 @@
     abrirConfig(false);
     painel.classList.remove('on');
     setTimeout(() => { painel.hidden = true; }, 200);
+    document.dispatchEvent(new CustomEvent('chapinha:painel', { detail: false }));
     const a11y = document.getElementById('a11yBotao');
     const alvo = voltarFoco && voltarFoco.isConnected && voltarFoco.focus ? voltarFoco : a11y;
     if (alvo) alvo.focus({ preventScroll: true });
   }
   PNC.chapinha = {
     abrir, fechar, perguntar: t => { if (painel.hidden) abrir(); enviar(t); },
+    aberto: () => !painel.hidden,
+    // o Chapinha 3D usa estes dois: falar uma frase com a voz do Nikolas e abrir já ouvindo o microfone
+    dizer: async texto => { if (mudo) return; pararVoz(); const id = filaFala; await falarTexto(texto, id); if (id === filaFala) boca(false); },
+    ouvir: () => {
+      if (painel.hidden) abrir();
+      setTimeout(() => {
+        const b = painel.querySelector(modo === 'visual' ? '.chp-mic-grande' : '.chp-mic') || painel.querySelector('[data-chp-mic]');
+        if (b && Reconhecer && !ouvindo) microfone(b);
+      }, 350);
+    },
     // para testar no console: PNC.chapinha.assunto('como faço login') → "conta"
     assunto: p => { const t = norm(p), c = classificar(t); return pensarComIA(t, c) || (!c.produto && !c.assunto) ? 'IA' : c.produto ? 'produto: ' + c.produto.nome : c.assunto.id }
   };
@@ -861,4 +888,36 @@
     rec.onerror = () => { try { rec.stop(); } catch (e) { /* já parou */ } };
     try { rec.start(); } catch (e) { rec.onend(); }
   }
+
+  /* ---------- Chapinha 3D solto no site (js/chapinha3d.js) ----------
+     O arquivo 3D (~140 KB) só é baixado quando a pessoa liga o Chapinha no site
+     ("Chapinha, aparece aqui!" ou nas configurações). A escolha fica salva no aparelho. */
+  PNC.chap3d = (function () {
+    let carregando = null;
+    const ligado = () => { try { return localStorage.getItem('pnc_chap3d') === '1'; } catch (e) { return false; } };
+    const salvar = on => { try { localStorage.setItem('pnc_chap3d', on ? '1' : '0'); } catch (e) { /* sem armazenamento */ } };
+    function carregar() {
+      if (window.Chapinha3D) return Promise.resolve(window.Chapinha3D);
+      if (!carregando) carregando = new Promise((ok, erro) => {
+        const s = document.createElement('script');
+        s.src = 'js/chapinha3d.js?v=1';
+        s.onload = () => (window.Chapinha3D ? ok(window.Chapinha3D) : erro(new Error('sem Chapinha3D')));
+        s.onerror = () => { carregando = null; erro(new Error('não carregou')); };
+        document.head.appendChild(s);
+      });
+      return carregando;
+    }
+    async function acao(nome, o) {
+      if (nome === 'sumir') { salvar(false); if (window.Chapinha3D) window.Chapinha3D.acao('sumir'); return; }
+      salvar(true);
+      try { const C = await carregar(); await C.acao(nome, o); }
+      catch (e) { if (PNC.toast) PNC.toast('Não consegui trazer o Chapinha pra tela agora.'); }
+    }
+    // já estava ligado: aparece quietinho depois que a página carregar
+    if (ligado()) {
+      const ir = () => carregar().then(C => C.acao('aparecer', { silencioso: true })).catch(() => {});
+      if (document.readyState === 'complete') setTimeout(ir, 1200); else addEventListener('load', () => setTimeout(ir, 1200), { once: true });
+    }
+    return { acao, ligado };
+  })();
 })();

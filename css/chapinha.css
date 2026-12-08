@@ -855,3 +855,130 @@ html[data-tema="escuro"] .chp-apagar {
     flex: none
   }
 }
+
+/* =====================================================================
+   CHAPINHA 3D SOLTO NO SITE (js/chapinha3d.js)
+   .c3 anda pela tela (o JS move com transform); .c3-escada aparece no passeio
+===================================================================== */
+.c3 {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 57;
+  width: var(--c3w, 128px);
+  height: var(--c3h, 178px);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .25s ease;
+  will-change: transform
+}
+.c3.on { opacity: 1 }
+.c3.no-painel { opacity: 0 }
+.c3.no-painel .c3-corpo { pointer-events: none }
+.c3-corpo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  /* só o meio do canvas recebe o toque (o boneco), não os cantos vazios */
+  clip-path: inset(4% 22% 0 22% round 40px)
+}
+.c3-corpo canvas, .c3-corpo img { display: block; width: 100%; height: 100%; object-fit: contain }
+.c3-corpo:focus-visible { outline: 3px solid #F5B800; outline-offset: -6px; border-radius: 40px }
+.c3.sem-3d .c3-corpo img { object-position: bottom }
+
+/* balão de fala */
+.c3-fala {
+  position: absolute;
+  bottom: calc(100% - 14px);
+  left: 30%;
+  width: max-content;
+  max-width: min(240px, 70vw);
+  padding: 10px 14px;
+  border-radius: 16px 16px 16px 4px;
+  background: #fff;
+  color: var(--tinta, #0E0D0B);
+  font: 600 .9rem/1.35 var(--texto, system-ui, sans-serif);
+  box-shadow: 0 12px 30px -10px rgba(14, 13, 11, .45), 0 0 0 1px rgba(14, 13, 11, .06);
+  pointer-events: none;
+  animation: c3surge .25s cubic-bezier(.3, 1.4, .5, 1) both
+}
+.c3.fala-esq .c3-fala { left: auto; right: 30%; border-radius: 16px 16px 4px 16px }
+.c3.fala-baixo .c3-fala { bottom: auto; top: calc(100% - 4px) }
+@keyframes c3surge { from { opacity: 0; transform: translateY(6px) scale(.9) } }
+
+/* balãozinho de opções */
+.c3-balao {
+  position: absolute;
+  bottom: calc(100% - 10px);
+  right: 10%;
+  display: grid;
+  gap: 4px;
+  min-width: 200px;
+  padding: 8px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 20px 50px -14px rgba(14, 13, 11, .5), 0 0 0 1px rgba(14, 13, 11, .06);
+  pointer-events: auto;
+  animation: c3surge .22s cubic-bezier(.3, 1.4, .5, 1) both
+}
+.c3:not(.fala-esq) .c3-balao { right: auto; left: 10% }
+.c3.fala-baixo .c3-balao { bottom: auto; top: calc(100% - 6px) }
+.c3-balao button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--tinta, #0E0D0B);
+  font: 700 .92rem/1.2 var(--texto, system-ui, sans-serif);
+  text-align: left;
+  cursor: pointer
+}
+.c3-balao button:hover, .c3-balao button:focus-visible { background: #FFF4CC; outline: none }
+.c3-balao .c3-sec { color: #6b6457; font-weight: 600; font-size: .85rem }
+
+/* o que ele aponta */
+.c3-alvo { outline: 3px solid #F5B800 !important; outline-offset: 4px; animation: c3alvo 1s ease-in-out infinite }
+@keyframes c3alvo { 50% { outline-offset: 9px; outline-color: rgba(245, 184, 0, .35) } }
+
+/* card em que ele pisa levanta um pouco; letras do título pulam quando ele passa */
+.c3-letra { display: inline-block }
+.c3-letra.pula { animation: c3letra .5s cubic-bezier(.3, 1.6, .5, 1) }
+@keyframes c3letra { 40% { transform: translateY(-.28em) rotate(-4deg) } }
+
+/* escada do passeio: os degraus andam junto com a rolagem da página */
+.c3-escada {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  right: 10px;
+  z-index: 56;
+  width: 34px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(20px);
+  transition: opacity .3s ease, transform .3s ease;
+  background:
+    linear-gradient(#7a4b22, #9a6232) left top / 5px 100% no-repeat,
+    linear-gradient(#7a4b22, #9a6232) right top / 5px 100% no-repeat,
+    repeating-linear-gradient(to bottom, transparent 0 22px, #b07a40 22px 27px) 0 var(--c3-degraus, 0px) / 100% 27px repeat-y;
+  filter: drop-shadow(0 4px 6px rgba(14, 13, 11, .25))
+}
+.c3-escada.on { opacity: .95; transform: none }
+@media (max-width: 900px) {
+  .c3-escada { right: 8px; width: 22px; background-size: 3px 100%, 3px 100%, 100% 22px; background-image: linear-gradient(#7a4b22, #9a6232), linear-gradient(#7a4b22, #9a6232), repeating-linear-gradient(to bottom, transparent 0 18px, #b07a40 18px 22px) }
+  .c3-balao { min-width: 190px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .c3, .c3-escada { transition: none }
+  .c3-alvo, .c3-letra.pula, .c3-fala, .c3-balao { animation: none }
+}

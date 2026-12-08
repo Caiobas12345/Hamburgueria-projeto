@@ -82,6 +82,7 @@ A regra de "qual é o próximo passo" fica no banco (`mudar_status_pedido`), ent
 | Acessibilidade e VLibras | `js/acessibilidade.js` | nenhum (salvo no aparelho) |
 | Compartilhar o carrinho | `js/compartilhar.js` | nenhum (o carrinho vai no próprio link) |
 | Chapinha (assistente com voz) | `js/chapinha.js`, `supabase/functions/chapinha/index.ts` | `chapinha_uso`, `chapinha_contar` (migração 013); lê o cardápio |
+| Chapinha 3D solto no site (cantinho, apontar, passeio com escada) | `js/chapinha3d.js` (gerado de `ferramentas/chapinha3d/chapinha3d.src.js`), `PNC.chap3d` no fim de `js/chapinha.js`, estilos no fim de `css/chapinha.css` | — (só no navegador; a escolha fica no aparelho) |
 | Documentação técnica (`#docs`, só admin) | `js/documentacao.js` | nenhum |
 | Restaurante 3D da apresentação | pasta `arquitetura/` | nenhum (dados de exemplo) |
 
