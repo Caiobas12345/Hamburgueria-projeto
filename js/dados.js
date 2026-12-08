@@ -15,8 +15,26 @@
   //   sb.rpc('funcao')   -> chamar uma função SQL do banco (ex.: criar_pedido)
   //   sb.auth            -> login, cadastro, sair
   //   sb.channel(...)    -> tempo real (avisos quando uma tabela muda)
+  // [SEGURANÇA DO LOGIN] O site guarda o "crachá" (token) da sessão a cada login/renovação (app.js).
+  // Se em algum momento a biblioteca do Supabase mandar um pedido ao banco SEM o crachá
+  // (aconteceu em 08/12: o banco tratou a pessoa logada como visitante → "permission denied"),
+  // este fetch coloca o crachá de volta. Só mexe em pedidos ao banco (rest), funções e arquivos.
+  PNC.tokenSessao = null;
+  const fetchComLogin = (url, opts) => {
+    try {
+      if (PNC.tokenSessao && /\/(rest|functions|storage)\/v1\//.test(String(url && url.url || url))) {
+        const h = new Headers((opts && opts.headers) || {});
+        if (h.get('Authorization') === 'Bearer ' + cfg.supabaseKey) {
+          h.set('Authorization', 'Bearer ' + PNC.tokenSessao);
+          opts = Object.assign({}, opts, { headers: h });
+        }
+      }
+    } catch (e) { /* se algo der errado aqui, segue com o pedido como veio */ }
+    return fetch(url, opts);
+  };
   PNC.sb = PNC.configurado
     ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey, {
+      global: { fetch: fetchComLogin },
       auth: {
         flowType: 'pkce',            // login com Google volta com ?code= (não briga com as rotas #)
         persistSession: true,

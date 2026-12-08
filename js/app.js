@@ -91,6 +91,7 @@
     // (e-mail/senha, Google ou link de recuperação). Aqui o site carrega o perfil, liga as notificações
     // e manda a pessoa para a página certa (admin -> #admin, cozinha -> #cozinha, entregador -> #entregador).
     sb.auth.onAuthStateChange((evento, sessao) => {
+      PNC.tokenSessao = sessao ? sessao.access_token : null;   // crachá do login (ver js/dados.js)
       /* setTimeout: recomendação do Supabase para não travar dentro do callback */
       setTimeout(async () => {
         const antes = (S.user && S.user.id) || '';
@@ -508,6 +509,7 @@
     if (/password should be at least/i.test(m)) return 'A senha precisa ter pelo menos 6 caracteres.';
     if (/provider is not enabled/i.test(m)) return 'O login com Google ainda não foi ativado no Supabase.';
     if (/produtos_promo_menor/i.test(m)) return 'O preço promocional precisa ser menor que o preço normal.';
+    if (/permission denied/i.test(m)) return 'Sua sessão caiu. Recarregue a página; se continuar, saia e entre de novo na sua conta.';
     if (/could not find the function|function .* does not exist/i.test(m)) return 'Esta função ainda não está ativa no banco. Rode a migração mais recente no SQL Editor do Supabase.';
     return m || 'Algo deu errado. Tente novamente.';
   };
