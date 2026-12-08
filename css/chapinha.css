@@ -870,11 +870,13 @@ html[data-tema="escuro"] .chp-apagar {
   pointer-events: none;
   opacity: 0;
   transition: opacity .25s ease;
-  transform-origin: 50% 93.5%;              /* cresce a partir dos pés */
+  transform-origin: 50% 91.7%;              /* cresce a partir dos pés */
   will-change: transform
 }
 .c3.on { opacity: 1 }
-.c3.na-janela { z-index: 91 }             /* em cima da janela do produto, montando o lanche */
+.c3.na-janela { z-index: 91 }
+.c3.some { opacity: 0; transition: opacity .2s ease }   /* esconde-esconde: some do canto */
+.c3-confete { position: fixed; inset: 0; z-index: 92; pointer-events: none }             /* em cima da janela do produto, montando o lanche */
 .c3.arrastando .c3-corpo { cursor: grabbing }
 .c3.no-painel { opacity: 0 }
 .c3.no-painel .c3-corpo { pointer-events: none }

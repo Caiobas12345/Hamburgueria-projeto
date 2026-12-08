@@ -11,7 +11,7 @@
 import {
   WebGLRenderer, Scene, PerspectiveCamera, HemisphereLight, DirectionalLight, Group, Mesh,
   MeshStandardMaterial, MeshBasicMaterial, SphereGeometry, CylinderGeometry, CapsuleGeometry,
-  CircleGeometry, TorusGeometry, ACESFilmicToneMapping, SRGBColorSpace
+  CircleGeometry, TorusGeometry, DoubleSide, ACESFilmicToneMapping, SRGBColorSpace
 } from '../lib/three.module.js';
 import { RoundedBoxGeometry } from '../lib/RoundedBoxGeometry.js';
 
@@ -52,11 +52,13 @@ function montarChapinha() {
     return p;
   });
   const tronco = grupo(quadril, 0, 0, 0);
-  malha(caixa(.62, .7, .4, .18), M(o.camisa), tronco, 0, .36, 0);
-  malha(caixa(.5, .62, .05, .04), M(o.avental), tronco, 0, .3, .2);
+  const matCamisa = new MeshStandardMaterial({ color: o.camisa, roughness: .55 });
+  const matAvental = new MeshStandardMaterial({ color: o.avental, roughness: .55 });
+  malha(caixa(.62, .7, .4, .18), matCamisa, tronco, 0, .36, 0);
+  malha(caixa(.5, .62, .05, .04), matAvental, tronco, 0, .3, .2);
   const bracos = [-1, 1].map(l => {
     const b = grupo(tronco, .38 * l, .62, 0);
-    malha(capsula(.1, .4), M(o.camisa), b, 0, -.24, 0);
+    malha(capsula(.1, .4), matCamisa, b, 0, -.24, 0);
     malha(esfera(.11), M(o.pele), b, 0, -.52, 0);
     return b;
   });
@@ -95,6 +97,28 @@ function montarChapinha() {
   malha(cil(.04, .12, .36, 20), azul, p2, 0, .17, 0);
   malha(esfera(.09), branco, p2, 0, .38, 0);
   touca.visible = false;
+  // gorro de Papai Noel (mesmo formato da touca, vermelho)
+  const gorro = touca.clone(true);
+  const vermelho = new MeshStandardMaterial({ color: '#d62828', roughness: .85 });
+  gorro.traverse(m => { if (m.isMesh && m.material === azul) m.material = vermelho; });
+  cabeca.add(gorro); gorro.visible = false;
+  // chapéu de festa (aniversário da loja, ano novo)
+  const festa = grupo(cabeca, .05, .42, 0); festa.rotation.z = -.15;
+  const coneFesta = malha(cil(.01, .26, .6, 24), M('#e63c8c', { roughness: .5 }), festa, 0, .3, 0);
+  [.12, .3, .46].forEach((y, i) => malha(cil(.235 - y * .37, .25 - y * .37, .05, 24), M(['#F5B800', '#3bb4e6', '#7ad35a'][i], { roughness: .5 }), festa, 0, y, 0));
+  malha(esfera(.08), M('#F5B800', { roughness: .6 }), festa, 0, .62, 0);
+  void coneFesta;
+  festa.visible = false;
+  // guarda-chuva (dia de chuva): segurado pela mão do lado direito da tela
+  // fica ao lado da cabeça (o cabo sai da mão levantada) e a lona por cima do chapéu
+  const guarda = grupo(raiz, .55, 1.8, .12); guarda.rotation.set(.38, 0, .2);   // inclinado pra frente: dá pra ver a lona
+  malha(cil(.025, .025, 1.0, 10), M('#2b2b33'), guarda, 0, .5, 0);
+  const lona = malha(new SphereGeometry(.8, 32, 12, 0, Math.PI * 2, 0, Math.PI * .42), M('#D7261E', { roughness: .6, side: DoubleSide }), guarda, 0, .85, 0);
+  lona.scale.set(1, .42, 1);
+  [0, 1, 2, 3].forEach(i => { const f = malha(new SphereGeometry(.805, 8, 12, i * Math.PI / 2, .35, 0, Math.PI * .42), M('#ffffff', { roughness: .6, side: DoubleSide }), guarda, 0, .85, 0); f.scale.set(1, .42, 1); });
+  const gotas = [];
+  for (let i = 0; i < 7; i++) { const g = malha(capsula(.03, .16), M('#7fb3ff', { transparent: true, opacity: .75 }), raiz, 0, 0, .3); g.userData.f = i / 7; gotas.push(g); }
+  guarda.visible = false; gotas.forEach(g => (g.visible = false));
   // capacete (entrega)
   const capacete = grupo(cabeca, 0, .04, 0);
   malha(new SphereGeometry(.5, 40, 20, 0, Math.PI * 2, 0, Math.PI * .55), M('#F5B800', { roughness: .35 }), capacete, 0, 0, -.02);
@@ -136,7 +160,7 @@ function montarChapinha() {
   lanche.visible = false;
   const sombra = new Mesh(new CircleGeometry(.45, 32), new MeshBasicMaterial({ color: '#3b2f66', transparent: true, opacity: .16, depthWrite: false }));
   sombra.rotation.x = -Math.PI / 2; sombra.position.y = .012; raiz.add(sombra);
-  return { raiz, corpo, quadril, pernas, tronco, bracos, cabeca, olhos, bocaM, sombra, chapeu, touca, capacete, espatula, chapa, carneChapa, sacola, moto, rodas, lanche };
+  return { raiz, corpo, quadril, pernas, tronco, bracos, cabeca, olhos, bocaM, sombra, chapeu, touca, capacete, espatula, chapa, carneChapa, sacola, moto, rodas, lanche, gorro, festa, guarda, gotas, matCamisa, matAvental };
 }
 
 /* ---------------------------------------------------------------------
@@ -164,8 +188,8 @@ const botao = caixaEl.querySelector('.c3-corpo');
 const balao = caixaEl.querySelector('.c3-balao');
 const falaEl = caixaEl.querySelector('.c3-fala');
 
-let W = 130, H = 180, PE = .935;      // tamanho do canvas (px) e altura dos pés dentro dele (fração)
-const OMBRO = .52, CABECA = .37;       // alturas (fração do canvas, de cima) do ombro e da cabeça
+let W = 130, H = 180, PE = .917;      // tamanho do canvas (px) e altura dos pés dentro dele (fração)
+const OMBRO = .55, CABECA = .42;       // alturas (fração do canvas, de cima) do ombro e da cabeça
 let gl = null, cena, camera, U;
 try {
   const cv = document.createElement('canvas');
@@ -178,7 +202,7 @@ try {
   cena.add(new HemisphereLight('#ffffff', '#b7a6e6', 1.55));
   const sol = new DirectionalLight('#fff6ea', 2.3); sol.position.set(3, 8, 6); cena.add(sol);
   const luz2 = new DirectionalLight('#d9d0ff', .6); luz2.position.set(-8, 5, 6); cena.add(luz2);
-  camera = new PerspectiveCamera(28, W / H, .1, 50);
+  camera = new PerspectiveCamera(31, W / H, .1, 50);   // um pouco de espaço em cima (guarda-chuva, chapéus)
   U = montarChapinha();
   cena.add(U.raiz);
   botao.appendChild(cv);
@@ -198,8 +222,8 @@ function medir() {
     gl.setSize(W, H, false);
     gl.domElement.style.width = W + 'px'; gl.domElement.style.height = H + 'px';
     camera.aspect = W / H;
-    camera.position.set(0, 1.5, 6.9);
-    camera.lookAt(0, 1.48, 0);
+    camera.position.set(0, 1.62, 6.9);
+    camera.lookAt(0, 1.6, 0);
     camera.updateProjectionMatrix();
   }
 }
@@ -221,6 +245,8 @@ const E = {
   susto: 0,
   naEscada: false,
   papel: null,               // espera | chapa | sacola | moto | triste | lanche
+  chuva: false,              // tá chovendo na cidade da loja: guarda-chuva
+  escondido: null,           // esconde-esconde: o card atrás do qual ele está
   vx: 0,                     // velocidade de lado (arrastar, moto)
   t: 0
 };
@@ -246,6 +272,7 @@ function escadaX() { return innerWidth - (pequeno() ? 19 : 27); }
 function escadaY() { return Math.round(innerHeight * .58); }
 let escala = 1;
 function posicionar() {
+  if (E.escondido) posEsconderijo(1 / 60);
   // na janela do produto ele fica maior, pra dar pra ver o lanche que ele monta
   escala = suave(escala, E.naJanela ? (innerWidth <= 600 ? 1.25 : 1.55) : 1, 1 / 60, 8);
   caixaEl.style.transform = `translate3d(${Math.round(E.x - W / 2)}px, ${Math.round(E.y - H * PE)}px, 0) scale(${escala.toFixed(3)})`;
@@ -330,8 +357,17 @@ function pose(dt) {
     u.raiz.rotation.z = -v * .35; alvoCabX = .15; abrirBoca = .9; alvoCabY = 0;
   } else if (a === 'cair') {
     esq.rotation.z = 2.3; dir.rotation.z = -2.3; u.pernas[0].rotation.x = -.4; u.pernas[1].rotation.x = .3; abrirBoca = .9;
+  } else if (a === 'triste') {
+    alvoCabX = .45; alvoCabY = 0; esq.rotation.z = .05; dir.rotation.z = -.05; u.corpo.position.y = -.02; olhoFixo = .6;
   } else if (a === 'parado' || a === 'andar') {
     papelPose(u, t, dt);
+  }
+  if (u.guarda.visible) {
+    if (a === 'parado' || a === 'andar') dir.rotation.set(0, 0, 2.82);   // braço levantado segurando o cabo
+    u.gotas.forEach(g => {
+      const k = (t * .9 + g.userData.f) % 1;
+      g.position.set(Math.sin(g.userData.f * 40) * .9, 3.1 - k * 3.1, .2 + Math.cos(g.userData.f * 23) * .3);
+    });
   }
   if (a !== 'pendurado') u.raiz.rotation.z = suave(u.raiz.rotation.z, 0, dt, 10);
   if (a !== 'tonto') u.chapeu.rotation.y = suave(u.chapeu.rotation.y % (Math.PI * 2), 0, dt, 6);
@@ -391,10 +427,18 @@ function papelPose(u, t, dt) {
 }
 /* o que ele veste e segura depende do papel e do tema */
 function vestir(u) {
-  const p = E.papel, escuro = document.documentElement.dataset.tema === 'escuro';
+  const p = E.papel, escuro = document.documentElement.dataset.tema === 'escuro', data = dataEspecial();
   u.capacete.visible = p === 'moto';
-  u.touca.visible = escuro && !u.capacete.visible;
-  u.chapeu.visible = !u.capacete.visible && !u.touca.visible;
+  u.gorro.visible = data === 'natal' && !u.capacete.visible;
+  u.festa.visible = data === 'festa' && !u.capacete.visible;
+  u.touca.visible = escuro && !u.capacete.visible && !u.gorro.visible && !u.festa.visible;
+  u.chapeu.visible = !u.capacete.visible && !u.touca.visible && !u.gorro.visible && !u.festa.visible;
+  const brasil = data === 'brasil';
+  u.matCamisa.color.set(brasil ? '#FEDD00' : '#ffffff');
+  u.matAvental.color.set(brasil ? '#009C3B' : '#F5B800');
+  const chuva = E.chuva && !p && !E.naJanela && E.modo === 'canto' && !E.escondido;
+  u.guarda.visible = chuva;
+  u.gotas.forEach(g => (g.visible = chuva));
   u.espatula.visible = u.chapa.visible = p === 'chapa';
   u.sacola.visible = p === 'sacola';
   u.moto.visible = p === 'moto';
@@ -508,7 +552,8 @@ let proxGesto = 0, proxApontar = 0, apontadas = 0, ultimoAlvo = '';
 const vis = el => {
   if (!el || !el.isConnected) return null;
   const r = el.getBoundingClientRect();
-  if (r.width < 8 || r.height < 8 || r.bottom < topoTela() + 4 || r.top > innerHeight - 4 || r.right < 0 || r.left > innerWidth) return null;
+  const fixo = el.closest('.topo, .aviso, .barra');      // cabeçalho e barra do celular sempre contam como visíveis
+  if (r.width < 8 || r.height < 8 || (!fixo && r.bottom < topoTela() + 4) || r.bottom < 0 || r.top > innerHeight - 4 || r.right < 0 || r.left > innerWidth) return null;
   const st = getComputedStyle(el);
   if (st.visibility === 'hidden' || st.display === 'none' || Number(st.opacity) < .2) return null;
   return r;
@@ -557,6 +602,7 @@ async function vidaCanto() {
     await espera(500);
     if (gen !== geracao || E.modo !== 'canto') return;
     if (document.hidden || !balao.hidden || painelAberto()) continue;
+    if (E.escondido) continue;
     if (!mov && E.acao !== 'apontar' && !arrastando && E.papel !== 'moto') {
       const c = cantoPos();
       if (Math.hypot(c.x - E.x, c.y - E.y) > 6) { await mover('pular', c.x, c.y); if (gen !== geracao) return; E.acao = 'parado'; E.face = 0; continue; }
@@ -572,6 +618,11 @@ async function vidaCanto() {
         proxGesto = agora() + 12000;
         continue;
       }
+    }
+    if (!proxEsconde) proxEsconde = t + 70000 + Math.random() * 40000;
+    if (t > proxEsconde && esconderijos < 2 && !posLivre && t - ultPonteiro > 2500) {
+      proxEsconde = t + 240000 + Math.random() * 120000;
+      if (await esconder(gen)) continue;
     }
     if (t > proxGesto) {
       const g = ['acenar', 'joinha', 'olharVolta', 'pulinho'][Math.floor(Math.random() * 4)];
@@ -773,6 +824,7 @@ async function aparecer({ silencioso } = {}) {
   if (estava === 'oculto') E.modo = 'canto';
   if (E.modo === 'passeio') return voltarCanto();
   E.modo = 'canto'; E.acao = 'parado'; E.face = 0;
+  aoChegar();
   if (estava === 'oculto' && !silencioso) {
     const c = cantoPos(); E.y = c.y + 40;                 // entra pulando de baixo
     await mover('pular', c.x, c.y); E.acao = 'acenar';
@@ -782,6 +834,7 @@ async function aparecer({ silencioso } = {}) {
 }
 async function voltarCanto() {
   const gen = ++geracao;
+  desesconder();
   posLivre = null;
   calar(); juntarLetras(); pisar(null);
   escada.classList.remove('on');
@@ -801,12 +854,13 @@ async function passeio() {
     return dizer(gl ? 'Com as animações reduzidas eu fico quietinho aqui no canto.' : 'Neste aparelho eu não consigo passear, mas fico aqui no cantinho!');
   }
   if (document.activeElement === botao) botao.blur();
-  posLivre = null;
+  posLivre = null; desesconder();
   dizer('Bora dar uma volta! Rola a página que eu vou junto.');
   cerebroPasseio();
 }
 function sumir() {
   geracao++;
+  desesconder();
   calar(); juntarLetras(); pisar(null); fecharBalao();
   if (mov) { mov.ok(false); mov = null; }
   escada.classList.remove('on');
@@ -881,7 +935,15 @@ document.addEventListener('pnc:pedido', e => {
   if (E.modo === 'passeio') voltarCanto();
   E.papel = papel;
   if (g) { E.acao = 'parado'; setTimeout(() => gesto(g, g === 'comemorar' ? 2600 : 1600), 300); }
+  let primeiro = '';
+  try { primeiro = sessionStorage.getItem('pnc_primeiro_pedido') || ''; } catch (er) { /* */ }
+  if (primeiro && primeiro === String(d.id)) {
+    try { sessionStorage.removeItem('pnc_primeiro_pedido'); } catch (er) { /* */ }
+    confete(); setTimeout(() => gesto('comemorar', 2600), 300);
+    texto = 'Seu primeiro pedido! Que festa! ' + texto;
+  }
   falarUmaVez(texto);
+  if (d.status === 'entregue') pedirNota();
 });
 function saiuDoPedido() {
   if (document.body.dataset.rota !== 'pedido' && E.papel && E.papel !== 'lanche') {
@@ -1013,6 +1075,7 @@ const quandoMudaForm = e => {
 document.addEventListener('pnc:produto-aberto', e => {
   if (E.modo === 'oculto' || rotaDeEquipe()) return;
   const d = e.detail || {};
+  desesconder();
   if (E.modo === 'passeio') { geracao++; escada.classList.remove('on'); juntarLetras(); pisar(null); E.naEscada = false; E.modo = 'canto'; vidaCanto(); }
   fotoLanche = d.caixa && d.caixa.querySelector('.prod-foto');
   formLanche = d.caixa && d.caixa.querySelector('#formProduto');
@@ -1044,6 +1107,196 @@ document.addEventListener('pnc:janela-fechada', () => {
   if (comemorarDepois) { const f = comemorarDepois; comemorarDepois = false; setTimeout(() => gesto('comemorar', 1800, f), 700); }
 });
 
+/* ---------------------------------------------------------------------
+   DATAS ESPECIAIS (ele mesmo lê a data do aparelho)
+   Para mudar: ANIVERSARIO_LOJA = 'MM-DD' e JOGOS_DO_BRASIL = ['AAAA-MM-DD', ...]
+--------------------------------------------------------------------- */
+const ANIVERSARIO_LOJA = '';             // ex.: '03-15' → chapéu de festa nesse dia
+const JOGOS_DO_BRASIL = [];              // ex.: ['2027-06-20'] → camisa do Brasil nesses dias
+function dataEspecial(d = new Date()) {
+  const md = String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const ymd = d.getFullYear() + '-' + md;
+  if (JOGOS_DO_BRASIL.includes(ymd)) return 'brasil';
+  if (ANIVERSARIO_LOJA && md === ANIVERSARIO_LOJA) return 'festa';
+  if (d.getMonth() === 11 && d.getDate() <= 25) return 'natal';
+  if ((d.getMonth() === 11 && d.getDate() >= 26) || md === '01-01') return 'festa';
+  return '';
+}
+const FRASE_DATA = {
+  natal: 'Ho ho ho! Feliz Natal do Pão na Chapa!',
+  festa: ANIVERSARIO_LOJA ? 'Hoje é dia de festa no Pão na Chapa!' : 'Feliz Ano Novo! Bora começar com um lanchão?',
+  brasil: 'Hoje tem jogo do Brasil! Bora torcer com um lanche?'
+};
+
+/* ---------------------------------------------------------------------
+   CHUVA: previsão do tempo da cidade da loja (Open-Meteo, grátis, sem chave)
+   Não pede a localização de ninguém: usa a cidade abaixo.
+--------------------------------------------------------------------- */
+const CIDADE_LOJA = { nome: 'Florianópolis', lat: -27.5954, lon: -48.548 };
+async function verChuva() {
+  try {
+    const guardado = JSON.parse(sessionStorage.getItem('pnc_c3_chuva') || 'null');
+    if (guardado && Date.now() - guardado.t < 30 * 60000) return guardado.chuva;
+  } catch (e) { /* sem armazenamento */ }
+  try {
+    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${CIDADE_LOJA.lat}&longitude=${CIDADE_LOJA.lon}&current=precipitation,weather_code&timezone=auto`, { signal: AbortSignal.timeout(6000) });
+    const j = await r.json();
+    const c = j && j.current ? Number(j.current.weather_code) : 0;
+    const chuva = (c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95 || Number(j.current && j.current.precipitation) > .2;
+    try { sessionStorage.setItem('pnc_c3_chuva', JSON.stringify({ t: Date.now(), chuva })); } catch (e) { /* sem armazenamento */ }
+    return chuva;
+  } catch (e) { return false; }
+}
+
+/* ---------------------------------------------------------------------
+   CHEGADA: data especial, chuva e carrinho esperando (uma vez por visita)
+--------------------------------------------------------------------- */
+let chegou = false;
+async function aoChegar() {
+  if (chegou) return; chegou = true;
+  const ultima = Number(localStorage.getItem('pnc_c3_visita') || 0);
+  const marcar = () => { try { localStorage.setItem('pnc_c3_visita', String(Date.now())); } catch (e) { /* sem armazenamento */ } };
+  addEventListener('pagehide', marcar);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) marcar(); });
+  E.chuva = await verChuva();
+  await espera(2500);
+  if (E.modo !== 'canto') return;
+  const hoje = new Date().toDateString();
+  const jaHoje = localStorage.getItem('pnc_c3_saudou') === hoje;
+  const data = dataEspecial();
+  if (!jaHoje && data) { try { localStorage.setItem('pnc_c3_saudou', hoje); } catch (e) { /* */ } gesto('acenar', 1800, FRASE_DATA[data]); await espera(4200); }
+  else if (!jaHoje && E.chuva) { try { localStorage.setItem('pnc_c3_saudou', hoje); } catch (e) { /* */ } gesto('joinha', 1500, 'Dia de chuva pede hambúrguer em casa!'); await espera(4200); }
+  // carrinho esperando: tem item e a última visita foi há mais de 20 minutos
+  const qtd = PNC.carrinho && PNC.carrinho.itens ? PNC.carrinho.itens().length : 0;
+  if (qtd && ultima && Date.now() - ultima > 20 * 60000 && E.modo === 'canto' && !E.papel) {
+    const sacola = [...document.querySelectorAll('a[href="#carrinho"]')].find(vis);
+    if (sacola) { ultimoAlvo = 'carrinho'; apontadas++; await apontarPara({ id: 'carrinho', el: sacola, texto: 'Seu lanche ainda tá te esperando! Clica aqui.' }, geracao); }
+    else falarUmaVez('Seu lanche ainda tá te esperando no carrinho!');
+  }
+}
+
+/* ---------------------------------------------------------------------
+   ESCONDE-ESCONDE: ele some do canto e fica atrás de um card, só com a
+   pontinha do chapéu aparecendo. Quem clicar nele ganha um elogio (e um
+   cupom, se PNC.chap3d.cupomEsconde tiver um código).
+--------------------------------------------------------------------- */
+let proxEsconde = 0, esconderijos = 0, timerEsconde = 0;
+function desesconder() {
+  if (!E.escondido) return;
+  E.escondido = null; clearTimeout(timerEsconde);
+  caixaEl.classList.remove('escondido'); caixaEl.style.clipPath = '';
+  botao.setAttribute('aria-label', 'Chapinha. Toque para ver o que ele faz');
+}
+const PEEK = .27;                                           // quanto aparece (fração da altura): só o chapéu
+function cardParaEsconder() {
+  const topo = topoTela() + 70;
+  const cards = [...document.querySelectorAll('.pc, .cat')].filter(el => {
+    if (el.closest('.janela, .chp, .menu-cel, .opc')) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > W * 1.1 && r.top > topo + H * PEEK && r.top < innerHeight - 140 && r.left > 4 && r.right < innerWidth - 40;
+  });
+  return cards.length ? cards[Math.floor(Math.random() * cards.length)] : null;
+}
+async function esconder(gen) {
+  const el = cardParaEsconder();
+  if (!el) return false;
+  esconderijos++;
+  caixaEl.classList.add('some');                            // some do canto sem ninguém ver
+  await espera(260);
+  if (gen !== geracao || E.modo !== 'canto') { caixaEl.classList.remove('some'); return false; }
+  const r = el.getBoundingClientRect();
+  E.escondido = { el, x: r.left + r.width * (.25 + Math.random() * .5), sobe: 0 };
+  E.acao = 'parado'; E.face = 0; E.olhar.x = 0; E.olhar.y = 0;
+  caixaEl.classList.add('escondido');
+  caixaEl.classList.remove('some');
+  botao.setAttribute('aria-label', 'Achou o Chapinha! Toque nele');
+  clearTimeout(timerEsconde);
+  timerEsconde = setTimeout(() => sairDoEsconderijo(false), 25000);
+  return true;
+}
+function posEsconderijo(dt) {
+  const z = E.escondido;
+  if (!z.el.isConnected) return sairDoEsconderijo(false);
+  const r = z.el.getBoundingClientRect();
+  if (r.bottom < topoTela() || r.top > innerHeight) return sairDoEsconderijo(false);
+  z.sobe = Math.min(1, z.sobe + dt * 1.2);                 // vai subindo devagar até aparecer o chapéu
+  E.x = z.x;
+  E.y = r.top + H * PE - H * PEEK * z.sobe;
+  // corta tudo que está abaixo da borda de cima do card
+  const corte = Math.max(0, (E.y - H * PE + H) - r.top);
+  caixaEl.style.clipPath = `inset(0 0 ${Math.round(corte)}px 0)`;
+  if (gl) { E.olhar.x = .5 * Math.sin(E.t * 1.3); E.olhar.y = -.2; }
+}
+async function sairDoEsconderijo(achou) {
+  if (!E.escondido) return;
+  clearTimeout(timerEsconde);
+  const el = E.escondido.el;
+  E.escondido = null;
+  caixaEl.classList.remove('escondido');
+  caixaEl.style.clipPath = '';
+  botao.setAttribute('aria-label', 'Chapinha. Toque para ver o que ele faz');
+  const gen = ++geracao;
+  if (achou && el.isConnected) {
+    const r = el.getBoundingClientRect();
+    await mover('pular', E.x, r.top);
+    if (gen !== geracao) return;
+    E.acao = 'comemorar';
+    const cupom = PNC.chap3d && PNC.chap3d.cupomEsconde;
+    dizer(cupom ? `Achou! Você tem olho de águia! Ganhou o cupom ${cupom}.` : sorteia(['Achou! Você tem olho de águia!', 'Opa, me pegou! Você é bom nisso!', 'Ahh, achou! Ninguém me engana assim não!']), { min: 3200 });
+    await espera(2600);
+    if (gen !== geracao) return;
+  } else {
+    dizer('Ninguém me achou... voltei!', { voz: false, min: 1800 });
+  }
+  E.acao = 'parado';
+  const c = cantoPos();
+  await mover('pular', c.x, c.y);
+  if (gen !== geracao) return;
+  E.acao = 'parado'; E.face = 0;
+  vidaCanto();
+}
+
+/* ---------------------------------------------------------------------
+   CONFETE (primeiro pedido)
+--------------------------------------------------------------------- */
+function confete() {
+  if (reduz.matches) return;
+  const cv = document.createElement('canvas');
+  cv.className = 'c3-confete'; cv.setAttribute('aria-hidden', 'true');
+  cv.width = innerWidth; cv.height = innerHeight;
+  document.body.appendChild(cv);
+  const ctx = cv.getContext('2d');
+  const cores = ['#F5B800', '#D7261E', '#3bb4e6', '#7ad35a', '#e63c8c', '#ffffff'];
+  const ps = Array.from({ length: 160 }, () => ({ x: innerWidth * Math.random(), y: -20 - innerHeight * .6 * Math.random(), vx: (Math.random() - .5) * 120, vy: 120 + Math.random() * 220, r: Math.random() * 6, vr: (Math.random() - .5) * 10, w: 6 + Math.random() * 6, h: 8 + Math.random() * 8, c: cores[Math.floor(Math.random() * cores.length)] }));
+  let ant = performance.now(); const fim = ant + 3800;
+  (function q(ts) {
+    const dt = Math.min(.05, (ts - ant) / 1000); ant = ts;
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ps.forEach(p => { p.vy += 120 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.r * 1.7))); ctx.restore(); });
+    if (ts < fim) requestAnimationFrame(q); else cv.remove();
+  })(ant);
+}
+
+/* ---------------------------------------------------------------------
+   AVALIAÇÃO: depois da entrega ele pede a nota e reage às estrelas
+--------------------------------------------------------------------- */
+async function pedirNota() {
+  await espera(3200);
+  const form = document.getElementById('formAval');
+  if (!form || E.modo !== 'canto' || E.papel) return;
+  const alvo = form.querySelector('.estrelas-in') || form;
+  if (!vis(alvo)) { falarUmaVez('Que tal dar uma nota pro seu pedido? É rapidinho!'); return; }
+  await apontarPara({ id: 'nota', el: alvo, texto: 'Que tal dar uma nota pro seu pedido? É rapidinho!' }, geracao);
+}
+document.addEventListener('change', e => {
+  if (!e.target.matches('#formAval input[name="nota"]') || E.modo === 'oculto') return;
+  const v = Number(e.target.value);
+  if (v >= 4) gesto('comemorar', 2000, v === 5 ? 'Cinco estrelas! Valeu demais, fico muito feliz!' : 'Valeu! Que bom que você curtiu!');
+  else if (v === 3) gesto('joinha', 1600, 'Valeu! Vamos caprichar ainda mais.');
+  else gesto('triste', 2400, 'Poxa... desculpa. Vamos fazer melhor da próxima vez.');
+});
+
 /* ---------- cliques nele e arrastar ---------- */
 let posLivre = null;          // onde ele ficou depois de ser arrastado
 let arrastando = false, arrastou = false, inicioToque = null, cliques = [], timerBalao = 0;
@@ -1054,7 +1307,7 @@ botao.addEventListener('pointerdown', e => {
 addEventListener('pointermove', e => {
   if (!inicioToque || e.pointerId !== inicioToque.id) return;
   if (!arrastando) {
-    if (Math.hypot(e.clientX - inicioToque.x, e.clientY - inicioToque.y) < 9 || E.naJanela) return;
+    if (Math.hypot(e.clientX - inicioToque.x, e.clientY - inicioToque.y) < 9 || E.naJanela || E.escondido) return;
     arrastando = true; arrastou = true;
     try { botao.setPointerCapture(e.pointerId); } catch (er) { /* sem captura */ }
     fecharBalao(); calar();
@@ -1125,6 +1378,7 @@ function fecharBalao(foco) {
 botao.addEventListener('click', () => {
   ultimaMexida = agora();
   if (arrastou) { arrastou = false; return; }           // foi arrastar, não clicar
+  if (E.escondido) { sairDoEsconderijo(true); return; }   // achou ele!
   const t = agora();
   cliques = cliques.filter(c => t - c < 1300).concat(t);
   clearTimeout(timerBalao);
@@ -1182,6 +1436,7 @@ window.Chapinha3D = {
   },
   dizer,
   // para testar no console: Chapinha3D.apontarAgora() faz ele apontar já
+  esconderAgora: () => esconder(geracao),
   apontarAgora: () => { const l = alvosParaApontar(); if (l.length && E.modo === 'canto') apontarPara(l[0], geracao); return l.map(a => a.id); },
-  estado: () => ({ modo: E.modo, acao: E.acao, x: Math.round(E.x), y: Math.round(E.y), naEscada: E.naEscada, temGL: !!gl })
+  estado: () => ({ modo: E.modo, acao: E.acao, x: Math.round(E.x), y: Math.round(E.y), naEscada: E.naEscada, temGL: !!gl, chuva: E.chuva, escondido: !!E.escondido })
 };

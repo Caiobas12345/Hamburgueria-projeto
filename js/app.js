@@ -1475,6 +1475,13 @@
       if (S.perfil && (!S.perfil.nome || !S.perfil.telefone)) await carregarPerfil();
       try { sessionStorage.removeItem('pnc_chave'); } catch (er) { }
       PNC.carrinho.limpar();
+      // primeiro pedido da conta? (o Chapinha 3D solta confete na página do pedido)
+      try {
+        if (S.user) {
+          const { count } = await sb.from('pedidos').select('id', { count: 'exact', head: true }).eq('usuario_id', S.user.id);
+          sessionStorage.setItem('pnc_primeiro_pedido', count === 1 ? String(data.id) : '');
+        }
+      } catch (er) { /* não atrapalha o pedido */ }
       // [FLUXO 5 -> 9] Pedido criado: esvazia o carrinho e leva o cliente para a página de acompanhamento.
       location.hash = 'pedido/' + data.id + '/novo';
     });

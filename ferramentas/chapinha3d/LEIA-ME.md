@@ -13,6 +13,11 @@
 - **Arrastar e soltar:** dá pra pegar ele pelo chapéu (mouse ou dedo) e soltar; ele cai, quica e fica em cima do card ou título onde caiu (acompanha a rolagem). "Voltar pro cantinho" no balão traz ele de volta.
 - **Acompanha o pedido** (página do pedido, evento `pnc:pedido` do app.js): esperando (bate o pé), preparando (espátula e chapinha com a carne virando), pronto (sacola), saiu para entrega (capacete e motinha indo e voltando), entregue (comemora), cancelado (triste).
 - **Monta o lanche** (janela do produto, evento `pnc:produto-aberto`): fica maior em cima da foto e monta o hambúrguer camada por camada (pão, carnes, queijo, bacon, ovo, cebola, tomate, alface). Marcou um adicional, a camada cai em cima; tirou um ingrediente, ela sai.
+- **Datas especiais** (lê a data do aparelho): gorro de Papai Noel de 1 a 25/12, chapéu de festa no Ano Novo e no aniversário da loja, camisa do Brasil em dia de jogo. Para configurar: `ANIVERSARIO_LOJA` e `JOGOS_DO_BRASIL` no começo da seção "DATAS ESPECIAIS" do fonte.
+- **Chuva:** consulta a previsão da cidade da loja (Open-Meteo, grátis e sem chave; não pede a localização de ninguém). Chovendo, ele aparece de guarda-chuva e fala "Dia de chuva pede hambúrguer em casa!". Cidade em `CIDADE_LOJA`.
+- **Carrinho esperando:** se a pessoa volta depois de 20 minutos e tem item no carrinho, ele aponta pro carrinho.
+- **Esconde-esconde:** de vez em quando (no máximo 2 vezes por visita) ele se esconde atrás de um card, só com a pontinha do chapéu aparecendo; quem clicar ganha um elogio. Para dar um cupom, coloque o código em `cupomEsconde` no fim de `js/chapinha.js` (o cupom precisa existir no painel).
+- **Primeiro pedido:** confete na página do pedido. **Avaliação:** depois da entrega ele aponta pras estrelas e reage à nota (comemora, joinha ou fica triste).
 - **Sem 3D no aparelho:** mostra a imagem parada. **Animações reduzidas:** fica quietinho, sem passeio.
 
 ## Comandos (chat ou microfone)

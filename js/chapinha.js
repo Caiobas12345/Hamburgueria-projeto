@@ -902,7 +902,7 @@
       if (window.Chapinha3D) return Promise.resolve(window.Chapinha3D);
       if (!carregando) carregando = new Promise((ok, erro) => {
         const s = document.createElement('script');
-        s.src = 'js/chapinha3d.js?v=3';
+        s.src = 'js/chapinha3d.js?v=4';
         s.onload = () => (window.Chapinha3D ? ok(window.Chapinha3D) : erro(new Error('sem Chapinha3D')));
         s.onerror = () => { carregando = null; erro(new Error('não carregou')); };
         document.head.appendChild(s);
@@ -920,6 +920,9 @@
       const ir = () => carregar().then(C => C.acao('aparecer', { silencioso: true })).catch(() => {});
       if (document.readyState === 'complete') setTimeout(ir, 1200); else addEventListener('load', () => setTimeout(ir, 1200), { once: true });
     }
-    return { acao, ligado };
+    // esconde-esconde: se colocar aqui o código de um cupom que existe no painel (ex.: 'ACHEI5'),
+    // quem achar o Chapinha escondido ganha esse cupom. Vazio = só um elogio.
+    const cupomEsconde = '';
+    return { acao, ligado, cupomEsconde };
   })();
 })();
