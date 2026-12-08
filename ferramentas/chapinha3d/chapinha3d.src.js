@@ -121,8 +121,9 @@ function montarChapinha() {
   guarda.visible = false; gotas.forEach(g => (g.visible = false));
   // capacete (entrega)
   const capacete = grupo(cabeca, 0, .04, 0);
-  malha(new SphereGeometry(.5, 40, 20, 0, Math.PI * 2, 0, Math.PI * .55), M('#F5B800', { roughness: .35 }), capacete, 0, 0, -.02);
-  const viseira = malha(caixa(.62, .14, .08, .04), M('#1b1b22', { roughness: .15, metalness: .3 }), capacete, 0, .05, .42); viseira.rotation.x = -.35;
+  const casco = malha(new SphereGeometry(.5, 40, 20, 0, Math.PI * 2, 0, Math.PI * .5), M('#F5B800', { roughness: .35 }), capacete, 0, .02, -.04);
+  casco.rotation.x = -.42;   // inclinado pra trás: deixa os olhos à mostra
+  const viseira = malha(caixa(.6, .07, .1, .03), M('#1b1b22', { roughness: .15, metalness: .3 }), capacete, 0, .3, .38); viseira.rotation.x = -.75;   // aba acima dos olhos
   capacete.visible = false;
   // espátula na mão (preparando)
   const espatula = grupo(bracos[1], 0, -.55, .02);
@@ -359,9 +360,11 @@ function pose(dt) {
     esq.rotation.z = 2.3; dir.rotation.z = -2.3; u.pernas[0].rotation.x = -.4; u.pernas[1].rotation.x = .3; abrirBoca = .9;
   } else if (a === 'triste') {
     alvoCabX = .45; alvoCabY = 0; esq.rotation.z = .05; dir.rotation.z = -.05; u.corpo.position.y = -.02; olhoFixo = .6;
-  } else if (a === 'parado' || a === 'andar') {
+  } else if (a === 'parado') {
     papelPose(u, t, dt);
   }
+  // de moto ele fica SEMPRE sentado dirigindo (parado ou andando), nunca com as pernas de caminhar
+  if (E.papel === 'moto' && (a === 'andar' || a === 'correr')) papelPose(u, t, dt);
   if (u.guarda.visible) {
     if (a === 'parado' || a === 'andar') dir.rotation.set(0, 0, 2.82);   // braço levantado segurando o cabo
     u.gotas.forEach(g => {
@@ -415,11 +418,13 @@ function papelPose(u, t, dt) {
     esq.rotation.set(-.75, 0, .22); dir.rotation.set(-.75, 0, -.22);
     if (p === 'lanche') papelCab = { x: .22, y: .05 * Math.sin(t * .9) };
   } else if (p === 'moto') {
-    u.pernas.forEach(pe => pe.rotation.set(-1.45, 0, 0));
-    u.corpo.position.y = -.06 + .015 * Math.sin(t * 22) * (E.vx ? 1 : .3);
-    esq.rotation.set(-1.2, 0, .25); dir.rotation.set(-1.2, 0, -.25);
-    u.tronco.rotation.x = .12;
-    u.rodas.forEach(r => (r.rotation.x += dt * (Math.abs(E.vx) > 1 ? 16 : 3)));
+    const andando = Math.abs(E.vx) > 5;
+    u.pernas.forEach(pe => pe.rotation.set(-1.45, 0, 0));            // sentado no banco, pés pra frente
+    u.corpo.position.y = -.06 + (andando ? .012 * Math.sin(t * 26) : .004 * Math.sin(t * 6));   // motor vibrando
+    esq.rotation.set(-1.2, 0, .25); dir.rotation.set(-1.2, 0, -.25);  // mãos no guidão
+    u.tronco.rotation.set(andando ? .2 : .1, 0, 0);
+    papelCab = { x: -.05, y: 0 };
+    u.rodas.forEach(r => (r.rotation.x += dt * (andando ? 14 : 0)));
   } else if (p === 'triste') {
     papelCab = { x: .45, y: 0 }; esq.rotation.z = .05; dir.rotation.z = -.05;
     u.corpo.position.y = -.02;
@@ -962,11 +967,11 @@ async function passearDeMoto(gen) {
   const longe = Math.min(320, innerWidth * .45);
   const x = clamp(ladoMoto < 0 ? c.x - longe : c.x, W / 2, innerWidth - W / 2);
   ladoMoto = -ladoMoto;
-  if (Math.abs(E.y - c.y) > 6) { await mover('pular', E.x, c.y); }
-  await mover('andar', x, c.y, 170);
-  if (gen !== geracao) return;
-  E.acao = 'parado'; E.face = 0;
-  await espera(1500);
+  E.y = c.y;                                                  // de moto não pula: só encaixa na altura
+  await mover('andar', x, c.y, 150);                          // dirige de lado até a ponta
+  if (gen !== geracao || E.papel !== 'moto') return;
+  E.acao = 'parado'; E.face = 0;                              // para e vira de frente, ainda sentado na moto
+  await espera(1800);
 }
 
 /* ---------- montar o lanche na janela do produto ---------- */
