@@ -9,6 +9,10 @@
 - **Tocar nele:** abre um balãozinho com Falar com ele (microfone), Conversar (abre o chat), Dar uma volta e Guardar o Chapinha.
 - **Apontar:** de vez em quando (no máximo 4 vezes por visita) aponta para algo útil e fala: voltar ao topo, entrar na conta, carrinho, uma categoria ou um produto.
 - **Passeio (só quando pedem):** aparece uma escada na lateral. Rolando a página, ele sobe ou desce no mesmo ritmo. Parou de rolar, ele pula nos cards e títulos e anda por cima (o card levanta, as letras do título pulam). No fim da página vai pro rodapé. Volta pro cantinho com "Chapinha, pode voltar", tocando nele ou depois de 2 minutos parado.
+- **Reações:** comemora quando alguém adiciona ao carrinho; no tema escuro boceja e põe a touca de dormir (no claro se espreguiça); comemora quando clicam no que ele apontou; cutucou 4 vezes seguidas, fica tonto e o chapéu gira.
+- **Arrastar e soltar:** dá pra pegar ele pelo chapéu (mouse ou dedo) e soltar; ele cai, quica e fica em cima do card ou título onde caiu (acompanha a rolagem). "Voltar pro cantinho" no balão traz ele de volta.
+- **Acompanha o pedido** (página do pedido, evento `pnc:pedido` do app.js): esperando (bate o pé), preparando (espátula e chapinha com a carne virando), pronto (sacola), saiu para entrega (capacete e motinha indo e voltando), entregue (comemora), cancelado (triste).
+- **Monta o lanche** (janela do produto, evento `pnc:produto-aberto`): fica maior em cima da foto e monta o hambúrguer camada por camada (pão, carnes, queijo, bacon, ovo, cebola, tomate, alface). Marcou um adicional, a camada cai em cima; tirou um ingrediente, ela sai.
 - **Sem 3D no aparelho:** mostra a imagem parada. **Animações reduzidas:** fica quietinho, sem passeio.
 
 ## Comandos (chat ou microfone)

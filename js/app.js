@@ -59,7 +59,7 @@
     (fav.data || []).forEach(f => S.favs.add(Number(f.produto_id)));
   }
 
-  /* deepois do login volta para onde a pessoa estava (ex.: checkout) */
+  /* depois do login volta para onde a pessoa estava (ex.: checkout) */
   function pedirLogin(msg, volta) {
     try { sessionStorage.setItem('pnc_volta', volta || location.hash || '#inicio'); } catch (e) { }
     S.aviso = msg || '';
@@ -902,6 +902,8 @@
       // anima a linha do tempo na primeira vez e quando o status muda (não a cada atualização)
       const anima = statusDesenhado !== p.status ? (statusDesenhado ? ' anima mudou' : ' anima') : '';
       statusDesenhado = p.status;
+      // avisa o Chapinha 3D (js/chapinha3d.js) para ele acompanhar o pedido junto
+      document.dispatchEvent(new CustomEvent('pnc:pedido', { detail: { id: p.id, status: p.status, tipo: p.tipo } }));
       app.innerHTML = `<section class="titulo-pag claro"><div class="caixa">
           <a class="voltar escuro" href="#conta">${ICON.voltar} Meus pedidos</a>
           ${novo ? '<div class="pedido-ok"><svg class="check-ok" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="23"/><path d="M15 27l7 7 15-16"/></svg><p class="sobre">Recebemos seu pedido!</p></div>' : '<p class="sobre">Acompanhe seu pedido</p>'}
@@ -1530,6 +1532,7 @@
     if (janela.hidden) return;
     janela.classList.remove('on');
     document.body.classList.remove('travado');
+    document.dispatchEvent(new CustomEvent('pnc:janela-fechada'));
     setTimeout(() => { janela.hidden = true; caixa.innerHTML = ''; }, 250);
     if (focoAntes && focoAntes.focus) focoAntes.focus({ preventScroll: true });
   }
@@ -1573,6 +1576,8 @@
           </div>
         </form>
       </div>`, 'janela-produto');
+    // avisa o Chapinha 3D: ele monta o lanche conforme a pessoa escolhe adicionais
+    document.dispatchEvent(new CustomEvent('pnc:produto-aberto', { detail: { produto: p, categoria: cat, caixa } }));
 
     if (!p.disponivel) return;
     const form = $('#formProduto');

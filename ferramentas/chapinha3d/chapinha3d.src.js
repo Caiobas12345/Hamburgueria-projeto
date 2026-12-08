@@ -78,11 +78,57 @@ function montarChapinha() {
   const bocaM = malha(esfera(.07), M('#5a1f1f', { roughness: .8 }), bocaG);
   bocaM.scale.set(1.2, .25, .4);
   malha(caixa(.26, .07, .06, .03), M(o.cabelo), cabeca, 0, -.11, .41); // bigode
-  malha(cil(.36, .36, .18), M('#ffffff', { roughness: .7 }), cabeca, 0, .36, 0); // chapéu de chef
-  [[-.18, .58, 0], [.18, .58, 0], [0, .62, .14], [0, .62, -.14], [0, .72, 0]].forEach(p => malha(esfera(.24), M('#ffffff', { roughness: .7 }), cabeca, ...p));
+  const chapeu = grupo(cabeca);                                                    // chapéu de chef
+  malha(cil(.36, .36, .18), M('#ffffff', { roughness: .7 }), chapeu, 0, .36, 0);
+  [[-.18, .58, 0], [.18, .58, 0], [0, .62, .14], [0, .62, -.14], [0, .72, 0]].forEach(p => malha(esfera(.24), M('#ffffff', { roughness: .7 }), chapeu, ...p));
+  // touca de dormir (tema escuro)
+  const touca = grupo(cabeca, 0, .28, -.02);
+  malha(cil(.43, .45, .14), M('#ffffff', { roughness: .9 }), touca, 0, 0, 0);
+  const cone = malha(cil(.02, .4, .75, 24), M('#3b5bdb', { roughness: .8 }), touca, .12, .4, 0); cone.rotation.z = -.55;
+  malha(esfera(.1), M('#ffffff', { roughness: .9 }), touca, .46, .66, 0);
+  touca.visible = false;
+  // capacete (entrega)
+  const capacete = grupo(cabeca, 0, .04, 0);
+  malha(new SphereGeometry(.5, 40, 20, 0, Math.PI * 2, 0, Math.PI * .55), M('#F5B800', { roughness: .35 }), capacete, 0, 0, -.02);
+  const viseira = malha(caixa(.62, .14, .08, .04), M('#1b1b22', { roughness: .15, metalness: .3 }), capacete, 0, .05, .42); viseira.rotation.x = -.35;
+  capacete.visible = false;
+  // espátula na mão (preparando)
+  const espatula = grupo(bracos[1], 0, -.55, .02);
+  const cabo = malha(cil(.03, .03, .42, 12), M('#3a2618'), espatula, 0, -.05, .2); cabo.rotation.x = 1.25;
+  malha(caixa(.22, .02, .2, .01), M('#c9ccd3', { roughness: .25, metalness: .7 }), espatula, 0, -.1, .48);
+  espatula.visible = false;
+  // chapinha com hambúrguer na frente dele (preparando)
+  const chapa = grupo(raiz, 0, .92, .62);
+  malha(caixa(1.0, .1, .5, .03), M('#2a2a30', { roughness: .4, metalness: .5 }), chapa);
+  const carneChapa = malha(cil(.17, .17, .07, 24), M('#5a3420', { roughness: .8 }), chapa, .15, .09, 0);
+  chapa.visible = false;
+  // sacola de entrega (pronto)
+  const sacola = grupo(raiz, 0, .95, .5);
+  malha(caixa(.48, .5, .28, .03), M('#c8a06a', { roughness: .9 }), sacola, 0, .25, 0);
+  malha(caixa(.49, .1, .285, .01), M('#F5B800'), sacola, 0, .3, 0);
+  sacola.visible = false;
+  // motinha (saiu para entrega): montada ao longo do eixo z (vira de lado junto com ele)
+  const moto = grupo(raiz);
+  malha(caixa(.34, .3, 1.0, .1), M('#D7261E', { roughness: .4 }), moto, 0, .45, 0);
+  malha(caixa(.3, .1, .45, .05), M('#17171c'), moto, 0, .64, -.18);
+  malha(caixa(.36, .34, .34, .05), M('#c8a06a', { roughness: .9 }), moto, 0, .82, -.42);   // baú
+  const guidao = malha(caixa(.6, .05, .05, .02), M('#17171c'), moto, 0, .95, .38);
+  malha(cil(.03, .03, .45, 10), M('#17171c'), moto, 0, .72, .4).rotation.x = .3;
+  const rodas = [.45, -.42].map(z => {
+    const r = grupo(moto, 0, .22, z);
+    malha(cil(.21, .21, .12, 24), M('#17171c', { roughness: .6 }), r).rotation.z = Math.PI / 2;
+    malha(cil(.08, .08, .13, 12), M('#c9ccd3', { metalness: .6, roughness: .3 }), r).rotation.z = Math.PI / 2;
+    return r;
+  });
+  void guidao;
+  moto.visible = false;
+  // lanche que ele monta (na janela do produto)
+  const lanche = grupo(raiz, 0, .9, .52);
+  lanche.scale.setScalar(.85);
+  lanche.visible = false;
   const sombra = new Mesh(new CircleGeometry(.45, 32), new MeshBasicMaterial({ color: '#3b2f66', transparent: true, opacity: .16, depthWrite: false }));
   sombra.rotation.x = -Math.PI / 2; sombra.position.y = .012; raiz.add(sombra);
-  return { raiz, corpo, quadril, pernas, tronco, bracos, cabeca, olhos, bocaM, sombra };
+  return { raiz, corpo, quadril, pernas, tronco, bracos, cabeca, olhos, bocaM, sombra, chapeu, touca, capacete, espatula, chapa, carneChapa, sacola, moto, rodas, lanche };
 }
 
 /* ---------------------------------------------------------------------
@@ -166,6 +212,8 @@ const E = {
   olhar: { x: 0, y: 0 },     // para onde a cabeça vira (-1..1)
   susto: 0,
   naEscada: false,
+  papel: null,               // espera | chapa | sacola | moto | triste | lanche
+  vx: 0,                     // velocidade de lado (arrastar, moto)
   t: 0
 };
 let ponteiro = null, ultPonteiro = 0;
@@ -175,6 +223,8 @@ addEventListener('pointerdown', e => { ponteiro = { x: e.clientX, y: e.clientY }
 const pequeno = () => innerWidth <= 900;
 function topoTela() { const t = document.getElementById('topo'); const r = t ? t.getBoundingClientRect() : null; return r && r.bottom > 0 ? r.bottom : 0; }
 function cantoPos() {
+  if (E.naJanela) { const l = lugarNaJanela(); if (l) return l; }
+  if (posLivre) return { x: posLivre.x, y: posLivre.y };
   const barra = document.querySelector('.barra');
   const temBarra = barra && getComputedStyle(barra).display !== 'none';
   const c = { x: innerWidth - W / 2 - (pequeno() ? 4 : 14), y: innerHeight - (temBarra ? 66 : 8) };
@@ -186,8 +236,11 @@ function cantoPos() {
 }
 function escadaX() { return innerWidth - (pequeno() ? 19 : 27); }
 function escadaY() { return Math.round(innerHeight * .58); }
+let escala = 1;
 function posicionar() {
-  caixaEl.style.transform = `translate3d(${Math.round(E.x - W / 2)}px, ${Math.round(E.y - H * PE)}px, 0)`;
+  // na janela do produto ele fica maior, pra dar pra ver o lanche que ele monta
+  escala = suave(escala, E.naJanela ? (innerWidth <= 600 ? 1.25 : 1.55) : 1, 1 / 60, 8);
+  caixaEl.style.transform = `translate3d(${Math.round(E.x - W / 2)}px, ${Math.round(E.y - H * PE)}px, 0) scale(${escala.toFixed(3)})`;
   caixaEl.classList.toggle('fala-esq', E.x > innerWidth * .5);
   caixaEl.classList.toggle('fala-baixo', E.y - H < 150);
 }
@@ -210,6 +263,7 @@ function pose(dt) {
   esq.rotation.set(0, 0, .12); dir.rotation.set(0, 0, -.12);
   u.pernas.forEach(p => p.rotation.set(0, 0, 0));
   let alvoCabY = E.olhar.x * .75, alvoCabX = E.olhar.y * .45, cabZ = 0;
+  abrirBoca = 0; olhoFixo = 1; papelCab = null;
   const a = E.acao;
 
   if (a === 'andar' || a === 'correr') {
@@ -249,7 +303,30 @@ function pose(dt) {
     dir.rotation.x = -1.3; dir.rotation.z = -.3; cabZ = .08;
   } else if (a === 'olharVolta') {
     alvoCabY = .7 * Math.sin(t * 2.2); alvoCabX = .1;
+  } else if (a === 'comemorar') {
+    esq.rotation.z = 2.7 - .25 * Math.sin(t * 14); dir.rotation.z = -2.7 + .25 * Math.sin(t * 14 + 1);
+    u.corpo.position.y = .16 * Math.abs(Math.sin(t * 7)); alvoCabX = -.15; abrirBoca = .8;
+  } else if (a === 'tonto') {
+    cabZ = .28 * Math.cos(t * 9); alvoCabX = .25 * Math.sin(t * 9); alvoCabY = 0;
+    u.tronco.rotation.z = .12 * Math.sin(t * 4.5); u.chapeu.rotation.y += dt * 14; olhoFixo = .35; abrirBoca = .5;
+    esq.rotation.z = .5 + .2 * Math.sin(t * 6); dir.rotation.z = -.5 - .2 * Math.sin(t * 6);
+  } else if (a === 'bocejo') {
+    dir.rotation.set(-2.25, 0, .55); alvoCabX = -.25; alvoCabY = 0; olhoFixo = .3; abrirBoca = 1.25;
+  } else if (a === 'espreguicar') {
+    esq.rotation.z = 2.95; dir.rotation.z = -2.95; u.corpo.position.y = .04; alvoCabX = -.25; olhoFixo = .15; abrirBoca = .6;
+    u.tronco.rotation.z = .06 * Math.sin(t * 3);
+  } else if (a === 'pendurado') {
+    const v = clamp(E.vx / 900, -1, 1);
+    esq.rotation.z = 2.5 + .3 * Math.sin(t * 13); dir.rotation.z = -2.5 + .3 * Math.sin(t * 13 + 2);
+    u.pernas[0].rotation.x = .5 * Math.sin(t * 9) - v * .6; u.pernas[1].rotation.x = -.5 * Math.sin(t * 9) - v * .6;
+    u.raiz.rotation.z = -v * .35; alvoCabX = .15; abrirBoca = .9; alvoCabY = 0;
+  } else if (a === 'cair') {
+    esq.rotation.z = 2.3; dir.rotation.z = -2.3; u.pernas[0].rotation.x = -.4; u.pernas[1].rotation.x = .3; abrirBoca = .9;
+  } else if (a === 'parado' || a === 'andar') {
+    papelPose(u, t, dt);
   }
+  if (a !== 'pendurado') u.raiz.rotation.z = suave(u.raiz.rotation.z, 0, dt, 10);
+  if (a !== 'tonto') u.chapeu.rotation.y = suave(u.chapeu.rotation.y % (Math.PI * 2), 0, dt, 6);
   // apontar: o braço do lado do alvo vira na direção dele
   if (E.apontar != null) {
     // ângulo na tela: 0 = para baixo, PI/2 = direita, PI = para cima.
@@ -259,6 +336,7 @@ function pose(dt) {
     braco.rotation.set(-.15, 0, ang);
     alvoCabY = Math.sin(ang) * .6; alvoCabX = Math.cos(ang) * .4;
   }
+  if (papelCab) { alvoCabX = papelCab.x; alvoCabY = papelCab.y; }
   cabY = suave(cabY, quieto ? 0 : alvoCabY, dt, 8);
   cabX = suave(cabX, quieto ? 0 : alvoCabX, dt, 8);
   u.cabeca.rotation.set(cabX + (E.falando ? .05 * Math.sin(t * 9) : 0), cabY, cabZ);
@@ -266,11 +344,53 @@ function pose(dt) {
   u.olhos.forEach(g => { g.position.x = g.userData.x0 + cabY * .04; g.position.y = g.userData.y0 - cabX * .04; });
   // piscar a cada ~3.6 s
   const ciclo = t % 3.6, pis = ciclo < .12 ? 1 - Math.abs(ciclo - .06) / .06 : 0;
-  u.olhos.forEach(g => (g.scale.y = 1 - pis * .9));
+  u.olhos.forEach(g => (g.scale.y = Math.min(olhoFixo, 1 - pis * .9)));
   // boca
-  const f = E.falando ? Math.abs(Math.sin(t * 13)) * (.6 + .4 * Math.sin(t * 3.1)) : (a === 'assustado' ? .7 : 0);
+  const f = E.falando ? Math.abs(Math.sin(t * 13)) * (.6 + .4 * Math.sin(t * 3.1)) : (a === 'assustado' ? .7 : abrirBoca);
   u.bocaM.scale.set(1.15 - f * .15, .22 + f * 1.3, .45);
-  u.sombra.visible = !(a === 'pular' && E.pulo > .18 && E.pulo < .88) && a !== 'escada';
+  u.sombra.visible = !(a === 'pular' && E.pulo > .18 && E.pulo < .88) && a !== 'escada' && a !== 'pendurado' && a !== 'cair';
+  vestir(u);
+  animarLanche(dt);
+}
+
+/* papel do momento (pedido, lanche...): pose quando ele está parado */
+let abrirBoca = 0, olhoFixo = 1, papelCab = null, flip = 0;
+function papelPose(u, t, dt) {
+  const [esq, dir] = u.bracos, p = E.papel;
+  if (p === 'espera') {
+    esq.rotation.set(.3, 0, .6); dir.rotation.set(.3, 0, -.6);
+    u.pernas[1].rotation.x = -.28 * Math.max(0, Math.sin(t * 8));
+  } else if (p === 'chapa') {
+    dir.rotation.set(-.95 + .3 * Math.sin(t * 7), 0, -.15); esq.rotation.set(-.55, 0, .2);
+    papelCab = { x: .32, y: .1 * Math.sin(t * 1.3) };
+    flip = (flip + dt) % 1.8;
+    const k = clamp(flip / .45, 0, 1);
+    u.carneChapa.rotation.x = k < 1 ? k * Math.PI : 0;
+    u.carneChapa.position.y = .09 + Math.sin(k * Math.PI) * .25;
+  } else if (p === 'sacola' || p === 'lanche') {
+    esq.rotation.set(-.75, 0, .22); dir.rotation.set(-.75, 0, -.22);
+    if (p === 'lanche') papelCab = { x: .22, y: .05 * Math.sin(t * .9) };
+  } else if (p === 'moto') {
+    u.pernas.forEach(pe => pe.rotation.set(-1.45, 0, 0));
+    u.corpo.position.y = -.06 + .015 * Math.sin(t * 22) * (E.vx ? 1 : .3);
+    esq.rotation.set(-1.2, 0, .25); dir.rotation.set(-1.2, 0, -.25);
+    u.tronco.rotation.x = .12;
+    u.rodas.forEach(r => (r.rotation.x += dt * (Math.abs(E.vx) > 1 ? 16 : 3)));
+  } else if (p === 'triste') {
+    papelCab = { x: .45, y: 0 }; esq.rotation.z = .05; dir.rotation.z = -.05;
+    u.corpo.position.y = -.02;
+  }
+}
+/* o que ele veste e segura depende do papel e do tema */
+function vestir(u) {
+  const p = E.papel, escuro = document.documentElement.dataset.tema === 'escuro';
+  u.capacete.visible = p === 'moto';
+  u.touca.visible = escuro && !u.capacete.visible;
+  u.chapeu.visible = !u.capacete.visible && !u.touca.visible;
+  u.espatula.visible = u.chapa.visible = p === 'chapa';
+  u.sacola.visible = p === 'sacola';
+  u.moto.visible = p === 'moto';
+  u.lanche.visible = p === 'lanche';
 }
 
 /* olhar para o ponteiro (no cantinho) ou ao redor */
@@ -308,8 +428,20 @@ document.addEventListener('visibilitychange', rodar);
 --------------------------------------------------------------------- */
 let mov = null;   // { tipo, x0, y0, x1, y1, dur, t, ok, gen }
 let geracao = 0;  // muda quando algo interrompe tudo (rolagem, voltar ao canto...)
+let xAntes = 0;
 function tickMovimento(dt) {
+  if (!arrastando) { E.vx = dt ? suave(E.vx, (E.x - xAntes) / dt, dt, 12) : 0; }
+  xAntes = E.x;
   if (!mov) return;
+  if (mov.tipo === 'cair') {
+    mov.vy += 2600 * dt; E.y += mov.vy * dt;
+    if (E.y >= mov.chao) {
+      E.y = mov.chao;
+      if (mov.vy > 380 && !mov.quicou) { mov.vy = -mov.vy * .35; mov.quicou = true; }
+      else { const m = mov; mov = null; m.ok(true); }
+    }
+    return;
+  }
   mov.t += dt;
   const k = clamp(mov.t / mov.dur, 0, 1);
   if (mov.tipo === 'pular') {
@@ -401,6 +533,9 @@ async function apontarPara(alvo, gen) {
   E.acao = 'apontar';
   E.apontar = Math.atan2(tx - ox, ty - oy);
   alvo.el.classList.add('c3-alvo');
+  const el = alvo.el, clicou = () => gesto('comemorar', 1900, 'Isso aí! Boa!');
+  el.addEventListener('click', clicou, { once: true });
+  setTimeout(() => el.removeEventListener('click', clicou), 15000);
   await dizer(alvo.texto);
   alvo.el.classList.remove('c3-alvo');
   if (gen !== geracao) return;
@@ -414,11 +549,11 @@ async function vidaCanto() {
     await espera(500);
     if (gen !== geracao || E.modo !== 'canto') return;
     if (document.hidden || !balao.hidden || painelAberto()) continue;
-    if (!mov && E.acao !== 'apontar') {
+    if (!mov && E.acao !== 'apontar' && !arrastando && E.papel !== 'moto') {
       const c = cantoPos();
       if (Math.hypot(c.x - E.x, c.y - E.y) > 6) { await mover('pular', c.x, c.y); if (gen !== geracao) return; E.acao = 'parado'; E.face = 0; continue; }
     }
-    if (reduz.matches) continue;
+    if (reduz.matches || E.papel || E.naJanela || arrastando) { if (E.papel === 'moto' && !mov && !reduz.matches) await passearDeMoto(gen); continue; }
     const t = agora();
     if (t > proxApontar && apontadas < 4 && t - ultPonteiro > 1500) {
       const lista = alvosParaApontar().filter(a => a.id !== ultimoAlvo);
@@ -639,6 +774,7 @@ async function aparecer({ silencioso } = {}) {
 }
 async function voltarCanto() {
   const gen = ++geracao;
+  posLivre = null;
   calar(); juntarLetras(); pisar(null);
   escada.classList.remove('on');
   E.naEscada = false; E.apontar = null;
@@ -657,6 +793,7 @@ async function passeio() {
     return dizer(gl ? 'Com as animações reduzidas eu fico quietinho aqui no canto.' : 'Neste aparelho eu não consigo passear, mas fico aqui no cantinho!');
   }
   if (document.activeElement === botao) botao.blur();
+  posLivre = null;
   dizer('Bora dar uma volta! Rola a página que eu vou junto.');
   cerebroPasseio();
 }
@@ -671,12 +808,301 @@ function sumir() {
 }
 
 /* ---------------------------------------------------------------------
+   REAÇÕES AO SITE
+--------------------------------------------------------------------- */
+const norm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const sorteia = l => l[Math.floor(Math.random() * l.length)];
+const jaFalou = new Set();    // a voz de cada frase sai uma vez por visita; depois só o balão
+function falarUmaVez(texto) { const voz = !jaFalou.has(texto); jaFalou.add(texto); return dizer(texto, { voz }); }
+
+/* gesto rápido (só quando está no canto e parado) */
+function gesto(nome, ms, texto, tentativa = 0) {
+  if (E.modo === 'oculto' || arrastando) return;
+  if (texto) falarUmaVez(texto);
+  // ainda está pulando de volta pro canto: espera terminar (até ~2 s)
+  if (mov && E.modo === 'canto' && tentativa < 14) { setTimeout(() => gesto(nome, ms, null, tentativa + 1), 150); return; }
+  if (E.modo !== 'canto' || mov || reduz.matches) return;
+  E.acao = nome;
+  setTimeout(() => { if (E.acao === nome) E.acao = 'parado'; }, ms);
+}
+
+/* adicionou ao carrinho: comemora (se estava montando o lanche, comemora quando voltar) */
+let comemorarDepois = false;
+document.addEventListener('pnc:adicionado', () => {
+  if (E.modo === 'oculto') return;
+  const frase = sorteia(['Boa escolha!', 'Hmm, esse é dos bons!', 'Já tô esquentando a chapa!', 'Isso vai ficar uma delícia!']);
+  if (E.naJanela) { comemorarDepois = frase; return; }
+  gesto('comemorar', 1800, frase);
+});
+
+/* tema escuro: boceja e põe a touca; tema claro: se espreguiça */
+let temaAntes = document.documentElement.dataset.tema;
+new MutationObserver(() => {
+  const t = document.documentElement.dataset.tema;
+  if (t === temaAntes) return;
+  temaAntes = t;
+  if (E.modo === 'oculto') return;
+  if (t === 'escuro') gesto('bocejo', 2000, 'Aaahh... tá ficando escuro, hora da soneca!');
+  else gesto('espreguicar', 1800, 'Bom dia! Que soneca boa.');
+}).observe(document.documentElement, { attributes: true, attributeFilter: ['data-tema'] });
+
+/* acompanhar o pedido: muda de papel conforme o status */
+const PAPEL_STATUS = {
+  aguardando_confirmacao: ['espera', 'Tô esperando a loja confirmar seu pedido...'],
+  aguardando_pagamento: ['espera', 'Tô esperando o pagamento ser confirmado...'],
+  pagamento_aprovado: [null, 'Pagamento aprovado! Já já vai pra chapa.', 'joinha'],
+  confirmado: [null, 'Pedido confirmado! Já já vai pra chapa.', 'joinha'],
+  em_preparo: ['chapa', 'Tô preparando seu pedido na chapa!'],
+  pronto: ['sacola', 'Seu pedido tá prontinho!'],
+  aguardando_entregador: ['sacola', 'Pronto! Só esperando o entregador.'],
+  saiu_entrega: ['moto', 'Saí pra entrega! Já tô a caminho!'],
+  entregue: [null, 'Entregue! Bom apetite!', 'comemorar'],
+  cancelado: ['triste', 'Poxa, esse pedido foi cancelado.']
+};
+let pedidoVisto = '';
+document.addEventListener('pnc:pedido', e => {
+  const d = e.detail || {};
+  const chave = d.id + ':' + d.status;
+  if (chave === pedidoVisto) return;
+  pedidoVisto = chave;
+  const info = PAPEL_STATUS[d.status];
+  if (!info || E.modo === 'oculto') return;
+  let [papel, texto, g] = info;
+  if (d.tipo === 'retirada' && d.status === 'pronto') texto = 'Seu pedido tá prontinho! Pode vir buscar.';
+  if (d.tipo === 'retirada' && d.status === 'entregue') texto = 'Retirado! Bom apetite!';
+  if (E.modo === 'passeio') voltarCanto();
+  E.papel = papel;
+  if (g) { E.acao = 'parado'; setTimeout(() => gesto(g, g === 'comemorar' ? 2600 : 1600), 300); }
+  falarUmaVez(texto);
+});
+function saiuDoPedido() {
+  if (document.body.dataset.rota !== 'pedido' && E.papel && E.papel !== 'lanche') {
+    E.papel = null; pedidoVisto = '';
+    if (E.modo === 'canto' && !mov) { E.acao = 'parado'; E.face = 0; }
+  }
+}
+document.addEventListener('pnc:pagina', () => setTimeout(saiuDoPedido, 50));
+
+/* de motinha: vai e volta na parte de baixo da tela */
+let ladoMoto = -1;
+async function passearDeMoto(gen) {
+  const c = cantoPos();
+  const longe = Math.min(320, innerWidth * .45);
+  const x = clamp(ladoMoto < 0 ? c.x - longe : c.x, W / 2, innerWidth - W / 2);
+  ladoMoto = -ladoMoto;
+  if (Math.abs(E.y - c.y) > 6) { await mover('pular', E.x, c.y); }
+  await mover('andar', x, c.y, 170);
+  if (gen !== geracao) return;
+  E.acao = 'parado'; E.face = 0;
+  await espera(1500);
+}
+
+/* ---------- montar o lanche na janela do produto ---------- */
+let formLanche = null, fotoLanche = null;
+function lugarNaJanela() {
+  const r = fotoLanche && fotoLanche.isConnected ? fotoLanche.getBoundingClientRect() : null;
+  if (!r || !r.width) return null;
+  return { x: clamp(r.right - W * .38, W / 2, innerWidth - W / 2), y: clamp(r.bottom - 6, H, innerHeight - 6) };
+}
+const ehLanche = (p, cat) => {
+  const c = norm(cat ? cat.nome + ' ' + cat.slug : '');
+  if (/bebida|sobremesa|porc|doce|sorvete/.test(c)) return false;
+  return /hamb|burg|lanche|sandu|combo/.test(c) || /hamb|burg|x-|cheddar|carne|bacon/.test(norm(p.nome));
+};
+function camadasDoLanche(p, adds, rems) {
+  const txt = norm([p.nome, p.descricao, ...(p.ingredientes || [])].join(' '));
+  const n = { carne: /tripl|3 carnes/.test(txt) ? 3 : /dupl|duas carnes|2 carnes|double/.test(txt) ? 2 : 1,
+    queijo: /queijo|cheddar|mussarela|prato|cheese/.test(txt) ? 1 : 0, bacon: /bacon/.test(txt) ? 1 : 0,
+    ovo: /\bovo\b|egg/.test(txt) ? 1 : 0, cebola: /cebola|onion/.test(txt) ? 1 : 0,
+    tomate: /tomate|salada/.test(txt) ? 1 : 0, alface: /alface|salada/.test(txt) ? 1 : 0 };
+  if (!n.queijo && !n.bacon && !n.alface && !n.tomate) n.queijo = 1;
+  adds.forEach(a => {
+    a = norm(a);
+    if (/carne|hamb|burg|blend|smash/.test(a)) n.carne = Math.min(4, n.carne + 1);
+    else if (/queijo|cheddar|mussarela|cheese/.test(a)) n.queijo = Math.min(3, n.queijo + 1);
+    else if (/bacon/.test(a)) n.bacon = Math.min(3, n.bacon + 1);
+    else if (/ovo/.test(a)) n.ovo = 1;
+    else if (/cebola|onion/.test(a)) n.cebola = Math.min(2, n.cebola + 1);
+    else if (/salada/.test(a)) { n.alface = 1; n.tomate = 1; }
+    else if (/alface/.test(a)) n.alface = 1;
+    else if (/tomate/.test(a)) n.tomate = 1;
+  });
+  rems.forEach(r => {
+    r = norm(r);
+    ['queijo', 'bacon', 'ovo', 'cebola', 'tomate', 'alface'].forEach(k => { if (r.includes(k) || (k === 'queijo' && /cheddar|mussarela/.test(r))) n[k] = 0; });
+    if (r.includes('salada')) { n.alface = 0; n.tomate = 0; }
+  });
+  const l = ['paoBaixo'];
+  for (let i = 0; i < n.carne; i++) { l.push('carne'); if (i < n.queijo) l.push('queijo'); }
+  for (let i = n.carne; i < n.queijo; i++) l.push('queijo');
+  for (let i = 0; i < n.bacon; i++) l.push('bacon');
+  if (n.ovo) l.push('ovo');
+  for (let i = 0; i < n.cebola; i++) l.push('cebola');
+  if (n.tomate) l.push('tomate');
+  if (n.alface) l.push('alface');
+  l.push('paoCima');
+  return l;
+}
+const ALTURA = { paoBaixo: .13, carne: .11, queijo: .035, bacon: .04, ovo: .06, cebola: .035, tomate: .045, alface: .04, paoCima: .26 };
+function pecaLanche(tipo) {
+  const g = new Group();
+  if (tipo === 'paoBaixo') malha(cil(.33, .3, .13, 32), M('#d9984a', { roughness: .8 }), g, 0, .065, 0);
+  if (tipo === 'carne') malha(cil(.35, .35, .11, 32), M('#5a3420', { roughness: .85 }), g, 0, .055, 0);
+  if (tipo === 'queijo') { const q = malha(caixa(.62, .035, .62, .01), M('#f6c22c', { roughness: .5 }), g, 0, .018, 0); q.rotation.y = Math.PI / 4; }
+  if (tipo === 'bacon') [-.1, .1].forEach((z, i) => { const b = malha(caixa(.66, .03, .1, .015), M('#b0463a', { roughness: .7 }), g, 0, .02, z); b.rotation.y = i ? .2 : -.15; });
+  if (tipo === 'ovo') { malha(cil(.31, .31, .04, 32), M('#fbfbf5', { roughness: .6 }), g, 0, .02, 0); malha(esfera(.11), M('#f7b31b', { roughness: .4 }), g, .03, .05, .03).scale.set(1, .45, 1); }
+  if (tipo === 'cebola') malha(cil(.3, .3, .035, 32), M('#e4d0ea', { roughness: .6 }), g, 0, .018, 0);
+  if (tipo === 'tomate') malha(cil(.29, .29, .045, 32), M('#d6402e', { roughness: .45 }), g, 0, .022, 0);
+  if (tipo === 'alface') { const a = malha(cil(.38, .36, .04, 14), M('#5bb33b', { roughness: .7 }), g, 0, .02, 0); a.rotation.y = .3; }
+  if (tipo === 'paoCima') {
+    malha(new SphereGeometry(.34, 36, 18, 0, Math.PI * 2, 0, Math.PI / 2), M('#e0a050', { roughness: .7 }), g).scale.set(1, .72, 1);
+    for (let i = 0; i < 9; i++) { const a = i * 2.4, r = .12 + (i % 3) * .06; malha(esfera(.022, 8, 6), M('#fff6dc'), g, Math.cos(a) * r, .2 - r * .25, Math.sin(a) * r).scale.set(1.4, .6, 1); }
+  }
+  return g;
+}
+let pecas = [];   // { tipo, g, y, alvo, sai }
+function atualizarLanche(lista, devagar) {
+  const sobra = pecas.slice(), novas = [];
+  lista.forEach(tipo => {
+    const i = sobra.findIndex(p => p.tipo === tipo && !p.sai);
+    if (i >= 0) novas.push(sobra.splice(i, 1)[0]);
+    else { const g = pecaLanche(tipo); U.lanche.add(g); novas.push({ tipo, g, y: 1.4 + novas.length * .05, alvo: 0, atraso: devagar ? novas.length * .22 : 0 }); }
+  });
+  sobra.forEach(p => { p.sai = true; });
+  let y = 0;
+  novas.forEach(p => { p.alvo = y; y += ALTURA[p.tipo]; });
+  pecas = novas.concat(sobra);
+}
+function animarLanche(dt) {
+  if (!pecas.length) return;
+  pecas = pecas.filter(p => {
+    if (p.sai) { const s = p.g.scale.x - dt * 5; if (s <= 0) { U.lanche.remove(p.g); return false; } p.g.scale.setScalar(s); p.g.position.x += dt * 1.5; return true; }
+    if (p.atraso > 0) { p.atraso -= dt; p.g.visible = false; return true; }
+    p.g.visible = true;
+    p.vy = (p.vy || 0) - 9 * dt;                       // cai com gravidade e quica um pouquinho
+    p.y += p.vy * dt;
+    if (p.y < p.alvo) { p.y = p.alvo; p.vy = Math.abs(p.vy) > .6 ? -p.vy * .3 : 0; }
+    if (p.y > p.alvo + 1.6) p.y = p.alvo + 1.6;
+    p.g.position.y = p.y;
+    return true;
+  });
+}
+function lerFormLanche(p) {
+  const adds = formLanche ? [...formLanche.querySelectorAll('[name=add]:checked')].map(i => (i.closest('label') || i).textContent) : [];
+  const rems = formLanche ? [...formLanche.querySelectorAll('[name=rem]:checked')].map(i => i.value) : [];
+  return camadasDoLanche(p, adds, rems);
+}
+let produtoLanche = null;
+const quandoMudaForm = e => {
+  if (!produtoLanche || !e.target.matches('[name=add], [name=rem]')) return;
+  atualizarLanche(lerFormLanche(produtoLanche));
+  if (e.target.checked) {
+    const nome = norm(e.target.name === 'rem' ? e.target.value : (e.target.closest('label') || e.target).textContent);
+    const frase = e.target.name === 'rem' ? `Tirei ${e.target.value.toLowerCase()}!` : /bacon/.test(nome) ? 'Mais bacon? Ótima ideia!' : /queijo|cheddar/.test(nome) ? 'Queijo extra, derretendo!' : /carne|hamb|burg/.test(nome) ? 'Mais uma carne na chapa!' : 'Coloquei pra você!';
+    dizer(frase, { voz: false, min: 1600 });
+  }
+};
+document.addEventListener('pnc:produto-aberto', e => {
+  if (E.modo === 'oculto' || rotaDeEquipe()) return;
+  const d = e.detail || {};
+  if (E.modo === 'passeio') { geracao++; escada.classList.remove('on'); juntarLetras(); pisar(null); E.naEscada = false; E.modo = 'canto'; vidaCanto(); }
+  fotoLanche = d.caixa && d.caixa.querySelector('.prod-foto');
+  formLanche = d.caixa && d.caixa.querySelector('#formProduto');
+  E.naJanela = true; posLivreAntes = posLivre;
+  caixaEl.classList.add('na-janela');
+  fecharBalao();
+  if (d.produto && ehLanche(d.produto, d.categoria) && gl) {
+    produtoLanche = d.produto;
+    E.papel = 'lanche';
+    pecas.forEach(p => U.lanche.remove(p.g)); pecas = [];
+    setTimeout(() => { if (produtoLanche === d.produto) atualizarLanche(lerFormLanche(d.produto), true); }, 450);
+    if (formLanche) formLanche.addEventListener('change', quandoMudaForm);
+    falarUmaVez('Deixa que eu monto esse pra você!');
+  } else {
+    produtoLanche = null;
+    setTimeout(() => gesto('joinha', 1600, 'Hmm, boa pedida!'), 500);
+  }
+});
+let posLivreAntes = null;
+document.addEventListener('pnc:janela-fechada', () => {
+  if (!E.naJanela) return;
+  E.naJanela = false; produtoLanche = null; fotoLanche = null;
+  if (formLanche) formLanche.removeEventListener('change', quandoMudaForm);
+  formLanche = null;
+  if (E.papel === 'lanche') E.papel = null;
+  pecas.forEach(p => { p.sai = true; });
+  caixaEl.classList.remove('na-janela');
+  posLivre = posLivreAntes;
+  if (comemorarDepois) { const f = comemorarDepois; comemorarDepois = false; setTimeout(() => gesto('comemorar', 1800, f), 700); }
+});
+
+/* ---------- cliques nele e arrastar ---------- */
+let posLivre = null;          // onde ele ficou depois de ser arrastado
+let arrastando = false, arrastou = false, inicioToque = null, cliques = [], timerBalao = 0;
+botao.addEventListener('pointerdown', e => {
+  if (e.button !== 0 || E.modo === 'oculto') return;
+  inicioToque = { x: e.clientX, y: e.clientY, id: e.pointerId };
+});
+addEventListener('pointermove', e => {
+  if (!inicioToque || e.pointerId !== inicioToque.id) return;
+  if (!arrastando) {
+    if (Math.hypot(e.clientX - inicioToque.x, e.clientY - inicioToque.y) < 9 || E.naJanela) return;
+    arrastando = true; arrastou = true;
+    try { botao.setPointerCapture(e.pointerId); } catch (er) { /* sem captura */ }
+    fecharBalao(); calar();
+    if (mov) { mov.ok(false); mov = null; }
+    if (E.modo === 'passeio') { geracao++; escada.classList.remove('on'); juntarLetras(); pisar(null); E.naEscada = false; E.modo = 'canto'; }
+    geracao++;
+    E.acao = 'pendurado'; E.face = 0; E.apontar = null;
+    caixaEl.classList.add('arrastando');
+  }
+  const nx = clamp(e.clientX, W * .3, innerWidth - W * .3);
+  const dt = Math.max(.008, (e.timeStamp - (inicioToque.ts || e.timeStamp - 16)) / 1000);
+  E.vx = lerp(E.vx, (nx - E.x) / dt, .3);
+  inicioToque.ts = e.timeStamp;
+  E.x = nx;
+  E.y = clamp(e.clientY + H * (PE - .14), H * .6, innerHeight + H * .3);   // segura ele pelo chapéu
+}, { passive: true });
+async function soltar() {
+  arrastando = false; inicioToque = null;
+  caixaEl.classList.remove('arrastando');
+  // procura onde cair: o topo de um card/título embaixo dele, ou o chão da tela
+  const base = (() => { const p = posLivre; posLivre = null; const c = cantoPos(); posLivre = p; return c.y; })();
+  let chao = base, preso = false;
+  document.querySelectorAll(ALVOS + ', .subir-topo.on').forEach(el => {
+    if (el.closest('.topo, .barra, .chp, .c3, .menu-cel, .janela, .opc')) return;
+    const r = limiteDoElemento(el);
+    if (r.width < 40 || E.x < r.left + 8 || E.x > r.right - 8) return;
+    if (r.top >= E.y - 4 && r.top < chao && r.top > topoTela() + 30) { chao = r.top; preso = !el.classList.contains('subir-topo'); }
+  });
+  const gen = ++geracao;
+  E.acao = 'cair';
+  await new Promise(ok => { mov = { tipo: 'cair', vy: 0, chao, ok }; rodar(); });
+  if (gen !== geracao) return;
+  posLivre = { x: E.x, y: E.y, preso, sy: scrollY };
+  E.acao = 'parado'; E.face = 0;
+  gesto('joinha', 900);
+  dizer(sorteia(['Ufa! Cheguei inteiro.', 'Opa! Aterrissagem perfeita.', 'Eita! Aqui tá bom também.']), { voz: false, min: 1800 });
+  vidaCanto();
+}
+addEventListener('pointerup', e => { if (inicioToque && e.pointerId === inicioToque.id) { if (arrastando) soltar(); else inicioToque = null; } });
+addEventListener('pointercancel', () => { if (arrastando) soltar(); inicioToque = null; });
+addEventListener('scroll', () => {
+  if (!posLivre || !posLivre.preso || E.modo !== 'canto' || arrastando) return;
+  const dy = scrollY - (posLivre.sy == null ? scrollY : posLivre.sy);
+  posLivre.sy = scrollY;
+  posLivre.y -= dy;
+  if (!mov) E.y = posLivre.y;
+  if (posLivre.y < topoTela() || posLivre.y > innerHeight + H) posLivre = null;   // sumiu da tela: volta pro canto
+}, { passive: true });
+
+/* ---------------------------------------------------------------------
    BALÃOZINHO (tocar no Chapinha)
 --------------------------------------------------------------------- */
 function abrirBalao() {
   balao.hidden = false;
   botao.setAttribute('aria-expanded', 'true');
-  balao.querySelector('[data-c3="passeio"]').innerHTML = E.modo === 'passeio'
+  balao.querySelector('[data-c3="passeio"]').innerHTML = E.modo === 'passeio' || posLivre
     ? '<span aria-hidden="true">🏠</span> Voltar pro cantinho' : '<span aria-hidden="true">🚶</span> Dar uma volta';
   if (!(window.SpeechRecognition || window.webkitSpeechRecognition)) balao.querySelector('[data-c3="ouvir"]').hidden = true;
   const b = balao.querySelector('button:not([hidden])'); if (b) b.focus({ preventScroll: true });
@@ -688,14 +1114,27 @@ function fecharBalao(foco) {
   botao.setAttribute('aria-expanded', 'false');
   if (foco) botao.focus({ preventScroll: true });
 }
-botao.addEventListener('click', () => { ultimaMexida = agora(); if (balao.hidden) abrirBalao(); else fecharBalao(); });
+botao.addEventListener('click', () => {
+  ultimaMexida = agora();
+  if (arrastou) { arrastou = false; return; }           // foi arrastar, não clicar
+  const t = agora();
+  cliques = cliques.filter(c => t - c < 1300).concat(t);
+  clearTimeout(timerBalao);
+  if (cliques.length >= 4) {                             // cutucou demais: fica tonto
+    cliques = []; fecharBalao();
+    if (E.modo === 'canto' && !mov && !E.naJanela) gesto('tonto', 2300, 'Ei, para! Tô ficando tonto!');
+    return;
+  }
+  if (!balao.hidden) { fecharBalao(); return; }
+  timerBalao = setTimeout(abrirBalao, 260);          // espera um pouquinho: podem vir mais cliques
+});
 balao.addEventListener('click', e => {
   const b = e.target.closest('[data-c3]'); if (!b) return;
   const a = b.dataset.c3;
   fecharBalao();
   if (a === 'ouvir' && PNC.chapinha) PNC.chapinha.ouvir();
   if (a === 'conversar' && PNC.chapinha) PNC.chapinha.abrir();
-  if (a === 'passeio') E.modo === 'passeio' ? voltarCanto() : passeio();
+  if (a === 'passeio') { if (E.modo === 'passeio' || posLivre) { posLivre = null; voltarCanto(); } else passeio(); }
   if (a === 'sumir') { if (PNC.chap3d) PNC.chap3d.acao('sumir'); else sumir(); }
 });
 document.addEventListener('pointerdown', e => { if (!balao.hidden && !caixaEl.contains(e.target)) fecharBalao(); });

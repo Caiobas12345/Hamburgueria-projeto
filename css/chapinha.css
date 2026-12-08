@@ -870,9 +870,12 @@ html[data-tema="escuro"] .chp-apagar {
   pointer-events: none;
   opacity: 0;
   transition: opacity .25s ease;
+  transform-origin: 50% 93.5%;              /* cresce a partir dos pés */
   will-change: transform
 }
 .c3.on { opacity: 1 }
+.c3.na-janela { z-index: 91 }             /* em cima da janela do produto, montando o lanche */
+.c3.arrastando .c3-corpo { cursor: grabbing }
 .c3.no-painel { opacity: 0 }
 .c3.no-painel .c3-corpo { pointer-events: none }
 .c3-corpo {
@@ -882,9 +885,10 @@ html[data-tema="escuro"] .chp-apagar {
   padding: 0;
   border: 0;
   background: none;
-  cursor: pointer;
+  cursor: grab;
   pointer-events: auto;
   -webkit-tap-highlight-color: transparent;
+  touch-action: none;                       /* dá pra arrastar ele com o dedo */
   /* só o meio do canvas recebe o toque (o boneco), não os cantos vazios */
   clip-path: inset(4% 22% 0 22% round 40px)
 }
@@ -902,7 +906,7 @@ html[data-tema="escuro"] .chp-apagar {
   padding: 10px 14px;
   border-radius: 16px 16px 16px 4px;
   background: #fff;
-  color: var(--tinta, #0E0D0B);
+  color: #0E0D0B;                           /* fixo: o balão é branco também no tema escuro */
   font: 600 .9rem/1.35 var(--texto, system-ui, sans-serif);
   box-shadow: 0 12px 30px -10px rgba(14, 13, 11, .45), 0 0 0 1px rgba(14, 13, 11, .06);
   pointer-events: none;
@@ -938,7 +942,7 @@ html[data-tema="escuro"] .chp-apagar {
   border: 0;
   border-radius: 12px;
   background: none;
-  color: var(--tinta, #0E0D0B);
+  color: #0E0D0B;
   font: 700 .92rem/1.2 var(--texto, system-ui, sans-serif);
   text-align: left;
   cursor: pointer
