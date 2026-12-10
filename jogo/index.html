@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pão na Chapa · Monte o hambúrguer</title>
+  <meta name="description" content="Jogo 3D low poly: mova a tábua e monte o hambúrguer na ordem da comanda.">
+  <meta name="theme-color" content="#0E0D0B">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+  <!-- cena 3D (o canvas entra aqui pelo js/jogo.js) -->
+  <div id="cena" aria-label="Balcão 3D do Pão na Chapa"></div>
+  <div class="dano" id="dano" aria-hidden="true"></div>
+
+  <!-- carregando -->
+  <div id="carregando" class="carregando" role="status">
+    <div class="chapa" aria-hidden="true"></div>
+    <p>Acendendo a chapa...</p>
+    <p class="sm" id="carregandoMsg"></p>
+  </div>
+
+  <!-- abertura -->
+  <section id="abertura" class="abertura" hidden>
+    <p class="ab-linha">O cliente pediu. A chapa está quente.</p>
+    <h1 class="ab-titulo"><span>Monte o hambúrguer</span> Pão na Chapa</h1>
+    <p class="ab-txt">Mova a tábua e pegue os ingredientes que caem, <strong>na ordem da comanda</strong>. Ingrediente errado ou tempo esgotado custam uma vida.</p>
+    <div class="ab-botoes">
+      <button class="btn amarelo" type="button" data-acao="jogar">Jogar</button>
+    </div>
+    <p class="ab-dica">Mouse ou dedo movem a tábua · ← → ou A D também · P pausa · M som</p>
+    <p class="ab-dica" id="abRecorde"></p>
+    <a class="voltar" href="../#jogos">‹ Voltar ao site</a>
+  </section>
+
+  <!-- barra superior -->
+  <header class="topo" id="topo" hidden>
+    <a class="marca" href="../#jogos" title="Voltar ao site"><strong>Pão na Chapa</strong><span>‹ voltar ao site</span></a>
+    <div class="placar">
+      <div class="pl"><small>Pontos</small><b id="pontos">0</b></div>
+      <div class="pl"><small>Combo</small><b id="combo">×1</b></div>
+      <div class="pl"><small>Recorde</small><b id="recorde">0</b></div>
+      <div class="vidas" id="vidas" role="img" aria-label="3 vidas"></div>
+    </div>
+    <nav class="topo-acoes" aria-label="Ações">
+      <button class="btn mini" type="button" data-acao="destaque" id="btnDestaque" aria-pressed="true" title="Destacar o próximo ingrediente">Ajuda: ligada</button>
+      <button class="btn mini" type="button" data-acao="som" id="btnSom" aria-pressed="true" title="Som (M)">Som: ligado</button>
+      <button class="btn mini amarelo" type="button" data-acao="pausa" title="Pausar (P)">Pausar</button>
+    </nav>
+  </header>
+
+  <!-- comanda do pedido -->
+  <aside class="comanda" id="comanda" hidden aria-live="polite">
+    <p class="cm-tit">Comanda · Pedido <span id="cmNum">#001</span></p>
+    <p class="cm-cliente" id="cmCliente"></p>
+    <ol class="cm-lista" id="cmLista"></ol>
+    <div class="cm-tempo" aria-hidden="true"><i id="cmTempo"></i></div>
+    <p class="cm-prox">Próximo: <strong id="cmProx"></strong></p>
+  </aside>
+
+  <!-- avisos rápidos -->
+  <p class="aviso" id="aviso" aria-live="assertive"></p>
+  <div id="pops" aria-hidden="true"></div>
+
+  <!-- pausa -->
+  <section class="tela" id="pausa" hidden aria-labelledby="pausaTit">
+    <h2 id="pausaTit">Pausado</h2>
+    <p>A chapa espera você.</p>
+    <div class="ab-botoes">
+      <button class="btn amarelo" type="button" data-acao="pausa">Continuar</button>
+      <button class="btn linha" type="button" data-acao="jogar">Recomeçar</button>
+      <a class="btn linha" href="../#jogos">Sair do jogo</a>
+    </div>
+  </section>
+
+  <!-- fim de jogo -->
+  <section class="tela" id="fim" hidden aria-labelledby="fimTit">
+    <h2 id="fimTit">Fim de expediente</h2>
+    <p id="fimTxt"></p>
+    <div class="ab-botoes">
+      <button class="btn amarelo" type="button" data-acao="jogar">Jogar de novo</button>
+      <a class="btn linha" href="../#jogos">Voltar ao site</a>
+    </div>
+  </section>
+
+  <!-- [ORDEM DOS SCRIPTS] GSAP (animações) → jogo → Three.js (módulo) inicia tudo -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="js/jogo.js"></script>
+
+  <!-- Three.js entra como módulo pelo CDN; o jogo é um script comum,
+       por isso a página também abre com dois cliques, direto do computador -->
+  <script type="importmap">
+    { "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    } }
+  </script>
+  <script type="module">
+    import * as THREE from 'three';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+    import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+    window.THREE = THREE;
+    window.JOGO.libs = { EffectComposer, RenderPass, UnrealBloomPass, OutputPass };
+    window.JOGO.iniciar();
+  </script>
+</body>
+
+</html>

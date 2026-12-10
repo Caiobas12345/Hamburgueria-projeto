@@ -1,0 +1,142 @@
+/* =====================================================================
+   PÃO NA CHAPA · Página "Jogos" (js/jogos.js)
+   Usa as variáveis de cor do site, então funciona no tema claro e no escuro.
+===================================================================== */
+body[data-rota="jogos"] main {
+  background-color: var(--branco)
+}
+
+.jg-lista {
+  list-style: none;
+  margin: 0 auto;
+  padding: 0;
+  max-width: 1040px;
+  display: grid;
+  gap: 24px
+}
+
+.jg-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  border-radius: 22px;
+  overflow: hidden;
+  background: var(--preto);
+  color: var(--creme);
+  box-shadow: 0 30px 60px -30px rgba(14, 13, 11, .45)
+}
+
+.jg-link { display: block; color: inherit }
+
+.jg-txt {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: clamp(22px, 4vw, 40px)
+}
+
+.jg-txt h2 {
+  margin: 0;
+  font-family: var(--titulo);
+  font-weight: 900;
+  font-size: clamp(36px, 5vw, 56px);
+  line-height: .92;
+  text-transform: uppercase;
+  color: var(--amarelo)
+}
+
+.jg-txt p { margin: 0; font-size: 16px; line-height: 1.55; color: #D9D2C5 }
+
+.jg-tags { list-style: none; margin: 0 0 6px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px }
+
+.jg-tags li {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, .16);
+  font-size: 12px;
+  font-weight: 600;
+  color: #D9D2C5
+}
+
+/* ---------- ilustração: balcão com o hambúrguer e ingredientes caindo ---------- */
+.jg-arte {
+  position: relative;
+  height: 100%;
+  min-height: 280px;
+  overflow: hidden;
+  background:
+    linear-gradient(#5e2219 0 58%, #7a1f1f 58% 60%, #e9dcc6 60% 82%, #8a5a33 82%);
+}
+
+.jg-luz {
+  position: absolute;
+  left: 50%;
+  top: 8%;
+  width: 60%;
+  height: 70%;
+  transform: translateX(-50%);
+  background: radial-gradient(closest-side, rgba(255, 170, 80, .55), rgba(255, 170, 80, 0));
+}
+
+.jg-burger {
+  position: absolute;
+  left: 50%;
+  bottom: 21%;
+  width: 150px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: transform .35s ease
+}
+
+.jg-burger i { display: block; width: 100% }
+.jg-pao-cima { height: 46px; border-radius: 75px 75px 10px 10px; background: #d98a3a; box-shadow: inset 0 -6px 0 #b8702c }
+.jg-alface { height: 10px; width: 112% !important; border-radius: 8px; background: #4caf2e; clip-path: polygon(0 0, 100% 0, 96% 100%, 88% 40%, 80% 100%, 70% 40%, 60% 100%, 50% 40%, 40% 100%, 30% 40%, 20% 100%, 10% 40%, 4% 100%) }
+.jg-queijo { height: 8px; width: 118% !important; background: #f5b800; clip-path: polygon(0 0, 100% 0, 92% 100%, 8% 100%) }
+.jg-carne { height: 22px; width: 106% !important; border-radius: 10px; background: #4a2412 }
+.jg-pao-baixo { height: 24px; border-radius: 6px 6px 16px 16px; background: #d98a3a }
+
+.jg-tabua {
+  position: absolute;
+  left: 50%;
+  bottom: 16%;
+  width: 210px;
+  height: 14px;
+  transform: translateX(-50%);
+  border-radius: 4px;
+  background: #b07a45;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, .25)
+}
+
+.jg-cai {
+  position: absolute;
+  top: -30px;
+  width: 60px;
+  height: 14px;
+  border-radius: 8px;
+  animation: jg-cair 3.2s linear infinite
+}
+.jg-c1 { left: 14%; background: #d8281c; animation-delay: -.4s }
+.jg-c2 { left: 76%; background: #a8432f; animation-delay: -1.6s; height: 10px }
+.jg-c3 { left: 30%; background: #f5b800; animation-delay: -2.5s; transform: rotate(45deg); width: 34px; height: 34px; border-radius: 3px }
+
+@keyframes jg-cair {
+  0% { top: -30px; opacity: 0 }
+  10% { opacity: 1 }
+  80% { opacity: 1 }
+  100% { top: 70%; opacity: 0 }
+}
+
+.jg-link:hover .jg-burger,
+.jg-link:focus-visible .jg-burger { transform: translateX(-50%) translateY(-8px) }
+
+@media (max-width: 760px) {
+  .jg-card { grid-template-columns: 1fr }
+  .jg-arte { min-height: 220px }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jg-cai { animation: none; display: none }
+  .jg-burger { transition: none }
+}

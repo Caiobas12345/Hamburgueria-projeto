@@ -1,7 +1,7 @@
 /* =====================================================================
    PÃO NA CHAPA · Menu de opções + Políticas e termos
    - Botão no topo (à esquerda do logo, no computador) que abre um menu
-     lateral: conta, pedidos, endereços, favoritos, políticas, WhatsApp, sair.
+     lateral: conta, pedidos, endereços, favoritos, políticas, jogos, WhatsApp, sair.
      No celular, o botão ☰ abre este mesmo menu, com uma parte "Navegar" a mais.
    - Páginas #politicas/privacidade, /termos, /entrega e /cancelamento,
      montadas com os dados reais do painel (Configurações e Entrega e taxas).
@@ -46,6 +46,7 @@
     promo: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg>',
     novo: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.4 5.6L20 9l-4.4 3.9L17 19l-5-3-5 3 1.4-6.1L4 9l5.6-.4z"/></svg>',
     sacola: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12.2H6.2z"/><path d="M9 8V7a3 3 0 016 0v1"/></svg>',
+    jogo: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h10a4 4 0 014 4.5l-.6 3.6a2.5 2.5 0 01-4.3 1.2L14.5 15h-5l-1.6 2.3a2.5 2.5 0 01-4.3-1.2L3 12.5A4 4 0 017 8z"/><path d="M8 11v3M6.5 12.5h3M15.5 12h.01M17.5 13.5h.01"/></svg>',
     trocar: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.3-5.5 6.5-5.5 1.4 0 2.6.3 3.6 1M15 13h7M19 10l3 3-3 3M22 20h-7M18 17l-3 3 3 3"/></svg>'
   };
 
@@ -142,6 +143,7 @@
       <nav aria-label="Conta"><p class="opc-sec">Sua conta</p>${conta.map(link).join('')}</nav>
       <nav aria-label="Políticas e termos"><p class="opc-sec">Privacidade, termos e acessibilidade</p>${DOCS.map(d => link(['#politicas/' + d[0], d[1], d[2]])).join('')}</nav>
       ${PNC.ehAdmin && PNC.ehAdmin() ? `<nav aria-label="Equipe"><p class="opc-sec">Equipe</p><a class="opc-item" href="#admin/visao">${I.doc}<span>Painel administrativo</span></a><a class="opc-item" href="#docs">${I.doc}<span>Documentação técnica</span></a></nav>` : ''}
+      <nav aria-label="Diversão"><p class="opc-sec">Diversão</p><a class="opc-item" href="#jogos">${I.jogo}<span>Jogos</span></a></nav>
       <nav aria-label="Atendimento"><p class="opc-sec">Atendimento</p><a class="opc-item" href="#como-funciona">${I.pedidos}<span>Como cuidamos do seu pedido</span></a>${z ? `<a class="opc-item" href="${z}" target="_blank" rel="noopener">${I.whats}<span>Falar no WhatsApp</span></a>` : ''}
         <a class="opc-item" href="mailto:${EMPRESA.email}">${I.email}<span>${esc(EMPRESA.email)}</span></a></nav>
       <nav aria-label="Ajustes"><p class="opc-sec">Ajustes</p>${seletorTema('opc-tema')}${logado() ? botaoTrocar('opc-item') : ''}</nav>
